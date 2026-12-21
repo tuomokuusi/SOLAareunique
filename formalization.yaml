@@ -119,16 +119,18 @@ automation:
   methods:
     - method: "manual"
       prompting_notes: >-
-        The authors approved the Lean definitions and the statements of the
-        eight main theorems before the proofs were written; they were not
-        changed afterwards.
+        Cristiana De Filippis and Tuomo Kuusi approved the Lean definitions
+        and the statements of the eight main theorems before the proofs were
+        written; they were not changed afterwards.
     - method: "agent"
       models:
         - "gpt-6-luna"
         - "gpt-6.2-sol"
         - "claude-opus-5-5"
         - "claude-sonnet-5-5"
-      framework: "Codex and Claude Code, directed by Tuomo Kuusi."
+        - "gpt-6.3-astra"
+        - "gemini-4-carbon"
+      framework: "Codex, Claude Code and Antigravity, directed by Tuomo Kuusi."
       tool_setup: >-
         Lean 4.35.0 and Mathlib. Agents wrote the Lean statements of the
         intermediate results and the proofs, compared the statements with the
@@ -156,9 +158,10 @@ fidelity:
 review:
   status: "agent-reviewed"
   notes: >-
-    The authors approved the Lean definitions and the statements of the
-    eight main theorems before the proofs were written. The statements of
-    the intermediate results, and the record of differences in
+    Cristiana De Filippis and Tuomo Kuusi approved the Lean definitions and
+    the statements of the eight main theorems before the proofs were
+    written. The statements of the intermediate results, and the record
+    of differences in
     doc/deviations.md, were compared with the paper by AI agents. Lean
     checks every proof against its formal statement. This is not external
     peer review.

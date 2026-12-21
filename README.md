@@ -100,10 +100,10 @@ library. The comparator checks that the two statements agree, definition by defi
 standard axioms are used, and replays the proofs in Lean's kernel and in two independent kernels (NanoDa and
 con-ron). [`comparator.json`](Comparator/SOLA/comparator.json) names the eight theorems.
 
-Lean checks the proofs. The Lean definitions and the statements of the eight theorems were approved by the
-authors before the proofs were written, and their statements were not changed afterwards. That they express
-the statements of the paper is a judgement, not a machine check; [doc/deviations.md](doc/deviations.md)
-records every difference.
+Lean checks the proofs. The Lean definitions and the statements of the eight theorems were approved by
+Cristiana De Filippis and Tuomo Kuusi before the proofs were written, and their statements were not changed
+afterwards. That they express the statements of the paper is a judgement, not a machine check;
+[doc/deviations.md](doc/deviations.md) records every difference.
 
 **Palomar.** The repository follows the requirements of the [Palomar registry](https://palomar-registry.org/)
 of formalizations. The comparator needs the definitions which the Challenge writes out to be the same
@@ -160,10 +160,10 @@ python3 -B scripts/check_palomar.py --root .
 ## Authors and AI use
 
 The formalization is by the authors of the paper: **Cristiana De Filippis**, **Tuomo Kuusi** and
-**Giuseppe Mingione**. The Lean code was written by AI agents, directed by Tuomo Kuusi; the authors approved
-the Lean definitions and the statements of the main theorems. The paper's AI declaration describes the use of
-AI in the paper itself, and [`formalization.yaml`](formalization.yaml) gives more details on the
-formalization.
+**Giuseppe Mingione**. The Lean code was written by AI agents, directed by Tuomo Kuusi; Cristiana De Filippis
+and Tuomo Kuusi approved the Lean definitions and the statements of the main theorems. The paper's AI
+declaration describes the use of AI in the paper itself, and [`formalization.yaml`](formalization.yaml) gives
+more details on the formalization.
 
 To cite this formalization, use [`CITATION.cff`](CITATION.cff), together with the paper.
 
