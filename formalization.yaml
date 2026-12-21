@@ -193,22 +193,14 @@ automation:
 
 fidelity:
   divergences: >-
-    See doc/deviations.md: no errata, and 61 deviations. Items 1-23 concern
-    the definitions and the eight statements: Lean's coordinate space with
-    the Euclidean product written out; the standing assumptions as explicit
-    hypotheses; total functions and a.e. representatives; Sobolev spaces as
-    pairs (u, Du); the measure on Omega or its closure and the matching test
-    space; integrability written out; uniqueness a.e.; the definitions
-    assuming only part of the standing assumptions; an arbitrary field in the
-    solution notions; the trace space; Lipschitz boundary; the structure
-    conditions; quasi continuity; the capacitary decomposition; energy
-    measures and their pairing; energy, absolute renormalized, lifted and DMOP
-    renormalized solutions; strict energy approximation and selection; the
-    solutions of Theorem 2 as translates; and the limits in Theorems 3-5.
-    Items 24-61 concern only intermediate
-    statements and proofs: readings of undetermined text, intermediate
-    statements proved in a more general form, supplied arguments and
-    different proof routes. In the main results: the trace space is realized
+    doc/deviations.md lists 61 deviations from the paper and no erratum.
+    Items 1-23 concern the definitions and the eight statements; the README
+    section "Differences from the paper in the statements" reproduces them
+    in full, and its section "The solution notions, as printed" gives the
+    paper's formulas for (R1)-(R5), Definition 4 and Definition 7. Items
+    24-61 concern only intermediate statements and proofs: readings of
+    undetermined text, intermediate statements proved in a more general
+    form, supplied arguments and different proof routes. In the main results: the trace space is realized
     as the quotient W^{1,p}(Omega)/W^{1,p}_0(Omega); the standing assumptions
     are explicit hypotheses; uniqueness is uniqueness almost everywhere; in
     Theorem 2 the description of all solutions as translates of the
