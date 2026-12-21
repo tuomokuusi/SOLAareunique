@@ -7,17 +7,23 @@ project:
     A Lean 4 / Mathlib formalization of the five main theorems of
     C. De Filippis, T. Kuusi and G. Mingione, "SOLA are unique"
     (arXiv:2612.27173). For the equation -div a(x, Du) = mu in a bounded
-    Lipschitz domain of R^n, with a strongly monotone vector field a of
-    p-growth, 2 < p < n, which approaches a (p-1)-homogeneous field at
-    infinity at a Dini rate, and an arbitrary finite signed measure mu, it
+    connected Lipschitz domain of R^n, 2 < p < n, with a Caratheodory,
+    strongly monotone vector field a of p-growth which approaches at infinity,
+    at a Dini rate, a principal field A that is Caratheodory, strongly
+    monotone, positively (p-1)-homogeneous and satisfies
+    |A(x,z1) - A(x,z2)| <= Lambda (|z1| + |z2|)^(p-2) |z1 - z2|, and an
+    arbitrary finite signed measure mu, it
     proves existence and uniqueness of absolute renormalized solutions of
     the Dirichlet problem, for every boundary trace (a class in
     W^{1,p}/W^{1,p}_0) and every load in the dual space (Theorem 1). In the
     Neumann problem, where the measure may charge the boundary, a solution
     exists if and only if the data are balanced; it is then unique up to
     additive constants, with exactly one solution of zero mean (Theorem 2).
-    Every strict energy approximation selects the solution, in the Neumann
-    problem the zero-mean one. Energy solutions whose data have bounded
+    Every strict energy approximation selects the solution; in the Neumann
+    problem a strict energy approximation has balanced data and zero-mean
+    energy solutions, and it selects the zero-mean solution. Such
+    approximations exist, with smooth densities of compact support. Energy
+    solutions whose data have bounded
     total variation converge to the renormalized solution, even when
     positive and negative parts cancel in the limit: in the Dirichlet
     problem when the data converge vaguely on Omega and the traces and
@@ -47,7 +53,7 @@ sources:
       - "Giuseppe Mingione"
     type: "paper"
     id: "arXiv:2612.27173"
-    location: "https://arxiv.org/abs/2612.27173 (84 pp.): Theorems 1-5, Definitions 1-8, the lemmas, propositions and Corollary 1 of Sections 2-9 and Appendix A"
+    location: "https://arxiv.org/abs/2612.27173 (84 pp.): Theorems 1-5, Definitions 1-8, the lemmas, propositions and Corollary 1 of Sections 2-10 and Appendix A"
     relationship: "formalizes"
     note: >-
       The formalization follows the paper's argument. doc/correspondence.md
@@ -58,6 +64,38 @@ sources:
       literature are proved in the library, in the form the proof uses.
     license: "© the authors; the paper is not part of this repository and is not covered by the Apache-2.0 license of the code"
     author_endorsement: "participated"
+  - title: "Renormalized solutions of elliptic equations with general measure data"
+    authors:
+      - "Gianni Dal Maso"
+      - "François Murat"
+      - "Luigi Orsina"
+      - "Alain Prignet"
+    type: "paper"
+    location: "Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) 28 (1999), 741-808"
+    relationship: "background"
+    note: >-
+      Definition 2.13 of this paper, the renormalized solution of the
+      homogeneous Dirichlet problem, is PLaplace.IsDMOPRenormalizedSolution in
+      the Challenge, used in the lifted solutions of Theorem 1. The paper
+      introduced renormalized solutions for general measure data and proved
+      their existence; their uniqueness for an arbitrary measure remained open.
+  - title: "Nonlinear elliptic and parabolic equations involving measure data"
+    authors:
+      - "Lucio Boccardo"
+      - "Thierry Gallouët"
+    type: "paper"
+    location: "J. Funct. Anal. 87 (1989), 149-169"
+    relationship: "background"
+    note: >-
+      Solutions obtained as limits of approximations, the setting of
+      Theorems 3-5.
+  - title: "Approximated solutions of equations with L^1 data. Application to the H-convergence of quasi-linear parabolic equations"
+    authors:
+      - "Andrea Dall'Aglio"
+    type: "paper"
+    location: "Ann. Mat. Pura Appl. (4) 170 (1996), 207-240"
+    relationship: "background"
+    note: "The name SOLA, solutions obtained as limits of approximations."
 
 status:
   scope: >-
@@ -67,7 +105,7 @@ status:
     (growth), (hom) and (rate), together with the existence and uniqueness of
     the capacitary decomposition, of the pairing of an energy measure, and of
     the energy lift, on which the definitions rest. The lemmas and
-    propositions of Sections 2-9, Corollary 1 and Lemma A.1 are also formal
+    propositions of Sections 2-10, Corollary 1 and Lemma A.1 are also formal
     statements. Corollaries 2 and 3 are not formal statements, and the
     identification of the trace space with W^{1-1/p,p}(boundary) is not used.
   sorry_count: 0
@@ -129,7 +167,8 @@ automation:
       prompting_notes: >-
         Cristiana De Filippis approved the Lean definitions and the
         statements of the eight main theorems before the proofs were written,
-        as recorded in the approval issues of the development repository;
+        as recorded in the approval issues of the authors' private development
+        repository, which is not public;
         they were not changed afterwards. Tuomo Kuusi directed the
         formalization and reviewed the statements.
     - method: "agent"
@@ -154,10 +193,22 @@ automation:
 
 fidelity:
   divergences: >-
-    See doc/deviations.md: no errata, and 61 deviations (conventions,
-    reformulated statements, readings of undetermined text, intermediate
+    See doc/deviations.md: no errata, and 61 deviations. Items 1-23 concern
+    the definitions and the eight statements: Lean's coordinate space with
+    the Euclidean product written out; the standing assumptions as explicit
+    hypotheses; total functions and a.e. representatives; Sobolev spaces as
+    pairs (u, Du); the measure on Omega or its closure and the matching test
+    space; integrability written out; uniqueness a.e.; the definitions
+    assuming only part of the standing assumptions; an arbitrary field in the
+    solution notions; the trace space; Lipschitz boundary; the structure
+    conditions; quasi continuity; the capacitary decomposition; energy
+    measures and their pairing; energy, absolute renormalized, lifted and DMOP
+    renormalized solutions; strict energy approximation and selection; the
+    solutions of Theorem 2 as translates; and the limits in Theorems 3-5.
+    Items 24-61 concern only intermediate
+    statements and proofs: readings of undetermined text, intermediate
     statements proved in a more general form, supplied arguments and
-    different proof routes). In the main results: the trace space is realized
+    different proof routes. In the main results: the trace space is realized
     as the quotient W^{1,p}(Omega)/W^{1,p}_0(Omega); the standing assumptions
     are explicit hypotheses; uniqueness is uniqueness almost everywhere; in
     Theorem 2 the description of all solutions as translates of the
@@ -170,7 +221,8 @@ review:
   notes: >-
     Cristiana De Filippis approved the Lean definitions and the statements
     of the eight main theorems before the proofs were written, as recorded
-    in the approval issues of the development repository; Tuomo Kuusi
+    in the approval issues of the authors' private development repository,
+    which is not public; Tuomo Kuusi
     directed the formalization and reviewed the statements. The statements
     of the intermediate results, and the record of differences in
     doc/deviations.md, were compared with the paper by AI agents. Lean

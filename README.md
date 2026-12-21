@@ -1,6 +1,7 @@
 # SOLA are unique, in Lean
 
-[![Build and verify](https://github.com/tuomokuusi/SOLAareunique/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/tuomokuusi/SOLAareunique/actions/workflows/build.yml)
+[![Build and
+verify](https://github.com/tuomokuusi/SOLAareunique/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/tuomokuusi/SOLAareunique/actions/workflows/build.yml)
 [![Comparator](https://github.com/tuomokuusi/SOLAareunique/actions/workflows/comparators.yml/badge.svg?branch=main)](https://github.com/tuomokuusi/SOLAareunique/actions/workflows/comparators.yml)
 
 **Cristiana De Filippis, Tuomo Kuusi and Giuseppe Mingione**
@@ -15,11 +16,24 @@ equation
 
 $$-\operatorname{div}a(x,Du)=\mu\qquad\text{in }\Omega,$$
 
-where $\mu$ is a signed measure with finite total variation and $a$ is a strongly monotone vector field with
-$p$-growth which, at infinity, approaches a field homogeneous of degree $p-1$, at a rate given by a Dini-type
-condition; the model case is the $p$-Laplacean $a(x,z)=\lvert z\rvert^{p-2}z$. For general measure data the
-equation need not have a solution of finite energy, and whether it is uniquely solvable, in a suitable class
-of solutions, has been a long-standing open question.
+where $\mu$ is a signed measure with finite total variation and $a$ is a Carathéodory vector field, strongly
+monotone and of $p$-growth (condition (growth)), which at infinity approaches a principal field $A$ at a rate
+given by a Dini-type condition (rate). The field $A$ is itself Carathéodory, strongly monotone, positively
+homogeneous of degree $p-1$, and satisfies
+$\lvert A(x,z_1)-A(x,z_2)\rvert\le\Lambda(\lvert z_1\rvert+\lvert z_2\rvert)^{p-2}\lvert z_1-z_2\rvert$
+(condition (hom)). The model case is the $p$-Laplacean $a(x,z)=A(x,z)=\lvert z\rvert^{p-2}z$. The three
+conditions are stated exactly [below](#the-definitions-in-the-statements).
+
+For general measure data the equation need not have a solution of finite energy. Boccardo and Gallouët (J.
+Funct. Anal. 87, 1989; Comm. Partial Differential Equations 17, 1992) obtained solutions as limits of
+approximations, which after Dall'Aglio (Ann. Mat. Pura Appl. 170, 1996) are called SOLA. When $\mu$ charges no
+set of zero $p$-capacity, uniqueness is settled by entropy and renormalized solutions (Bénilan, Boccardo,
+Gallouët, Gariepy, Pierre and Vázquez, Ann. Scuola Norm. Sup. Pisa Cl. Sci. 22, 1995; Boccardo, Gallouët and
+Orsina, Ann. Inst. H. Poincaré Anal. Non Linéaire 13, 1996). For general measures, Dal Maso, Murat, Orsina and
+Prignet introduced renormalized solutions of the homogeneous Dirichlet problem and proved their existence
+(*Renormalized solutions of elliptic equations with general measure data*, Ann. Scuola Norm. Sup. Pisa Cl.
+Sci. (4) 28 (1999), 741–808; abbreviated DMOP). Whether the renormalized solution is unique for an
+arbitrary measure had remained open since then.
 
 The paper proves that renormalized solutions are unique, for arbitrary signed measure data. This holds in the
 Dirichlet problem, for every boundary trace in $W^{1-1/p,p}$, and in the Neumann problem, where the measure is
@@ -33,12 +47,17 @@ cancel in the limit. In particular, Solutions Obtained as Limits of Approximatio
 - **Theorem 1** (`absoluteRenormalized_dirichlet_wellPosed`). For every finite signed measure $\mu$ on
   $\Omega$, every trace $g$ and every load $\mathcal L\in W^{-1,p'}(\Omega)$, there is exactly one absolute
   renormalized solution with trace $g$. It is also the unique lifted solution, and every strict energy
-  approximation of the data converges to it. In Lean a trace is a class in $W^{1,p}(\Omega)/W^{1,p}_0(\Omega)$;
-  its identification with $W^{1-1/p,p}(\partial\Omega)$ is not formalized ([item 10](doc/deviations.md)).
+  approximation of the data converges to it; such approximations exist, with smooth densities of compact
+  support in $\Omega$ and with $\mathcal L$ and $g$ kept fixed. In Lean a trace is a class in
+  $W^{1,p}(\Omega)/W^{1,p}_0(\Omega)$; its identification with $W^{1-1/p,p}(\partial\Omega)$ is not formalized
+  ([item 10](doc/deviations.md)).
 - **Theorem 2** (`absoluteRenormalized_neumann_wellPosed`). For a finite signed measure $\lambda$ on
   $\overline\Omega$ and a load $\mathcal L$, the Neumann problem has a solution if and only if
   $\lambda(\overline\Omega)+\mathcal L(1)=0$. Then there is exactly one solution with zero mean, the others are
-  its translates by constants, and every strict energy approximation converges to the zero-mean solution.
+  its translates by constants. Every strict energy approximation converges to the zero-mean solution; in the
+  Neumann problem a strict energy approximation has balanced data,
+  $\lambda_j(\overline\Omega)+\mathcal L_j(1)=0$, and energy solutions of zero mean. Such approximations exist,
+  with smooth densities of compact support in $\Omega$ and $\mathcal L$ kept fixed.
 - **Theorem 3** (`selects_of_sola_dirichlet`). For the homogeneous Dirichlet problem with $a(x,0)=0$, the energy
   solutions for any bounded densities $\mu_j$ with bounded $L^1$ norms that converge to $\mu$ in the sense of
   distributions converge to the absolute renormalized solution of Theorem 1: SOLA are unique. The comparator
@@ -78,6 +97,54 @@ All eight are in the namespace `PLaplace`. The last three are the supporting sta
 definitions rest: Definition 1 speaks of *the* capacitary decomposition, Section 1.3 of *the* pairing of an
 energy measure, and Definition 4 of *the* energy lift.
 
+## The definitions in the statements
+
+The Challenge writes out all 46 definitions which the eight statements use. In words, with the paper's
+labels (the full explanation of each statement is in [doc/statements.md](doc/statements.md)):
+
+### The setting
+
+Points and gradients are coordinate vectors `Fin n → ℝ`. Lean gives this type the supremum norm, so the
+Euclidean product and length are written out as [`dot`](PLaplace/Frozen/Definitions.lean#L53) and
+[`len`](PLaplace/Frozen/Definitions.lean#L58).
+
+| Paper | Lean | In words |
+|---|---|---|
+| bounded domain with Lipschitz boundary, Section 1.2 | `Ω : TopologicalSpace.Opens (Fin n → ℝ)` with `hΩb`, `hΩc`, `hΩL` | `Ω` is open, bounded, connected, and [`IsLipschitzDomain`](PLaplace/Frozen/Definitions.lean#L63): near each boundary point it is the region above the graph of a Lipschitz function |
+| $2<p<n$ | `hp : 2 < p`, `hpn : p < n` | `[Fact (1 ≤ p)]` is also assumed, because Lean's $L^p$ spaces need it; it follows from `2 < p` |
+| Carathéodory field | [`IsCaratheodory`](PLaplace/Frozen/Definitions.lean#L90) | measurable in $x$ for each $z$, continuous in $z$ for almost every $x$ |
+| (1.2) | [`SatisfiesGrowth`](PLaplace/Frozen/Definitions.lean#L98) | $\lvert a(x,z)\rvert\le\Lambda(1+\lvert z\rvert^{p-1})$ and strong monotonicity with constant $\nu$ |
+| (1.3) | [`SatisfiesHomogeneity`](PLaplace/Frozen/Definitions.lean#L109) | the principal field $A$ is strongly monotone, $(p-1)$-homogeneous, and $\lvert A(x,z_1)-A(x,z_2)\rvert\le\Lambda(\lvert z_1\rvert+\lvert z_2\rvert)^{p-2}\lvert z_1-z_2\rvert$ |
+| (1.4) | [`SatisfiesRate`](PLaplace/Frozen/Definitions.lean#L121) | $\lvert a-A\rvert\le\Lambda+\lvert z\rvert^{p-1}\omega(\lvert z\rvert)$ for $\lvert z\rvert\ge1$, with $\omega$ bounded, nonincreasing and $\int_1^\infty\omega^{p'}\,dr/r<\infty$ |
+| $W^{1,p}(\Omega)$ | [`SobolevSpace`](PLaplace/Frozen/Definitions.lean#L236) | pairs $(u,Du)$ in $L^p(\Omega)\times L^p(\Omega;\mathbb R^n)$ with $Du$ the weak gradient of $u$ ([`HasWeakGradient`](PLaplace/Frozen/Definitions.lean#L135)) |
+| $W^{1,p}_0(\Omega)$ | [`zeroTraceSubspace`](PLaplace/Frozen/Definitions.lean#L268) | the closure of the smooth functions with compact support in $\Omega$ |
+| the trace space $W^{1-1/p,p}(\partial\Omega)$ | [`TraceSpace`](PLaplace/Frozen/Definitions.lean#L349) | the quotient $W^{1,p}(\Omega)/W^{1,p}_0(\Omega)$ with its quotient norm; `Tr G = g` is written `Submodule.Quotient.mk G = g` |
+| $\mathcal M$ and $V$, Section 1.3 | [`Problem`](PLaplace/Frozen/Definitions.lean#L72), [`Problem.carrier`](PLaplace/Frozen/Definitions.lean#L78), [`Problem.testSubmodule`](PLaplace/Frozen/Definitions.lean#L278) | the measure lives on $\Omega$ (Dirichlet) or $\overline\Omega$ (Neumann); the test space is $W^{1,p}_0(\Omega)$ or $W^{1,p}(\Omega)$ |
+| capacity, polar sets, quasi continuity | [`capacity`](PLaplace/Frozen/Definitions.lean#L357), [`IsPolar`](PLaplace/Frozen/Definitions.lean#L365), [`IsQuasiRepOn`](PLaplace/Frozen/Definitions.lean#L393) | the Sobolev $p$-capacity, its null sets, and the quasi continuous representative of a Sobolev function on $\mathcal M$ |
+
+A finite signed measure on $\mathcal M$ is a `SignedMeasure` on the subtype `↥(P.carrier Ω)`. A load is a
+continuous linear functional `ℒ` on the test space.
+
+### Data and solutions
+
+| Paper | Lean | In words |
+|---|---|---|
+| (1.5), Definition 1 | [`IsCapacitaryDecomposition`](PLaplace/Frozen/Definitions.lean#L419) | $\mu=\mu_d+\mu_c^+-\mu_c^-$, with $\mu_d$ charging no polar set and $\mu_c^\pm$ mutually singular finite measures carried by polar sets |
+| Definition 2 | [`IsStrictlyConvergent`](PLaplace/Frozen/Definitions.lean#L462) | convergence against $C_c(\Omega)$ (Dirichlet) or $C(\overline\Omega)$ (Neumann), and convergence of the total variations |
+| energy measure, Section 1.3 | [`IsEnergyMeasure`](PLaplace/Frozen/Definitions.lean#L435), [`IsEnergyPairing`](PLaplace/Frozen/Definitions.lean#L447) | $\lvert\int\varphi\,d\mu\rvert\le c\lVert\varphi\rVert_{W^{1,p}}$ on smooth tests ([`Problem.IsSmoothTest`](PLaplace/Frozen/Definitions.lean#L409)); the pairing $\langle\mu,\cdot\rangle$ is the continuous extension to the test space |
+| (1.6) | [`SatisfiesEnergyEquation`](PLaplace/Frozen/Definitions.lean#L578), [`IsEnergyDirichletSolution`](PLaplace/Frozen/Definitions.lean#L597), [`IsEnergyNeumannSolution`](PLaplace/Frozen/Definitions.lean#L610) | $\int_\Omega a(x,DU)\cdot D\varphi\,dx=\langle\mu,\varphi\rangle+\mathcal L(\varphi)$ for all $\varphi$ in the test space, with trace $g$ in the Dirichlet problem |
+| balance condition | [`IsNeumannBalanced`](PLaplace/Frozen/Definitions.lean#L698) | $\mu(\overline\Omega)+\mathcal L(1)=0$, with $1$ the constant function [`oneSobolev`](PLaplace/Frozen/Definitions.lean#L289) |
+| Definition 3, (R1), (R2), (R4), (R5) | [`SatisfiesAbsoluteRenormalizedConditions`](PLaplace/Frozen/Definitions.lean#L493) | the conditions common to both problems: Sobolev regularity below $s_*=n(p-1)/(n-1)$, quasi continuous truncations, the compact-value identity (1.7) and the band limits (1.8) |
+| Definition 3, (R3) | [`HasTruncatedTraces`](PLaplace/Frozen/Definitions.lean#L478) | $\operatorname{Tr}T_ku=T_kg$ for every $k>0$, with [`trunc`](PLaplace/Frozen/Definitions.lean#L84) the truncation |
+| absolute renormalized solution | [`IsAbsoluteRenormalizedDirichletSolution`](PLaplace/Frozen/Definitions.lean#L551), [`IsAbsoluteRenormalizedNeumannSolution`](PLaplace/Frozen/Definitions.lean#L566) | (R1)–(R5) in the Dirichlet problem, (R1), (R2), (R4), (R5) in the Neumann problem |
+| Definition 7 | [`IsDMOPRenormalizedSolution`](PLaplace/Frozen/Definitions.lean#L622) | the renormalized solution of the homogeneous Dirichlet problem that the paper recalls in Section 2.7 |
+| Definition 4 | [`IsLiftedSolution`](PLaplace/Frozen/Definitions.lean#L674) | $u=u_0+v$, with $u_0$ the energy lift (1.10) and $v$ a solution in the sense of Definition 7 for the shifted field $a_0(x,z)=a(x,Du_0+z)-a(x,Du_0)$ |
+| Definition 5 | [`IsStrictEnergyApproximationDirichlet`](PLaplace/Frozen/Definitions.lean#L707), [`IsStrictEnergyApproximationNeumann`](PLaplace/Frozen/Definitions.lean#L724) | energy measures converging strictly, loads converging in norm, traces converging (Dirichlet), balanced data and zero-mean solutions (Neumann), with their energy solutions |
+| (1.11) | [`Selects`](PLaplace/Frozen/Definitions.lean#L743) | $U_j\to u$ in $W^{1,s}(\Omega)$ for every $1\le s<s_*$, and $a(\cdot,DU_j)\to a(\cdot,Du)$ in $L^q$ for every $1\le q<n/(n-1)$ |
+
+Each solution notion is a predicate on a function `u : (Fin n → ℝ) → ℝ`; uniqueness means uniqueness almost
+everywhere in $\Omega$.
+
 The documentation has three parts:
 
 - **[The main theorems in Lean](doc/statements.md)**: the eight formal statements, with an explanation in
@@ -90,12 +157,13 @@ The documentation has three parts:
 
 ## What is formalized
 
-The whole proof is formalized, along the lines of the paper, in [`PLaplace/Paper`](PLaplace/Paper), with one
-folder per section: preliminaries on capacities, quasi continuity, measures and energy solutions (Section 2);
-flux estimates and the comparison at a concentrated measure (Sections 3 and 4); selection by strict
-approximation for pure measure data and with loads (Sections 5 and 6); the absence of excess mass (Section 7);
-existence (Section 8); uniqueness (Section 9); arbitrary approximations (Section 10). The Lean declarations
-carry the labels of the paper's LaTeX source, listed in [doc/correspondence.md](doc/correspondence.md).
+Besides the eight compared theorems, the repository states and proves the paper's propositions, lemmas and
+Corollary 1, in [`PLaplace/Paper`](PLaplace/Paper), with one folder per section: preliminaries on capacities,
+quasi continuity, measures and energy solutions (Section 2); flux estimates and the comparison at a
+concentrated measure (Sections 3 and 4); selection by strict approximation for pure measure data and with
+loads (Sections 5 and 6); the absence of excess mass (Section 7); existence (Section 8); uniqueness (Section
+9); arbitrary approximations (Section 10). The Lean declarations carry the labels of the paper's LaTeX source,
+listed in [doc/correspondence.md](doc/correspondence.md).
 
 The analysis which the proof cites and Mathlib does not have is in [`PLaplace/Library`](PLaplace/Library). It
 includes Sobolev spaces on Lipschitz domains and their charts, the Sobolev capacity and quasi continuous
@@ -114,18 +182,20 @@ standard axioms are used, and replays the proofs in Lean's kernel and in two ind
 con-ron). [`comparator.json`](Comparator/SOLA/comparator.json) names the eight theorems.
 
 Lean checks the proofs. The Lean definitions and the statements of the eight theorems were approved by
-Cristiana De Filippis before the proofs were written, as recorded in the approval issues of the development
-repository, and the statements were not changed afterwards. Tuomo Kuusi directed the formalization and
-reviewed the statements. That they express the statements of the paper is a judgement, not a machine check;
-[doc/deviations.md](doc/deviations.md) records every difference.
+Cristiana De Filippis before the proofs were written, as recorded in the approval issues of the authors'
+private development repository, and the statements were not changed afterwards. Tuomo Kuusi directed the
+formalization and reviewed the statements. That they express the statements of the paper is a judgement, not a
+machine check; [doc/deviations.md](doc/deviations.md) records every difference.
 
 **Palomar.** The repository follows the requirements of the [Palomar registry](https://palomar-registry.org/)
 of formalizations. The comparator needs the definitions which the Challenge writes out to be the same
 declarations, with the same automatically generated auxiliary proofs, as those of the library. For this reason
 the 46 definitions sit in one module, [`PLaplace/Frozen/Definitions.lean`](PLaplace/Frozen/Definitions.lean),
 whose text is identical to the definitions part of the Challenge, and the one-definition files of
-`PLaplace/Frozen` re-export it. Because of this, one proof differs from the authors' working project; see
-[this copy of the library](doc/deviations.md#this-copy-of-the-library).
+`PLaplace/Frozen` re-export it. Because every library file then sees all the Mathlib imports of the Challenge,
+one proof step differs from the authors' working project: in
+`PLaplace/Library/Classical/DominatedSubsequence.lean` the call `simp [hx]` became
+`simp only [hx, zero_le_one, le_refl]`; the statement is unchanged.
 [`scripts/check_palomar.py`](scripts/check_palomar.py) runs the offline checks of the submission format.
 
 ## Building
@@ -160,9 +230,10 @@ python3 -B scripts/check_palomar.py --root .
 
 ## Repository layout
 
-- [`PLaplace/Frozen/`](PLaplace/Frozen): the definitions ([`Definitions.lean`](PLaplace/Frozen/Definitions.lean))
-  and the statements of the eight main theorems ([`Theorem/`](PLaplace/Frozen/Theorem),
-  [`WellDefined/`](PLaplace/Frozen/WellDefined)). They were fixed before the proofs were written.
+- [`PLaplace/Frozen/`](PLaplace/Frozen): the definitions
+  ([`Definitions.lean`](PLaplace/Frozen/Definitions.lean)) and the statements of the eight main theorems
+  ([`Theorem/`](PLaplace/Frozen/Theorem), [`WellDefined/`](PLaplace/Frozen/WellDefined)). They were fixed
+  before the proofs were written.
 - [`PLaplace/Provider/`](PLaplace/Provider): the proofs of the main theorems, assembled from the results below.
 - [`PLaplace/Paper/`](PLaplace/Paper): the statements and proofs of the paper, one folder per section.
 - [`PLaplace/Library/`](PLaplace/Library): the analysis behind them.
@@ -176,11 +247,17 @@ python3 -B scripts/check_palomar.py --root .
 The formalization is by the authors of the paper: **Cristiana De Filippis**, **Tuomo Kuusi** and
 **Giuseppe Mingione**. The Lean code was written by AI agents, directed by Tuomo Kuusi, who also reviewed the
 statements. Cristiana De Filippis approved the Lean definitions and the statements of the main theorems, as
-recorded in the approval issues of the development repository. The paper's AI
+recorded in the approval issues of the authors' private development repository, which is not public. The
+paper's AI
 declaration describes the use of AI in the paper itself, and [`formalization.yaml`](formalization.yaml) gives
 more details on the formalization.
 
 To cite this formalization, use [`CITATION.cff`](CITATION.cff), together with the paper.
+
+## Other formalizations
+
+We know of no earlier formalization of these theorems. The repositories of Scott Armstrong named below
+formalize other results; only the workflows and scripts listed there are taken from them.
 
 ## Acknowledgements
 
