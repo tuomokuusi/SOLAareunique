@@ -135,8 +135,8 @@ theorem sosilem.step2 {n : ℕ} (p : ℝ) [Fact (1 ≤ p)] (hp : 2 < p) (hpn : p
     (hweq z).1 (hYeq z).1 ((hweq z).2.trans (hYeq z).2.symm)
   obtain ⟨C, hC⟩ := norm_le_grad_of_memW10_boundedOpen (by omega : 1 ≤ n) p B hB
   have hznorm := hC z
-  rw [← Lp.enorm_def, ← Lp.enorm_def, hzgrad, enorm_zero, mul_zero] at hznorm
-  have hvzero : (z : W).value = 0 := enorm_eq_zero.mp (le_antisymm hznorm bot_le)
+  rw [← Lp.eNorm_def, ← Lp.eNorm_def, hzgrad, eNorm_zero, mul_zero] at hznorm
+  have hvzero : (z : W).value = 0 := eNorm_eq_zero.mp (le_antisymm hznorm bot_le)
   have hz := Lp.eq_zero_iff_ae_eq_zero.mp hvzero
   have hwY : ∀ᵐ x ∂mB, (w' : W).value x ≤ Y.value x := by
     filter_upwards [hz, hzv] with x h0 hv

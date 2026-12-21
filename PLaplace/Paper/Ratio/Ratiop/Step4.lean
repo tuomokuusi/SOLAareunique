@@ -28,7 +28,7 @@ private theorem mass_compare {μ σ : Measure Q'} [IsFiniteMeasure μ] [IsFinite
     (x : Q') (r c : ℝ) :
     ballMass σ x r ≤ ballMass (σ + ENNReal.ofReal c • μ) x r := by
   unfold ballMass
-  rw [measureReal_def, measureReal_def, Measure.add_apply, Measure.smul_apply, smul_eq_mul,
+  rw [measureReal_def, measureReal_def, _root_.add_apply, _root_.smul_apply, smul_eq_mul,
     ENNReal.toReal_add (measure_ne_top _ _) (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
       (measure_ne_top _ _))]
   exact le_add_of_nonneg_right ENNReal.toReal_nonneg

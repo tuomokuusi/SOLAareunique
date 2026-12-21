@@ -287,7 +287,7 @@ theorem U3_step {n : ℕ} {p : ℝ} (hp1 : 1 < p) (hpn : p < (n : ℝ)) {CS M A 
             exact norm_nonneg _
       _ = ENNReal.ofReal L * N0 := by
           rw [eLpNorm_const_smul, eLpNorm_indicator_eq_eLpNorm_restrict hB0m.nullMeasurableSet,
-            Real.enorm_eq_ofReal hL0]
+            Real.eNorm_eq_ofReal hL0]
   -- the truncated levels
   have hbound : ∀ N : ℕ, eLpNorm (fun y => min (g' y) (2 * ((N : ℝ) + 1))) (ENNReal.ofReal p)
       (volume.restrict B1) ≤
@@ -378,7 +378,7 @@ theorem U3_step {n : ℕ} {p : ℝ} (hp1 : 1 < p) (hpn : p < (n : ℝ)) {CS M A 
       eLpNorm_mono_measure _ (Measure.restrict_le_self.trans (Measure.restrict_mono hB1Q le_rfl))
     have hcheb : volume.restrict B1 S ≤ (ENNReal.ofReal (l1 - l0))⁻¹ ^ p * N0 ^ p := by
       have hε : ENNReal.ofReal (l1 - l0) ≠ 0 := (ENNReal.ofReal_pos.2 (by linarith)).ne'
-      have h := meas_ge_le_mul_pow_eLpNorm_enorm (volume.restrict B0) hP0 ENNReal.ofReal_ne_top
+      have h := meas_ge_le_mul_pow_eLpNorm_eNorm (volume.restrict B0) hP0 ENNReal.ofReal_ne_top
         (f := g0) hε (fun h => absurd h ENNReal.ofReal_ne_top)
       rw [hPt] at h
       refine le_trans ?_ h
@@ -386,7 +386,7 @@ theorem U3_step {n : ℕ} {p : ℝ} (hp1 : 1 < p) (hpn : p < (n : ℝ)) {CS M A 
         (measure_mono fun y hy => ?_)
       have hy' : l1 < v y := hy
       show ENNReal.ofReal (l1 - l0) ≤ ‖g0 y‖ₑ
-      rw [Real.enorm_eq_ofReal (hg00 y)]
+      rw [Real.eNorm_eq_ofReal (hg00 y)]
       exact ENNReal.ofReal_le_ofReal (le_max_of_le_left (by linarith))
     calc eLpNorm (fun y => min (g' y) (2 * KN)) (ENNReal.ofReal p) (volume.restrict B1)
         = eLpNorm (fun y => η y * wN y) (ENNReal.ofReal p) ((volume.restrict B1).restrict S) :=

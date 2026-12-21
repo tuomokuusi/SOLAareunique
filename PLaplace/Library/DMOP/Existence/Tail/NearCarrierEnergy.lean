@@ -626,12 +626,12 @@ theorem DE1_near_lim {n : ℕ} (hn : 2 ≤ n) {Ω : TopologicalSpace.Opens (Fin 
   -- the measure side
   have hχμ : ∫ x, χ (x : Fin n → ℝ) ∂(μm : Measure ↥(Problem.dirichlet.carrier Ω)) ≤ η := by
     have hVm : MeasurableSet (Subtype.val ⁻¹' V : Set ↥(Problem.dirichlet.carrier Ω)) :=
-      hVo.measurableSet.preimage measurable_subtype_coe
+      hVo.measurableSet.preimage measurable_subtypeVal
     calc ∫ x, χ (x : Fin n → ℝ) ∂(μm : Measure ↥(Problem.dirichlet.carrier Ω))
         ≤ ∫ x, (Subtype.val ⁻¹' V : Set ↥(Problem.dirichlet.carrier Ω)).indicator 1 x
             ∂(μm : Measure ↥(Problem.dirichlet.carrier Ω)) := by
           refine integral_mono (Integrable.of_bound
-            ((hχ.continuous.comp continuous_subtype_val).aestronglyMeasurable) 1
+            ((hχ.continuous.comp continuous_subtypeVal).aestronglyMeasurable) 1
             (Eventually.of_forall fun x => ?_)) ((integrable_const 1).indicator hVm) fun x => ?_
           · rw [Real.norm_eq_abs]
             exact hχb _
@@ -647,9 +647,9 @@ theorem DE1_near_lim {n : ℕ} (hn : 2 ≤ n) {Ω : TopologicalSpace.Opens (Fin 
       _ ≤ η := ENNReal.toReal_le_of_le_ofReal hη.le hVμm
   have hψμ : ∫ x, ψs m (x : Fin n → ℝ) ∂(μm : Measure ↥(Problem.dirichlet.carrier Ω)) ≤
       ∫ x, χ (x : Fin n → ℝ) ∂(μm : Measure ↥(Problem.dirichlet.carrier Ω)) :=
-    integral_mono (Integrable.of_bound ((hψ.continuous.comp continuous_subtype_val).aestronglyMeasurable)
+    integral_mono (Integrable.of_bound ((hψ.continuous.comp continuous_subtypeVal).aestronglyMeasurable)
       1 (Eventually.of_forall fun x => by rw [Real.norm_eq_abs]; exact hψb _))
-      (Integrable.of_bound ((hχ.continuous.comp continuous_subtype_val).aestronglyMeasurable)
+      (Integrable.of_bound ((hχ.continuous.comp continuous_subtypeVal).aestronglyMeasurable)
       1 (Eventually.of_forall fun x => by rw [Real.norm_eq_abs]; exact hχb _))
       fun x => hψχ _
   -- the limits of the terms

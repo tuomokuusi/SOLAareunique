@@ -187,7 +187,7 @@ theorem DT2_lintegral_image_le {m : ℕ} {g : (Fin m → ℝ) → (Fin m → ℝ
   have hle : volume.restrict (g '' S) ≤ ((K : ℝ≥0∞) ^ m) • (volume.restrict S).map g' := by
     rw [Measure.le_iff]
     intro E hE
-    rw [Measure.restrict_apply hE, Measure.smul_apply, Measure.map_apply hg'm hE,
+    rw [Measure.restrict_apply hE, _root_.smul_apply, Measure.map_apply hg'm hE,
       Measure.restrict_apply (hg'm hE), smul_eq_mul]
     calc volume (E ∩ g '' S) ≤ volume (g '' (g' ⁻¹' E ∩ S)) := by
           refine measure_mono ?_
@@ -219,10 +219,10 @@ theorem DT2_deriv_le {n : ℕ} {φ : (Fin n → ℝ) → ℝ} (hφ : ContDiff �
     obtain ⟨r, hr, hball⟩ : ∃ r > 0, ball (c τ) r ⊆ {x | ‖fderiv ℝ φ x‖ < M} :=
       Metric.isOpen_iff.1 (isOpen_lt hdc.norm continuous_const) (c τ) hM
     have hφL : LipschitzOnWith M.toNNReal φ (ball (c τ) r) :=
-      (convex_ball (c τ) r).lipschitzOnWith_of_nnnorm_fderiv_le
+      (convex_ball (c τ) r).lipschitzOnWith_of_nnNorm_fderiv_le
         (fun x _ => hφ.differentiable (by simp) x)
         (fun x hx => by
-          rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ hM0]
+          rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ hM0]
           exact (hball hx).le)
     have hcont : ContinuousAt c τ := hc.continuousOn.continuousAt (hU.mem_nhds hτ)
     have hW : U ∩ c ⁻¹' ball (c τ) r ∈ 𝓝 τ :=
@@ -254,12 +254,12 @@ theorem DT2_line {q : ℝ → ℝ} {b : ℝ → ℝ≥0∞} {δ s : ℝ} (hs : 1
         ).absolutelyContinuousOnInterval
     have hle : ‖q t - q 0‖ₑ ≤ B := by
       rw [← hac.integral_deriv_eq_sub, intervalIntegral.integral_of_le ht.1.le]
-      refine (enorm_integral_le_lintegral_enorm _).trans ?_
+      refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
       calc ∫⁻ x in Ioc 0 t, ‖deriv q x‖ₑ ≤ ∫⁻ x in Ioo 0 δ, ‖deriv q x‖ₑ :=
             lintegral_mono_set fun x hx => ⟨hx.1, hx.2.trans_lt ht.2⟩
         _ ≤ B := setLIntegral_mono' measurableSet_Ioo hd
     calc ‖q t‖ₑ = ‖q 0 + (q t - q 0)‖ₑ := by rw [add_sub_cancel]
-      _ ≤ ‖q 0‖ₑ + ‖q t - q 0‖ₑ := enorm_add_le _ _
+      _ ≤ ‖q 0‖ₑ + ‖q t - q 0‖ₑ := eNorm_add_le _ _
       _ ≤ ‖q 0‖ₑ + B := by gcongr
   have hvol : volume (Ioo 0 δ) = ENNReal.ofReal δ := by rw [Real.volume_Ioo, sub_zero]
   have hhold : B ^ s ≤ ENNReal.ofReal δ ^ (s - 1) * ∫⁻ t in Ioo 0 δ, b t ^ s := by
@@ -341,7 +341,7 @@ theorem DT2_face_le {k : ℕ} (Ω : TopologicalSpace.Opens (Fin (k + 1) → ℝ)
     rw [Measure.le_iff]
     intro E hE
     have hEt : MeasurableSet (E ∩ Ψ.target) := hE.inter Ψ.open_target.measurableSet
-    rw [Measure.map_apply hg'm hE, Measure.restrict_apply (hg'm hE), Measure.smul_apply,
+    rw [Measure.map_apply hg'm hE, Measure.restrict_apply (hg'm hE), _root_.smul_apply,
       Measure.restrict_apply hE, smul_eq_mul, surfaceMeasure, Measure.restrict_apply hEt,
       Measure.map_apply (PiLp.continuous_ofLp 2 _).measurable
         (hEt.inter isClosed_frontier.measurableSet)]
@@ -438,7 +438,7 @@ theorem DT2_chart {k : ℕ} (Ω : TopologicalSpace.Opens (Fin (k + 1) → ℝ)) 
   -- step 1: pull back to the box
   have h1 : ∫⁻ x in ⇑Ψ '' H, ‖φ x‖ₑ ^ s ≤ Kn * ∫⁻ y in H, ‖φ (Ψ' y)‖ₑ ^ s := by
     refine (DT2_lintegral_image_le hHm (hΨlip.mono hHsrc) (f := fun x => ‖φ x‖ₑ ^ s)
-      (hφm.enorm.pow_const s)).trans (le_of_eq ?_)
+      (hφm.eNorm.pow_const s)).trans (le_of_eq ?_)
     congr 1
     exact setLIntegral_congr_fun hHm fun y hy => by rw [hΨ' y (hHc hy)]
   -- step 2: the line estimate on every normal line, integrated over the face
@@ -457,7 +457,7 @@ theorem DT2_chart {k : ℕ} (Ω : TopologicalSpace.Opens (Fin (k + 1) → ℝ)) 
       hCφ.comp_lipschitzOnWith (hcurve.mono hIco)
     have hbm : Measurable fun t : ℝ =>
         ((L * 1 : ℝ≥0) : ℝ≥0∞) * ‖fderiv ℝ φ (Ψ' (Fin.insertNth (Fin.last k) t y))‖ₑ :=
-      ((hDφ.measurable.comp (hΨ'm.comp (DT2_lip_ins y).continuous.measurable)).enorm).const_mul _
+      ((hDφ.measurable.comp (hΨ'm.comp (DT2_lip_ins y).continuous.measurable)).eNorm).const_mul _
     have hd : ∀ τ ∈ Ioo 0 δ,
         ‖deriv (fun t => φ (Ψ (Fin.insertNth (Fin.last k) t y))) τ‖ₑ ≤
           ((L * 1 : ℝ≥0) : ℝ≥0∞) * ‖fderiv ℝ φ (Ψ' (Fin.insertNth (Fin.last k) τ y))‖ₑ := by
@@ -484,9 +484,9 @@ theorem DT2_chart {k : ℕ} (Ω : TopologicalSpace.Opens (Fin (k + 1) → ℝ)) 
     rw [e1, e2]
     rw [e3] at hl
     exact hl
-  have hHint : Measurable fun x => ‖φ (Ψ' x)‖ₑ ^ s := (hφm.comp hΨ'm).enorm.pow_const s
+  have hHint : Measurable fun x => ‖φ (Ψ' x)‖ₑ ^ s := (hφm.comp hΨ'm).eNorm.pow_const s
   have hGint : Measurable fun x => ‖fderiv ℝ φ (Ψ' x)‖ₑ ^ s :=
-    (hDφ.measurable.comp hΨ'm).enorm.pow_const s
+    (hDφ.measurable.comp hΨ'm).eNorm.pow_const s
   have hι0 : Measurable fun y : Fin k → ℝ => ‖φ (Ψ' (Fin.insertNth (Fin.last k) 0 y))‖ₑ ^ s :=
     hHint.comp (Continuous.finInsertNth (Fin.last k) continuous_const continuous_id).measurable
   have h2' : ∫⁻ y in H, ‖φ (Ψ' y)‖ₑ ^ s ≤
@@ -503,7 +503,7 @@ theorem DT2_chart {k : ℕ} (Ω : TopologicalSpace.Opens (Fin (k + 1) → ℝ)) 
   -- step 3: the face against the surface measure
   have h3 : ∫⁻ y in face, ‖φ (Ψ' (Fin.insertNth (Fin.last k) 0 y))‖ₑ ^ s ≤
       (A : ℝ≥0∞) ^ k * ∫⁻ x in Ψ.target, ‖φ x‖ₑ ^ s ∂surfaceMeasure Ω := by
-    refine le_trans (le_of_eq ?_) (DT2_face_le Ω Ψ A hsrc hlip hface (hφm.enorm.pow_const s))
+    refine le_trans (le_of_eq ?_) (DT2_face_le Ω Ψ A hsrc hlip hface (hφm.eNorm.pow_const s))
     exact setLIntegral_congr_fun hfm fun y hy => by
       rw [hΨ' _ (hins 0 y ⟨by norm_num, by norm_num⟩ hy)]
   -- step 4: push the gradient back to the image
@@ -957,7 +957,7 @@ theorem DT2_pt {k : ℕ} (Ω : TopologicalSpace.Opens (Fin (k + 1) → ℝ)) {s 
         fderiv ℝ (fun y => η y * φ y) x (Pi.single j 1)) = 0 := by
       ext j
       simp [hfd]
-    rw [hη1 x hfar, one_mul, sub_self, hz, WithLp.toLp_zero, enorm_zero, enorm_zero,
+    rw [hη1 x hfar, one_mul, sub_self, hz, WithLp.toLp_zero, eNorm_zero, eNorm_zero,
       ENNReal.zero_rpow_of_pos hs0]
     exact ⟨le_rfl, le_rfl⟩
 
@@ -1051,7 +1051,7 @@ theorem DT2_grad_bound {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)} {
     _ = ENNReal.ofReal (n : ℝ) ^ s * 2 ^ (s - 1) *
           ((∫⁻ x in S, ‖u.grad x‖ₑ ^ s) + ∫⁻ x in S, ‖(v - u).grad x‖ₑ ^ s) := by
         rw [lintegral_const_mul' _ _ (ENNReal.mul_ne_top hMs h2t), lintegral_add_left
-          ((Lp.stronglyMeasurable u.grad).measurable.enorm.pow_const s)]
+          ((Lp.stronglyMeasurable u.grad).measurable.eNorm.pow_const s)]
     _ ≤ ENNReal.ofReal (n : ℝ) ^ s * 2 ^ (s - 1) *
           ((∫⁻ x in S, ‖u.grad x‖ₑ ^ s) + ENNReal.ofReal ‖v - u‖ ^ s) := by
         gcongr
@@ -1138,7 +1138,7 @@ theorem DT2_cut_integrals {k : ℕ} (Ω : TopologicalSpace.Opens (Fin (k + 1) �
     rw [hG]
     exact (DT2_pt Ω hs hε hη hφ hη01 hη1 hDη hx).2
   have hm1 : Measurable fun x => ‖fderiv ℝ φ x‖ₑ ^ s :=
-    (hφ.continuous_fderiv (by simp)).measurable.enorm.pow_const s
+    (hφ.continuous_fderiv (by simp)).measurable.eNorm.pow_const s
   rw [DT2_norm_rpow]
   refine add_le_add hval (hgrad.trans (le_of_eq ?_))
   rw [lintegral_const_mul' _ _ h2t, lintegral_add_left (hm1.const_mul _),

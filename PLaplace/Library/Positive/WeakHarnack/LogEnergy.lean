@@ -71,7 +71,7 @@ theorem Z1_F_lipschitz {p δ : ℝ} (hp : 1 < p) (hδ : 0 < δ) :
   have hC : 0 ≤ (p - 1) * (δ / 2) ^ (-p) := mul_nonneg (by linarith) (by positivity)
   have hL : LipschitzOnWith (Real.toNNReal ((p - 1) * (δ / 2) ^ (-p)))
       (fun u : ℝ => (u + δ) ^ (1 - p)) (Set.Ici (-(δ / 2))) := by
-    refine (convex_Ici _).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
+    refine (convex_Ici _).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
       (f' := fun u => 1 * (1 - p) * (u + δ) ^ (1 - p - 1)) (fun u hu => ?_) (fun u hu => ?_)
     · have hu' : 0 < u + δ := by
         have : -(δ / 2) ≤ u := hu
@@ -80,7 +80,7 @@ theorem Z1_F_lipschitz {p δ : ℝ} (hp : 1 < p) (hδ : 0 < δ) :
     · have hu' : δ / 2 ≤ u + δ := by
         have : -(δ / 2) ≤ u := hu
         linarith
-      rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ hC, Real.norm_eq_abs,
+      rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ hC, Real.norm_eq_abs,
         show (1 : ℝ) - p - 1 = -p by ring, one_mul, abs_mul,
         abs_of_nonpos (by linarith : (1 : ℝ) - p ≤ 0),
         abs_of_pos (Real.rpow_pos_of_pos (by linarith : (0 : ℝ) < u + δ) _), neg_sub]
@@ -207,7 +207,8 @@ theorem Z1_core {n : ℕ} {p κ s : ℝ} (hp1 : 1 < p) (hκ0 : 0 < κ) (hs0 : 0 
     exact PLaplace.len_le _
   have hgV : MemLp (fun x => κ * ν * len (G x) ^ (p - 1)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (thickening (d₀ / 2) (tsupport η))) := by
-    have h := hlenV.norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := hlenV.norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (Or.inr (ENNReal.ofReal_ne_zero_iff.mpr hpm)) ENNReal.ofReal_ne_top
     have e1 : (fun x => ‖len (G x)‖ ^ (ENNReal.ofReal (p - 1)).toReal) =
         fun x => len (G x) ^ (p - 1) := by
       funext x

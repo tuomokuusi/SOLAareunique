@@ -41,7 +41,7 @@ omit [MetricSpace X] [LocallyCompactSpace X] [SecondCountableTopology X] [BorelS
 /-- The integral against a signed measure is bounded by the `L¹(|s|)` norm. -/
 theorem R2_enorm_integral_le (s : SignedMeasure X) (f : X → ℝ) :
     ‖∫ᵛ x, f x ∂<•s‖ₑ ≤ ∫⁻ x, ‖f x‖ₑ ∂s.totalVariation := by
-  have h := VectorMeasure.enorm_integral_le_lintegral_enorm_transpose (μ := s)
+  have h := VectorMeasure.eNorm_integral_le_lintegral_eNorm_transpose (μ := s)
     (B := (ContinuousLinearMap.lsmul ℝ ℝ (E := ℝ)).flip) (f := f)
   rwa [VectorMeasure.variation_transpose_lsmul_flip,
     ← SignedMeasure.totalVariation_eq_variation] at h
@@ -60,7 +60,7 @@ theorem R2_abs_integral_le (s : SignedMeasure X) {f : X → ℝ} {C : ℝ} (hC :
           exact ENNReal.ofReal_le_ofReal (hf x)
       _ = ENNReal.ofReal C * s.totalVariation Set.univ := lintegral_const _
   have h3 := ENNReal.toReal_mono (by finiteness) (h1.trans h2)
-  rwa [toReal_enorm, Real.norm_eq_abs, ENNReal.toReal_mul, ENNReal.toReal_ofReal hC,
+  rwa [toReal_eNorm, Real.norm_eq_abs, ENNReal.toReal_mul, ENNReal.toReal_ofReal hC,
     ← measureReal_def] at h3
 
 omit [MetricSpace X] [LocallyCompactSpace X] [SecondCountableTopology X] [BorelSpace X] in
@@ -121,7 +121,7 @@ theorem R2_hahn_integral (s : SignedMeasure X) :
       VectorMeasure.integral_indicator_const _ hP.compl]
     simp only [ContinuousLinearMap.flip_apply, ContinuousLinearMap.lsmul_apply, smul_eq_mul,
       mul_one, mul_neg]
-    rw [SignedMeasure.totalVariation, Measure.add_apply, hposPart, hnegPart,
+    rw [SignedMeasure.totalVariation, add_apply, hposPart, hnegPart,
       SignedMeasure.toMeasureOfZeroLE_apply _ hpos hP MeasurableSet.univ,
       SignedMeasure.toMeasureOfLEZero_apply _ hneg hP.compl MeasurableSet.univ]
     simp only [Set.inter_univ]
@@ -157,7 +157,7 @@ theorem R2_le_iSup (s : SignedMeasure X) :
   have hsplit : ∫ᵛ x, g x ∂<•s = ∫ᵛ x, ψ x ∂<•s + ∫ᵛ x, (g x - ψ x) ∂<•s := by
     rw [VectorMeasure.integral_fun_sub hgint hψint]; abel
   rw [hgs, hsplit]
-  refine (enorm_add_le _ _).trans (add_le_add ?_ hdiff)
+  refine (eNorm_add_le _ _).trans (add_le_add ?_ hdiff)
   rw [← ofReal_norm, Real.norm_eq_abs]
   exact le_iSup₂_of_le (f := fun (φ : C_c(X, ℝ)) (_ : ∀ x, |φ x| ≤ 1) =>
     ENNReal.ofReal |∫ᵛ x, φ x ∂<•s|) ψ hψ1 le_rfl
@@ -191,12 +191,13 @@ theorem norm_c0Action (s : SignedMeasure X) (L : StrongDual ℝ C₀(X, ℝ))
     refine ENNReal.toReal_le_of_le_ofReal (norm_nonneg L) ?_
     rw [tv_eq_iSup_cc s]
     refine iSup₂_le fun φ hφ => ENNReal.ofReal_le_ofReal ?_
-    let f : C₀(X, ℝ) := ⟨(φ : C(X, ℝ)), ZeroAtInftyContinuousMapClass.zero_at_infty φ⟩
+    let f : C₀(X, ℝ) := ⟨φ.toContinuousMap, ZeroAtInftyContinuousMapClass.zero_at_infty φ⟩
+    have hfx : ∀ x, f x = φ x := fun _ => rfl
     have hf : ‖f‖ ≤ 1 := by
       rw [← ZeroAtInftyContinuousMap.norm_toBCF_eq_norm]
       exact (BoundedContinuousFunction.norm_le zero_le_one).2 fun x => by
-        rw [Real.norm_eq_abs]; exact hφ x
-    have h1 : ∫ᵛ x, φ x ∂<•s = L f := (hL f).symm
+        rw [Real.norm_eq_abs]; simpa only [ZeroAtInftyContinuousMap.toBCF_apply, hfx] using hφ x
+    have h1 : ∫ᵛ x, φ x ∂<•s = L f := by simpa only [hfx] using (hL f).symm
     rw [h1, ← Real.norm_eq_abs]
     calc ‖L f‖ ≤ ‖L‖ * ‖f‖ := L.le_opNorm f
       _ ≤ ‖L‖ * 1 := by gcongr

@@ -187,7 +187,7 @@ theorem lem_shifted.strict {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ
       μ μd μp μm hdec
     have hsplit : μ.totalVariation Set.univ =
         μd.totalVariation Set.univ + (μp : Measure ↥(Problem.dirichlet.carrier Ω)) Set.univ + (μm : Measure ↥(Problem.dirichlet.carrier Ω)) Set.univ := by
-      simp only [SignedMeasure.totalVariation, hpos, hneg, Measure.add_apply]
+      simp only [SignedMeasure.totalVariation, hpos, hneg, _root_.add_apply]
       ac_rfl
     have hupper := ((tendsto_const_nhds (x := μd.totalVariation Set.univ)).add
       (shifted_narrow_mass hβp)).add (shifted_narrow_mass hβm)

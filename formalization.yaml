@@ -132,7 +132,9 @@ automation:
       tool_setup: >-
         Lean 4.35.0 and Mathlib. Agents wrote the Lean statements of the
         intermediate results and the proofs, compared the statements with the
-        paper, and recorded the differences listed in doc/deviations.md.
+        paper, and recorded the differences listed in doc/deviations.md. The
+        proofs were then brought to Lean 4.37.1 and Mathlib's v4.37.1 release;
+        no statement of the eight main theorems or of their definitions changed.
   notes: >-
     The Lean code was written by AI agents. Every proof is checked by Lean's
     kernel, and the eight main theorems are also checked by Lean's comparator

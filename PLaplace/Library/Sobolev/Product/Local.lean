@@ -52,7 +52,7 @@ theorem P1_ae_abs_le {μ : Measure (Fin n → ℝ)} {f : (Fin n → ℝ) → ℝ
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with x hx
   rw [← eLpNorm_exponent_top hf.aestronglyMeasurable] at hx
   have h := ENNReal.toReal_mono hf.eLpNorm_lt_top.ne hx
-  rwa [toReal_enorm, Real.norm_eq_abs] at h
+  rwa [toReal_eNorm, Real.norm_eq_abs] at h
 
 /-- The clamp `t ↦ max (-M) (min t M)` is `1`-Lipschitz. -/
 theorem P1_abs_clamp_sub (M x y : ℝ) :

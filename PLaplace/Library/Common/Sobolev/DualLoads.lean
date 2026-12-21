@@ -59,8 +59,8 @@ theorem exists_integral_abs_le_Lp_norm {n : ℕ} {Ω : TopologicalSpace.Opens (F
     (p := 1) (q := ENNReal.ofReal p) (ENNReal.one_le_ofReal.2 hp1) (Lp.aestronglyMeasurable u)
   have h2 : ∫ x in (Ω : Set (Fin n → ℝ)), |u x| =
       (eLpNorm u 1 (volume.restrict (Ω : Set (Fin n → ℝ)))).toReal := by
-    rw [eLpNorm_one_eq_lintegral_enorm (Lp.aestronglyMeasurable u),
-      ← integral_norm_eq_lintegral_enorm (Lp.aestronglyMeasurable u)]
+    rw [eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable u),
+      ← integral_norm_eq_lintegral_eNorm (Lp.aestronglyMeasurable u)]
     rfl
   rw [h2, Lp.norm_def, mul_comm, ← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.eLpNorm_ne_top u) hc) h1

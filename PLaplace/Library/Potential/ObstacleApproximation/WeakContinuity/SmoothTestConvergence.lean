@@ -315,7 +315,7 @@ theorem OA3_smoothConv {n : ℕ} {Q : TopologicalSpace.Opens (Fin n → ℝ)} {p
       ⟨ENNReal.mul_ne_top (by norm_num) hD₂fin, ENNReal.mul_ne_top ENNReal.ofReal_ne_top
         (ENNReal.add_ne_top.2 ⟨hMtop.ne, hMtop.ne⟩)⟩)
   have hGum : AEMeasurable (fun x => ‖Gu x‖ₑ ^ s0) (volume.restrict (D₂ : Set (Fin n → ℝ))) :=
-    (hGus.2.1 D₂ hD₂c hD₂cQ).aestronglyMeasurable.enorm.pow_const s0
+    (hGus.2.1 D₂ hD₂c hD₂cQ).aestronglyMeasurable.eNorm.pow_const s0
   -- convergence of the cap gradients on `D`, for every integer level
   have hcapconv : ∀ k : ℕ, TendstoInMeasure (volume.restrict (D : Set (Fin n → ℝ)))
       (fun j x => if h j x < ((k : ℝ) : EReal) then G j x else 0) atTop

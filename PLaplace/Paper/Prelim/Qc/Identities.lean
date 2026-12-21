@@ -72,7 +72,7 @@ private theorem ae_abs_le_essSup {n : ℕ} {μ : Measure (Fin n → ℝ)} {f : (
     (hf : MemLp f ⊤ μ) : ∀ᵐ x ∂μ, |f x| ≤ (eLpNorm f ⊤ μ).toReal := by
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with x hx
   rw [← eLpNorm_exponent_top hf.aestronglyMeasurable] at hx
-  simpa only [toReal_enorm, Real.norm_eq_abs] using ENNReal.toReal_mono hf.eLpNorm_lt_top.ne hx
+  simpa only [toReal_eNorm, Real.norm_eq_abs] using ENNReal.toReal_mono hf.eLpNorm_lt_top.ne hx
 
 private theorem exists_sobolev_comp_on_finite {n : ℕ} {p : ℝ} [Fact (1 ≤ p)]
     {V : Opens (Fin n → ℝ)} [IsFiniteMeasure (volume.restrict (V : Set (Fin n → ℝ)))]

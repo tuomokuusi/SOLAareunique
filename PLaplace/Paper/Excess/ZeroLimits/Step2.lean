@@ -71,13 +71,15 @@ private theorem exists_median {X : Type*} [MeasurableSpace X] (μ : Measure X) [
     rw [hInf, measure_empty] at h
     obtain ⟨j, hj⟩ := (h.eventually (gt_mem_nhds hm)).exists
     refine ⟨-(j : ℝ), fun t ht => le_of_not_gt fun htj => ?_⟩
-    exact (hj.not_ge (ht.trans (measure_mono fun x hx => hx.trans htj.le)))
+    exact (hj.not_ge (ht.trans (measure_mono
+      (show {x | u x ≤ t} ⊆ {x | u x ≤ -(j : ℝ)} from fun _ hx => hx.trans htj.le))))
   let c := sInf S
   have hleft (t : ℝ) (ht : t < c) : μ {x | u x ≤ t} ≤ m :=
     (not_le.1 fun h => ht.not_ge (csInf_le hBdd (show t ∈ S from h))).le
   have hright (t : ℝ) (ht : c < t) : μ {x | t < u x} ≤ m := by
     obtain ⟨r, hr, hrt⟩ := exists_lt_of_csInf_lt hnonempty ht
-    have htS : m ≤ μ {x | u x ≤ t} := hr.trans (measure_mono fun x hx => hx.trans hrt.le)
+    have htS : m ≤ μ {x | u x ≤ t} := hr.trans (measure_mono
+      (show {x | u x ≤ r} ⊆ {x | u x ≤ t} from fun _ hx => hx.trans hrt.le))
     have hcomp : {x | t < u x} = {x | u x ≤ t}ᶜ := by ext x; simp
     rw [hcomp, measure_compl (measurableSet_le hu measurable_const) (measure_ne_top μ _)]
     refine (tsub_le_tsub_left htS _).trans ?_

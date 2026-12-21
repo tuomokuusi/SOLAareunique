@@ -151,7 +151,7 @@ theorem DE1_strong_of_limsup {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → �
       atTop (𝓝 0) := by
     have e : ∀ j, eLpNorm (E j - E0) 1 (volume.restrict (Ω : Set (Fin n → ℝ))) =
         ENNReal.ofReal (∫ x in (Ω : Set (Fin n → ℝ)), |E j x - E0 x|) := fun j => by
-      rw [eLpNorm_one_eq_lintegral_enorm, ← ofReal_integral_norm_eq_lintegral_enorm
+      rw [eLpNorm_one_eq_lintegral_eNorm, ← ofReal_integral_norm_eq_lintegral_eNorm
         ((hEi j).sub hE0i)]
       · rfl
       · exact ((hEi j).sub hE0i).aestronglyMeasurable

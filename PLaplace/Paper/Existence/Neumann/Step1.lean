@@ -33,13 +33,13 @@ private theorem density_totalVariation {n : ℕ} (Ω : TopologicalSpace.Opens (F
   have hC : MeasurableSet (Problem.neumann.carrier Ω) := isClosed_closure.measurableSet
   have hi : Integrable (fun x : ↥(Problem.neumann.carrier Ω) => f x)
       (volume.comap Subtype.val) := by
-    apply (MeasurableEmbedding.subtype_coe hC).integrable_map_iff.1
-    rw [map_comap_subtype_coe hC]
+    apply (MeasurableEmbedding.subtypeVal hC).integrable_map_iff.1
+    rw [map_comap_subtypeVal hC]
     exact (hf.integrable_of_hasCompactSupport hfc).restrict
   rw [SignedMeasure.totalVariation_eq_variation, Measure.variation_withDensityᵥ hi,
     MeasureTheory.withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     lintegral_subtype_comap hC (fun x => ‖f x‖ₑ),
-    eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable,
+    eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable,
     ← lintegral_indicator hC, ← lintegral_indicator Ω.isOpen.measurableSet]
   apply lintegral_congr
   intro x
@@ -49,7 +49,7 @@ private theorem density_totalVariation {n : ℕ} (Ω : TopologicalSpace.Opens (F
   · have hfx : f x = 0 := image_eq_zero_of_notMem_tsupport (fun hm => hx (hfΩ hm))
     rw [Set.indicator_of_notMem hx, Set.indicator_apply]
     split
-    · rw [hfx, enorm_zero]
+    · rw [hfx, eNorm_zero]
     · rfl
 
 private theorem absolute_neumann_congr {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ))

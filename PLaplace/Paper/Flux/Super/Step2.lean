@@ -180,13 +180,14 @@ theorem lem_super.step2 {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ)) (
         ((hAk j).1.2.1 V hc hVQ).aestronglyMeasurable
       have hAm : AEStronglyMeasurable A μ := (hA1.2.1 V hc hVQ).aestronglyMeasurable
       have hAknorm j : eLpNorm (Ak j) (ENNReal.ofReal p) μ ≤ M ^ (1 / p) := by
-        rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hp0).ne'
+        rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr hp0).ne'
           ENNReal.ofReal_ne_top (hAkmeas j), ENNReal.toReal_ofReal hp0.le]
         exact ENNReal.rpow_le_rpow (hbnd j) (by positivity)
       have hAlp : MemLp A (ENNReal.ofReal p) μ :=
-        (Lp.eLpNorm_le_of_ae_tendsto (Eventually.of_forall fun j => hAknorm (σ j))
-          (fun j => hAkmeas (σ j)) hAm hσ).trans_lt
-            (ENNReal.rpow_lt_top_of_nonneg (by positivity) hM.ne)
+        (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr hp0)).2
+          ((Lp.eLpNorm_le_of_ae_tendsto (Eventually.of_forall fun j => hAknorm (σ j))
+            (fun j => hAkmeas (σ j)) hAm hσ).trans_lt
+              (ENNReal.rpow_lt_top_of_nonneg (by positivity) hM.ne))
       have hval : MemLp (fun x => min (v x) k) (ENNReal.ofReal p) μ := by
         apply MemLp.of_bound (hA1.1 V hc hVQ).aestronglyMeasurable (max k C)
         filter_upwards [ae_restrict_of_ae_restrict_of_subset

@@ -121,7 +121,7 @@ theorem WI2_lintegral_le_of_dyadic {d q K M R : ℝ} (hd : 0 ≤ d) (hq : 0 ≤ 
           (F t / ENNReal.ofReal t ^ d) ^ q / ENNReal.ofReal t :=
         lintegral_iUnion_le _ _
     _ ≤ ∑' i : ℕ, ENNReal.ofReal (2 ^ (d * q)) * ENNReal.ofReal (K * (f (i + 1) - f i)) :=
-        ENNReal.tsum_le_tsum hpiece
+        tsum_le_tsum hpiece
     _ ≤ ENNReal.ofReal (2 ^ (d * q) * K * M) := by
         refine ENNReal.tsum_le_of_sum_range_le fun N => ?_
         rw [← Finset.mul_sum, ← ENNReal.ofReal_sum_of_nonneg

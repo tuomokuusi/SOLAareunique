@@ -153,7 +153,7 @@ theorem DT1_line {φ ψ g : ℝ → ℝ} (hφ : ContinuousOn φ (Ico 0 1))
       have hftc := (hac t τ (by linarith) (by linarith) (by linarith)).integral_deriv_eq_sub
       have hle : ‖v τ - v t‖ₑ ≤ G := by
         rw [← hftc, intervalIntegral.integral_of_le (by linarith)]
-        refine (enorm_integral_le_lintegral_enorm _).trans ?_
+        refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
         have hsub' : Ioc t τ ⊆ Ioo δ (1 - δ) := fun x hx => ⟨by linarith [hx.1], by linarith [hx.2]⟩
         have hae : ∀ᵐ x ∂volume.restrict (Ioc t τ), ‖deriv v x‖ₑ = ‖g x‖ₑ := by
           filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub' hder] with x hx
@@ -162,7 +162,7 @@ theorem DT1_line {φ ψ g : ℝ → ℝ} (hφ : ContinuousOn φ (Ico 0 1))
         exact lintegral_mono_set (hsub'.trans hsub)
       calc ‖φ t‖ₑ = ‖v t‖ₑ := by rw [hvφ htI]
         _ = ‖v τ - (v τ - v t)‖ₑ := by rw [sub_sub_cancel]
-        _ ≤ ‖v τ‖ₑ + ‖v τ - v t‖ₑ := enorm_sub_le
+        _ ≤ ‖v τ‖ₑ + ‖v τ - v t‖ₑ := eNorm_sub_le
         _ ≤ ‖v τ‖ₑ + G := by gcongr
         _ = ‖φ τ‖ₑ + G := by rw [hvφ hτI]
     -- average over `τ`
@@ -195,7 +195,7 @@ theorem DT1_line {φ ψ g : ℝ → ℝ} (hφ : ContinuousOn φ (Ico 0 1))
     have h1 : ContinuousWithinAt φ (Ico 0 1) 0 := hφ 0 ⟨le_rfl, by norm_num⟩
     have h2 : Ico (0 : ℝ) 1 ∈ 𝓝[>] 0 :=
       mem_of_superset (Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1)) Ioo_subset_Ico_self
-    exact (continuous_enorm.tendsto _).comp (h1.mono_of_mem_nhdsWithin h2)
+    exact (continuous_eNorm.tendsto _).comp (h1.mono_of_mem_nhdsWithin h2)
   refine le_of_tendsto hcont ?_
   filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 2)] with t ht
   exact key t ht
@@ -406,11 +406,11 @@ theorem DT1_flat {k : ℕ} {s : ℝ} [Fact (1 ≤ s)] (O : TopologicalSpace.Open
       obtain ⟨⟨hac, hder⟩, hvw⟩ := hm m hym
       exact ⟨fun t => v m (Fin.insertNth (Fin.last k) t y), hvw, hac, hder⟩
     · gcongr with t
-      exact PiLp.enorm_apply_le _ _
+      exact PiLp.eNorm_apply_le _ _
   -- raise to the power `s` and integrate
   have hins := DT1_measurable_ins k
-  have hvm : Measurable fun x => ‖w.value x‖ₑ := (Lp.stronglyMeasurable w.value).measurable.enorm
-  have hgm : Measurable fun x => ‖w.grad x‖ₑ := (Lp.stronglyMeasurable w.grad).measurable.enorm
+  have hvm : Measurable fun x => ‖w.value x‖ₑ := (Lp.stronglyMeasurable w.value).measurable.eNorm
+  have hgm : Measurable fun x => ‖w.grad x‖ₑ := (Lp.stronglyMeasurable w.grad).measurable.eNorm
   have hline : ∀ H : (Fin (k + 1) → ℝ) → ℝ≥0∞, Measurable H → ∀ y : Fin k → ℝ,
       Measurable fun t : ℝ => H (Fin.insertNth (Fin.last k) t y) :=
     fun H hH y => hH.comp (hins.comp (measurable_const.prodMk measurable_id))
@@ -717,7 +717,7 @@ theorem DT1_trace_ineq {n : ℕ} (hn : 2 ≤ n) (Ω : TopologicalSpace.Opens (Fi
   have hp0 : ENNReal.ofReal s ≠ 0 := by simpa using hs0
   have hbound : eLpNorm f (ENNReal.ofReal s) (surfaceMeasure Ω) ≤
       M ^ (1 / s) * ENNReal.ofReal (C3 * ‖u‖) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top hfm,
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top hfm,
       ENNReal.toReal_ofReal hs0.le]
     calc (∫⁻ x, ‖f x‖ₑ ^ s ∂surfaceMeasure Ω) ^ (1 / s)
         ≤ (M * ENNReal.ofReal (C3 * ‖u‖) ^ s) ^ (1 / s) :=
@@ -727,7 +727,11 @@ theorem DT1_trace_ineq {n : ℕ} (hn : 2 ≤ n) (Ω : TopologicalSpace.Opens (Fi
             mul_one_div_cancel hs0.ne', ENNReal.rpow_one]
   have hfin : M ^ (1 / s) * ENNReal.ofReal (C3 * ‖u‖) ≠ ⊤ :=
     ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by positivity) hMt) ENNReal.ofReal_ne_top
-  refine ⟨lt_of_le_of_lt hbound (lt_top_iff_ne_top.2 hfin), fun hm => ?_⟩
+  have hs1 : 1 ≤ ENNReal.ofReal s := ENNReal.one_le_ofReal.mpr (Fact.out : 1 ≤ s)
+  have hbound' : inhmgELpNorm f (ENNReal.ofReal s) (surfaceMeasure Ω) ≤
+      M ^ (1 / s) * ENNReal.ofReal (C3 * ‖u‖) := by
+    simpa [inhmgELpNorm_eq_eLpNorm hs1] using hbound
+  refine ⟨lt_of_le_of_lt hbound' (lt_top_iff_ne_top.2 hfin), fun hm => ?_⟩
   rw [Lp.norm_toLp]
   calc (eLpNorm f (ENNReal.ofReal s) (surfaceMeasure Ω)).toReal
       ≤ (M ^ (1 / s) * ENNReal.ofReal (C3 * ‖u‖)).toReal := ENNReal.toReal_mono hfin hbound

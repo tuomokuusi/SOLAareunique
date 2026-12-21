@@ -190,7 +190,7 @@ theorem KT3_integral_transfer {n : ℕ} {Q D : TopologicalSpace.Opens (Fin n →
       ∫ x in (D : Set (Fin n → ℝ)), f x ∂(σ.map (Subtype.val : Q → Fin n → ℝ)) :=
     integral_subtype_comap D.isOpen.measurableSet f
   have hemb : MeasurableEmbedding (Subtype.val : Q → Fin n → ℝ) :=
-    MeasurableEmbedding.subtype_coe Q.isOpen.measurableSet
+    MeasurableEmbedding.subtypeVal Q.isOpen.measurableSet
   rw [h1, ← integral_indicator D.isOpen.measurableSet, hemb.integral_map]
   refine integral_congr_ae (Eventually.of_forall fun y => ?_)
   by_cases hy : (y : Fin n → ℝ) ∈ (D : Set (Fin n → ℝ))
@@ -206,9 +206,9 @@ theorem KT3_isFiniteMeasure_transfer {n : ℕ} {Q D : TopologicalSpace.Opens (Fi
       (σ.map (Subtype.val : Q → Fin n → ℝ))) := by
   constructor
   have hemb : MeasurableEmbedding (Subtype.val : D → Fin n → ℝ) :=
-    MeasurableEmbedding.subtype_coe D.isOpen.measurableSet
+    MeasurableEmbedding.subtypeVal D.isOpen.measurableSet
   rw [hemb.comap_apply, Set.image_univ,
-    Subtype.range_coe, Measure.map_apply measurable_subtype_coe D.isOpen.measurableSet]
+      Subtype.range_coe, Measure.map_apply measurable_subtypeVal D.isOpen.measurableSet]
   exact (measure_mono (Set.preimage_mono subset_closure)).trans_lt
     (KT3_measure_preimage_lt_top σ hDc hDQ)
 
@@ -247,7 +247,8 @@ theorem KT3_flux_memLp {n : ℕ} {D : TopologicalSpace.Opens (Fin n → ℝ)} {p
     PLaplace.continuous_len.comp_aestronglyMeasurable hAm
   have hpow : MemLp (fun x => ‖len (Gv x)‖ ^ (p - 1)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (D : Set (Fin n → ℝ))) := by
-    have h := (PLaplace.memLp_len hG).norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := (PLaplace.memLp_len hG).norm_rpow_div
+      (Or.inr (ENNReal.ofReal_pos.mpr hp1).ne') ENNReal.ofReal_ne_top
     rw [ENNReal.toReal_ofReal hp1.le, ← ENNReal.ofReal_div_of_pos hp1] at h
     exact h
   refine (hpow.const_mul Λ).of_le hlenm ?_
@@ -374,7 +375,7 @@ theorem KT3_flux_test {n : ℕ} (hn : 0 < n) {Q : TopologicalSpace.Opens (Fin n 
   -- `σ` is diffuse on `D` (diffuseness from a smooth-test bound).
   have hdiff := Capacity.diffuse_of_testBound hn hp D hDb σD ‖ℓ‖₊
     fun ψ w' hψ hψc hψD hw'v hw'g => by
-      rw [← hrep ψ w' hψ hψc hψD hw'v hw'g, coe_nnnorm, ← Real.norm_eq_abs]
+      rw [← hrep ψ w' hψ hψc hψD hw'v hw'g, coe_nnNorm, ← Real.norm_eq_abs]
       exact @ContinuousLinearMap.le_opNorm ℝ ℝ _ ℝ _ _ _ _ (zeroTraceSubspace D p).normedSpace _
         (RingHom.id ℝ) _ ℓ w'
   -- The dual action on `W` with the representative `zF φ`.

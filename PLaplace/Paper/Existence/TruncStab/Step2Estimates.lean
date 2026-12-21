@@ -165,7 +165,7 @@ private theorem product_bound {f : ℝ → ℝ} {M : NNReal} {C : ℝ} (hl : Lip
   rw [Lp.norm_def]
   refine (ENNReal.toReal_mono (by finiteness) hb).trans (le_of_eq ?_)
   rw [ENNReal.toReal_add (by finiteness) (by finiteness), ENNReal.toReal_mul, ENNReal.toReal_mul,
-    ← Lp.norm_def, ← Lp.norm_def, toReal_enorm, toReal_enorm,
+    ← Lp.norm_def, ← Lp.norm_def, toReal_eNorm, toReal_eNorm,
     Real.norm_of_nonneg hC, Real.norm_of_nonneg (by positivity)]
 
 
@@ -233,7 +233,8 @@ private theorem holder_error (hp : 2 < p) (T w : SobolevSpace Ω p)
     (Real.HolderConjugate.conjExponent (show 1 < p by linarith)).symm
   have : (ENNReal.ofReal (p / (p - 1))).HolderConjugate (ENNReal.ofReal p) := hpq.ennrealOfReal
   have hpow : MemLp (fun x => ‖T.grad x‖ ^ (p - 1)) (ENNReal.ofReal (p / (p - 1))) mΩ := by
-    have h := (Lp.memLp T.grad).norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := (Lp.memLp T.grad).norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (by right; exact ne_of_gt (ENNReal.ofReal_pos.mpr (by linarith))) ENNReal.ofReal_ne_top
     rwa [ENNReal.toReal_ofReal (by linarith), ← ENNReal.ofReal_div_of_pos (by linarith)] at h
   have hm := (Lp.memLp w.grad).norm
   refine (norm_integral_le_of_norm_le ((hpow.integrable_mul hm).const_mul C) hg).trans ?_
@@ -499,8 +500,8 @@ private theorem weighted_flux_zero {F : ℕ → X → X} {G H : X → X}
     have h := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp ht
     simpa only [Function.comp_def, ENNReal.toReal_zero] using
       h.congr (f₂ := fun i => ∫ x, ‖(U i - V) x‖ ∂mΩ) fun i => by
-        rw [integral_norm_eq_lintegral_enorm (hi i).aestronglyMeasurable]
-        exact congrArg ENNReal.toReal (eLpNorm_one_eq_lintegral_enorm (hi i).aestronglyMeasurable)
+        rw [integral_norm_eq_lintegral_eNorm (hi i).aestronglyMeasurable]
+        exact congrArg ENNReal.toReal (eLpNorm_one_eq_lintegral_eNorm (hi i).aestronglyMeasurable)
   have hb (i : ℕ) : ∀ᵐ x ∂mΩ, ‖r i x * ‖V x‖‖ ≤ ‖V x‖ := by
     refine Eventually.of_forall fun x => ?_
     rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (hr1 i x).1, norm_norm]
@@ -722,7 +723,7 @@ private theorem profile_spec {k κ R : ℝ} (hk : 0 < k) (hκ : k ≤ κ) (hR : 
   have H (z : ℝ) {f : ℝ → ℝ} {M : NNReal} (hf : LipschitzWith M f) :
       LipschitzWith (‖z‖₊ * M) (fun x => z * f x) := by
     refine LipschitzWith.of_dist_le_mul fun x y => ?_
-    rw [NNReal.coe_mul, coe_nnnorm, Real.dist_eq, ← mul_sub, abs_mul, mul_assoc]
+    rw [NNReal.coe_mul, coe_nnNorm, Real.dist_eq, ← mul_sub, abs_mul, mul_assoc]
     exact mul_le_mul_of_nonneg_left (by simpa only [Real.dist_eq] using hf.dist_le_mul x y)
       (abs_nonneg z)
   refine ⟨⟨_, (((T4_lipschitzWith_trunc k hk).sub (LipschitzWith.const a)).sub

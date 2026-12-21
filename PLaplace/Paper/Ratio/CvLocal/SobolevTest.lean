@@ -118,7 +118,7 @@ private theorem bounded_mollification {n : ℕ} {Q : TopologicalSpace.Opens (Fin
   have hψL : ∀ᵐ x ∂μ, |ψ x| ≤ L := by
     filter_upwards [ae_le_eLpNormEssSup (f := ψ) (μ := μ)] with x hx
     rw [← eLpNorm_exponent_top hbounded.aestronglyMeasurable] at hx
-    simpa only [toReal_enorm, Real.norm_eq_abs] using ENNReal.toReal_mono hbounded.eLpNorm_lt_top.ne hx
+    simpa only [toReal_eNorm, Real.norm_eq_abs] using ENNReal.toReal_mono hbounded.eLpNorm_lt_top.ne hx
   have haL : ∀ᵐ x ∂volume, |a x| ≤ L := by
     filter_upwards [(ae_restrict_iff' Q.isOpen.measurableSet).1 hψL] with x hx
     by_cases hkx : x ∈ K
@@ -208,7 +208,7 @@ private theorem dot_limit {n : ℕ} {μ : Measure (Fin n → ℝ)} {P R : ENNRea
   have hint (i : Fin n) {g : (Fin n → ℝ) → ℝ} (hg : MemLp g P μ) :
       Integrable (fun x => g x * fc i x) μ :=
     memLp_one_iff_integrable.1 (MemLp.of_bilin (fun a c : ℝ => a * c) 1 hg (hf i)
-      continuous_mul (Eventually.of_forall fun x => by rw [nnnorm_mul, one_mul]))
+      continuous_mul (Eventually.of_forall fun x => by rw [nnNorm_mul, one_mul]))
   have hlim (i : Fin n) : Tendsto (fun j => ∫ x, gcs i j x * fc i x ∂μ)
       atTop (𝓝 (∫ x, gc i x * fc i x ∂μ)) := by
     obtain ⟨ℓ, hℓ⟩ := exists_pairing (p := P) (hf i)
@@ -337,15 +337,15 @@ theorem lem_cv_local.sobolev_test {n : ℕ} (Q : TopologicalSpace.Opens (Fin n �
   have hDi : IntegrableOn D (Subtype.val ⁻¹' S : Set Q) md :=
     hχtest.2.2.1.integrableOn.congr_fun
       (fun x hx => by simp only [D, hχ1 x (hSU hx), mul_one])
-      (measurable_subtype_coe hS.measurableSet)
+      (measurable_subtypeVal hS.measurableSet)
   have hψs0 (j : ℕ) (x : Fin n → ℝ) (hx : x ∉ S) : ψs j x = 0 :=
     image_eq_zero_of_notMem_tsupport (fun h => hx ((hψs j).2 h))
   have ⟨hiA, hlA⟩ := weighted_sobolev_limit (μ := μ) hS.measurableSet hAi
     (fun j => (hψs (τ j)).1.continuous.aestronglyMeasurable)
     (fun j => hψs0 (τ j)) (fun j => hψsL (τ j))
     (hψlim.mono fun _ hx => hx.comp hτ.tendsto_atTop)
-  have ⟨hiD, hlD⟩ := weighted_sobolev_limit (measurable_subtype_coe hS.measurableSet) hDi
-    (fun j => ((hψs (τ j)).1.continuous.comp continuous_subtype_val).aestronglyMeasurable)
+  have ⟨hiD, hlD⟩ := weighted_sobolev_limit (measurable_subtypeVal hS.measurableSet) hDi
+    (fun j => ((hψs (τ j)).1.continuous.comp continuous_subtypeVal).aestronglyMeasurable)
     (fun j x hx => hψs0 (τ j) x hx) (fun j (x : Q) => hψsL (τ j) x) hqd
   -- On the values where the multiplier is nonzero, the flux is the flux of a truncation.
   have hsStar : 1 < sStar n p hp hpn := by
@@ -414,7 +414,8 @@ theorem lem_cv_local.sobolev_test {n : ℕ} (Q : TopologicalSpace.Opens (Fin n �
     have hmf := hf.continuous.comp_aestronglyMeasurable (memLp_of_isCompact hv1.1 hS hSQ).aestronglyMeasurable
     have hM0 : 0 ≤ M := (norm_nonneg (f 0)).trans (hM 0)
     have hΛ0 : 0 ≤ Λ := zero_le_one.trans hb.2.2.2.1
-    have hpw := (memLp_len (hHkp hS hSQ)).norm_rpow_div (ENNReal.ofReal (p - 1))
+    have hpw := (memLp_len (hHkp hS hSQ)).norm_rpow_div
+      (q := ENNReal.ofReal (p - 1)) (Or.inl (by positivity)) ENNReal.ofReal_ne_top
     rw [ENNReal.toReal_ofReal (show 0 ≤ p - 1 by linarith),
       ← ENNReal.ofReal_div_of_pos (show 0 < p - 1 by linarith)] at hpw
     refine (hpw.const_mul (M * Λ)).of_le (hmf.smul hmeas) ?_

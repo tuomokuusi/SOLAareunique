@@ -61,7 +61,7 @@ theorem L3_measurableEmbedding {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → 
     MeasurableEmbedding
       (fun y : Q => (WithLp.toLp 2 (y : Fin n → ℝ) : EuclideanSpace ℝ (Fin n))) :=
   (MeasurableEquiv.toLp 2 (Fin n → ℝ)).measurableEmbedding.comp
-    (MeasurableEmbedding.subtype_coe Q.isOpen.measurableSet)
+    (MeasurableEmbedding.subtypeVal Q.isOpen.measurableSet)
 
 /-- The relative `len`-ball in `↥Q` is the preimage of the metric closed ball of Euclidean
 space. -/
@@ -178,14 +178,14 @@ theorem exists_density_ratio_of_le {n : ℕ} (Q : TopologicalSpace.Opens (Fin n 
   have hac : ν ≪ m := by
     intro s hs
     have h := Measure.le_iff'.1 hle s
-    rw [Measure.smul_apply, hs, smul_zero] at h
-    exact le_zero_iff.1 h
+    rw [_root_.smul_apply, hs, smul_zero] at h
+    exact nonpos_iff_eq_zero.1 h
   have hbd : ∀ᵐ x ∂m, ν.rnDeriv m x ≤ (C : ENNReal) := by
     refine ae_le_of_forall_setLIntegral_le_of_sigmaFinite (g := fun _ => (C : ENNReal))
       (Measure.measurable_rnDeriv ν m) fun s _ _ => ?_
     rw [Measure.setLIntegral_rnDeriv hac, setLIntegral_const]
     calc ν s ≤ (C • m) s := Measure.le_iff'.1 hle s
-      _ = (C : ENNReal) * m s := by rw [Measure.smul_apply, ENNReal.smul_def, smul_eq_mul]
+      _ = (C : ENNReal) * m s := by rw [_root_.smul_apply, ENNReal.smul_def, smul_eq_mul]
   have hfin : ∀ᵐ x ∂m, ν.rnDeriv m x ≠ ⊤ :=
     hbd.mono fun x hx => ne_top_of_le_ne_top ENNReal.coe_ne_top hx
   have heq : ∀ᵐ x ∂m, min (C : ℝ) (ν.rnDeriv m x).toReal = (ν.rnDeriv m x).toReal :=

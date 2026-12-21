@@ -538,7 +538,9 @@ theorem UT5_qc_of_rep {n : ℕ} (hn : 0 < n) {p : ℝ} [Fact (1 ≤ p)] (hp : 1 
           rw [← ENNReal.ofReal_add (by linarith) (by linarith)]
           congr 1
           ring
-  · refine (hG1f.mono fun z hz => ⟨Set.mem_univ z, fun h => hz.2 (Or.inl h)⟩).congr ?_
+  · have hcont : ContinuousOn f (D \ (G1 ∪ G2)) := hG1f.mono fun z hz =>
+      ⟨Set.mem_univ z, fun h => hz.2 (Or.inl h)⟩
+    refine hcont.congr ?_
     intro y hy
     have hyN : y ∉ N := fun h => hy.2 (Or.inr (hNG2 h))
     have htend : Filter.Tendsto

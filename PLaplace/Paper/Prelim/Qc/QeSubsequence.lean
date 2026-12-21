@@ -156,7 +156,7 @@ private theorem simultaneous_whole_subsequence {n : ℕ} {p : ℝ} [Fact (1 ≤ 
     capacity p _ ≤ capacity p (⋃ j, A (j + (m + i))) := capacity_mono (htail m)
     _ ≤ ∑' j, capacity p (A (j + (m + i))) := Capacity.wholeCap_iUnion_le hp _
     _ ≤ ∑' j : ℕ, (2⁻¹ : ENNReal) ^ (j + (m + i)) :=
-      ENNReal.tsum_le_tsum fun j => hA _ (by omega)
+      tsum_le_tsum fun j => hA _ (by omega)
     _ = 2 * (2⁻¹ : ENNReal) ^ (m + i) := Capacity.PR4_tail_sum_eq _
 
 /-- `lem:qc#qe-subsequence`: clause (q3) of `lem:qc`, on `closure Ω` and on

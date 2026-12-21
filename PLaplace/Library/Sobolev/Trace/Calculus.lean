@@ -171,15 +171,15 @@ theorem DT4_tendsto_dom {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup 
     Tendsto (fun k => eLpNorm (fun x => g k x • h x) p μ) atTop (𝓝 0) := by
   have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
   have hfin : ∫⁻ x, ‖h x‖ₑ ^ p.toReal ∂μ ≠ ⊤ :=
-    (lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 hp hh.eLpNorm_lt_top).ne
+    (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp hh.eLpNorm_lt_top).ne
   have hI : Tendsto (fun k => ∫⁻ x, ‖g k x • h x‖ₑ ^ p.toReal ∂μ) atTop (𝓝 0) := by
     have hD := tendsto_lintegral_of_dominated_convergence' (μ := μ)
       (F := fun k x => ‖g k x • h x‖ₑ ^ p.toReal) (f := fun _ => 0)
       (fun x => (ENNReal.ofReal C * ‖h x‖ₑ) ^ p.toReal)
-      (fun k => (((hgm k).smul hh.aestronglyMeasurable).enorm).pow_const _)
+      (fun k => (((hgm k).smul hh.aestronglyMeasurable).eNorm).pow_const _)
       (fun k => by
         filter_upwards [hgC k] with x hx
-        rw [enorm_smul]
+        rw [eNorm_smul]
         gcongr
         rw [← ofReal_norm]
         exact ENNReal.ofReal_le_ofReal hx)
@@ -190,15 +190,15 @@ theorem DT4_tendsto_dom {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup 
       (by
         filter_upwards [hlim] with x hx
         have h1 : Tendsto (fun k => ‖g k x • h x‖ₑ) atTop (𝓝 0) := by
-          have := (hx.smul_const (h x)).enorm
-          rwa [zero_smul, enorm_zero] at this
+          have := (hx.smul_const (h x)).eNorm
+          rwa [zero_smul, eNorm_zero] at this
         have h2 := (ENNReal.continuous_rpow_const (y := p.toReal)).tendsto 0 |>.comp h1
         rwa [ENNReal.zero_rpow_of_pos hq] at h2)
     simpa using hD
   have hR := (ENNReal.continuous_rpow_const (y := 1 / p.toReal)).tendsto 0 |>.comp hI
   rw [ENNReal.zero_rpow_of_pos (by positivity)] at hR
   refine hR.congr fun k => ?_
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp (f := fun x => g k x • h x)
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (f := fun x => g k x • h x)
     ((hgm k).smul hh.aestronglyMeasurable)]
   rfl
 
@@ -208,7 +208,7 @@ theorem DT4_ae_bound {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α
   refine ⟨(eLpNorm f ⊤ μ).toReal, ENNReal.toReal_nonneg, ?_⟩
   filter_upwards [ae_le_eLpNormEssSup (μ := μ) (f := f)] with x hx
   rw [← eLpNorm_exponent_top hf.aestronglyMeasurable] at hx
-  rw [← Real.norm_eq_abs, ← toReal_enorm]
+  rw [← Real.norm_eq_abs, ← toReal_eNorm]
   exact ENNReal.toReal_mono hf.eLpNorm_lt_top.ne hx
 
 /-- Essential bounds pass to the trace: `|u| ≤ b` a.e. on `Ω` gives `|T u| ≤ b` `σ`-a.e. -/
@@ -336,9 +336,9 @@ theorem DT4_stek_hasDerivAt {F : ℝ → ℝ} (hF : Continuous F) (ε x : ℝ) :
 
 theorem DT4_stek_lip {K : ℝ≥0} {F : ℝ → ℝ} (hF : LipschitzWith K F) {ε : ℝ} (hε : 0 < ε) :
     LipschitzWith K (DT4_stek F ε) := by
-  refine lipschitzWith_of_nnnorm_deriv_le
+  refine lipschitzWith_of_nnNorm_deriv_le
     (fun x => (DT4_stek_hasDerivAt hF.continuous ε x).differentiableAt) fun x => ?_
-  rw [(DT4_stek_hasDerivAt hF.continuous ε x).deriv, ← NNReal.coe_le_coe, coe_nnnorm, norm_mul,
+  rw [(DT4_stek_hasDerivAt hF.continuous ε x).deriv, ← NNReal.coe_le_coe, coe_nnNorm, norm_mul,
     norm_inv, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hε]
   have h := hF.dist_le_mul (x + ε) x
   rw [Real.dist_eq, Real.dist_eq, add_sub_cancel_left, abs_of_pos hε] at h

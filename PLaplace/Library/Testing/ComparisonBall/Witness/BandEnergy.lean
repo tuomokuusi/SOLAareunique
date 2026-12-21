@@ -149,7 +149,7 @@ theorem KB2_isPolar_union {p : ℝ} [Fact (1 ≤ p)] (hp : 1 < p) {A B : Set (Fi
     Set.union_subset (Set.subset_iUnion_of_subset 0 (by simp))
       (Set.subset_iUnion_of_subset 1 (by simp))
   refine le_antisymm ((Capacity.wholeCap_mono hp hsub).trans
-    ((Capacity.wholeCap_iUnion_le hp _).trans_eq (ENNReal.tsum_eq_zero.2 fun j => ?_))) bot_le
+    ((Capacity.wholeCap_iUnion_le hp _).trans_eq (tsum_eq_zero_iff.2 fun j => ?_))) bot_le
   split_ifs
   exacts [hA, hB]
 
@@ -356,13 +356,13 @@ theorem KB2_band (p ν Λ : ℝ) [Fact (1 ≤ p)] (hp : 2 < p) (hpn : p < (n : �
   have hdiffA : ∀ A : Set (Fin n → ℝ), A ⊆ (euclidBall x₀ (4 * R) : Set (Fin n → ℝ)) →
       MeasurableSet A → IsPolar p A → ((μ.restrict Eᶜ).map Subtype.val) A = 0 := by
     intro A _ hA hpol
-    rw [Measure.map_apply measurable_subtype_coe hA]
-    exact hdiff _ (measurable_subtype_coe hA)
+    rw [Measure.map_apply measurable_subtypeVal hA]
+    exact hdiff _ (measurable_subtypeVal hA)
       (KB2_isPolar_mono hp1 (Set.image_preimage_subset _ _) hpol)
   have hcar : ((μ.restrict E).map Subtype.val)
       ((euclidBall x₀ (4 * R) : Set (Fin n → ℝ)) \ Subtype.val '' E) = 0 := by
-    rw [Measure.map_apply measurable_subtype_coe (hΩm.diff hEm),
-      Measure.restrict_apply (measurable_subtype_coe (hΩm.diff hEm))]
+    rw [Measure.map_apply measurable_subtypeVal (hΩm.diff hEm),
+      Measure.restrict_apply (measurable_subtypeVal (hΩm.diff hEm))]
     refine measure_mono_null (fun y hy => ?_) measure_empty
     exact hy.1.2 ⟨y, hy.2, rfl⟩
   have hlf1 : @IsLocallyFiniteMeasure ↥(euclidBall x₀ (4 * R)) _ _ (μ.restrict Eᶜ) :=
@@ -411,7 +411,8 @@ theorem KB2_band (p ν Λ : ℝ) [Fact (1 ≤ p)] (hp : 2 < p) (hpn : p < (n : �
       =ᵐ[volume.restrict (euclidBall x₀ (4 * R) : Set (Fin n → ℝ))]
       {x | lam < u x ∧ u x < 2 * lam} := by
     filter_upwards [hwae] with x hx
-    show ((lam : EReal) < w x ∧ w x < ((2 * lam : ℝ) : EReal)) = (lam < u x ∧ u x < 2 * lam)
+    show ((lam : EReal) < w x ∧ w x < ((2 * lam : ℝ) : EReal)) ↔
+      (lam < u x ∧ u x < 2 * lam)
     rw [hx, EReal.coe_lt_coe_iff, EReal.coe_lt_coe_iff]
   have hnms : NullMeasurableSet {x | lam < u x ∧ u x < 2 * lam}
       (volume.restrict (euclidBall x₀ (4 * R) : Set (Fin n → ℝ))) :=

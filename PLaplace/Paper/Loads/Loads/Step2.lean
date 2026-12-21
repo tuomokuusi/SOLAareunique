@@ -35,7 +35,7 @@ private theorem slice_span_mass {n : ℕ} [NeZero n] (P : Problem)
         (hΩφ : tsupport φ ⊆ (Ω : Set (Fin n → ℝ))), σ = sliceMeasure P Ω t φ hφ hc hΩφ}) :
     γ Set.univ = γ {x | (x : Fin n → ℝ) ∈ (Ω : Set (Fin n → ℝ))} := by
   let A : Set ↥(P.carrier Ω) := {x | (x : Fin n → ℝ) ∈ (Ω : Set (Fin n → ℝ))}
-  have hA : MeasurableSet A := measurable_subtype_coe Ω.isOpen.measurableSet
+  have hA : MeasurableSet A := measurable_subtypeVal Ω.isOpen.measurableSet
   have hz : γ Aᶜ = 0 := by
     induction hγ using Submodule.span_induction with
     | mem σ hσ =>
@@ -50,7 +50,7 @@ private theorem slice_span_mass {n : ℕ} [NeZero n] (P : Problem)
         cases P
         · exact Ω.isOpen.measurableSet
         · exact isClosed_closure.measurableSet
-      let e := MeasurableEmbedding.subtype_coe hC
+      let e := MeasurableEmbedding.subtypeVal hC
       change ((Measure.hausdorffMeasure ((n : ℝ) - 1)).restrict
         ((Ω : Set (Fin n → ℝ)) ∩ {x : Fin n → ℝ | x 0 = t})).comap Subtype.val Aᶜ = 0
       rw [e.comap_apply, Measure.restrict_apply
@@ -118,14 +118,14 @@ private theorem variation_smul_tendsto_zero {X : Type*} [MeasurableSpace X]
     (γ₀ : SignedMeasure X) (a : ℕ → ℝ) (ha : Tendsto a atTop (𝓝 0)) :
     Tendsto (fun j => (a j • γ₀).totalVariation Set.univ) atTop (𝓝 0) := by
   have hnorm : Tendsto (fun j => ‖a j‖ₑ) atTop (𝓝 0) := by
-    simpa only [enorm_zero] using ha.enorm
+    simpa only [eNorm_zero] using ha.eNorm
   have ht := ENNReal.Tendsto.mul_const hnorm
     (Or.inr (measure_ne_top γ₀.totalVariation Set.univ))
   rw [zero_mul] at ht
   apply ht.congr
   intro j
   simp only [SignedMeasure.totalVariation_eq_variation, VectorMeasure.variation_smul,
-    Measure.smul_apply]
+    _root_.smul_apply]
   rfl
 
 private theorem totalVariation_add_le {X : Type*} [MeasurableSpace X] (σ η : SignedMeasure X) :

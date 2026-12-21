@@ -65,7 +65,7 @@ theorem ae_small_closedBall {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ
     exact Iic_mem_nhds hr.1
   refine ⟨hQ, ?_, hcptQ.measure_lt_top, hcptQ.measure_lt_top⟩
   exact (Measure.mem_support_iff_forall x).1 hx _
-    (continuous_subtype_val.continuousAt.preimage_mem_nhds hn)
+    (continuous_subtypeVal.continuousAt.preimage_mem_nhds hn)
 
 end PLaplace.Radon
 

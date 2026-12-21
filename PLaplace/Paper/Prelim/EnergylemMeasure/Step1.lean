@@ -34,7 +34,7 @@ private theorem signedMeasure_compact_polar_eq_zero {n : ℕ} (P : Problem)
     μ K = 0 := by
   obtain ⟨c, hc⟩ := hμ
   let K' : Set (Fin n → ℝ) := Subtype.val '' K
-  have hK' : IsCompact K' := hK.image continuous_subtype_val
+  have hK' : IsCompact K' := hK.image continuous_subtypeVal
   let U : Set (Fin n → ℝ) := match P with
     | .dirichlet => Ω
     | .neumann => univ
@@ -104,7 +104,7 @@ private theorem signedMeasure_compact_polar_eq_zero {n : ℕ} (P : Problem)
     infer_instance
   have hIlim : Tendsto I atTop (𝓝 (∫ᵛ x, K.indicator (fun _ => (1 : ℝ)) x ∂<•μ)) :=
     VectorMeasure.tendsto_integral_of_dominated_convergence (fun _ => 1)
-      (fun k => ((hψ k).continuous.comp continuous_subtype_val).aestronglyMeasurable)
+      (fun k => ((hψ k).continuous.comp continuous_subtypeVal).aestronglyMeasurable)
       (integrable_const 1)
       (fun k => Eventually.of_forall fun x => by
         rw [Real.norm_eq_abs, abs_of_nonneg (hψrange k x.val).1]
@@ -166,7 +166,7 @@ theorem step1 {n : ℕ} (P : Problem) (Ω : Opens (Fin n → ℝ))
     apply (measureReal_eq_zero_iff (measure_ne_top μ.toJordanDecomposition.negPart K)).1
     rw [← hJordan K hK (hKsub.trans inter_subset_left), Measure.real,
       measure_mono_null (hKsub.trans inter_subset_right) hpos, ENNReal.toReal_zero]
-  exact ⟨hpE, hnE, by simp only [SignedMeasure.totalVariation, Measure.add_apply, hpE, hnE, add_zero]⟩
+  exact ⟨hpE, hnE, by simp only [SignedMeasure.totalVariation, _root_.add_apply, hpE, hnE, add_zero]⟩
 
 end PLaplace.Paper.energylem_measure
 

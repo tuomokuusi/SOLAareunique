@@ -27,11 +27,11 @@ def positiveHeights : TopologicalSpace.Opens ℝ := ⟨Ioi 0, isOpen_Ioi⟩
 open Radon
 
 private theorem heightInclusion : MeasurableEmbedding (Subtype.val : positiveHeights → ℝ) :=
-  MeasurableEmbedding.subtype_coe isOpen_Ioi.measurableSet
+  MeasurableEmbedding.subtypeVal isOpen_Ioi.measurableSet
 
 private theorem bounded_height_set {E : Set positiveHeights} (hE : IsCompact E) :
     ∃ m : ℝ, 0 < m ∧ Subtype.val '' E ⊆ Ioo 0 m := by
-  obtain ⟨b, hb⟩ := (hE.image continuous_subtype_val).bddAbove
+  obtain ⟨b, hb⟩ := (hE.image continuous_subtypeVal).bddAbove
   refine ⟨max b 0 + 1, by positivity, ?_⟩
   rintro t ⟨s, hs, rfl⟩
   exact ⟨s.property, (hb ⟨s, hs, rfl⟩).trans_lt (by linarith [le_max_left b 0])⟩
@@ -58,7 +58,7 @@ private theorem positive_density {X : Type*} [MeasurableSpace X] {μ : Measure X
     calc
       _ ≤ ∫⁻ x in v ⁻¹' Ioo 0 m, ENNReal.ofReal (f x) ∂μ :=
         lintegral_mono' (Measure.restrict_mono (preimage_mono hsub) le_rfl) le_rfl
-      _ ≤ ∫⁻ x in v ⁻¹' Ioo 0 m, ‖f x‖ₑ ∂μ := lintegral_ofReal_le_lintegral_enorm _
+      _ ≤ ∫⁻ x in v ⁻¹' Ioo 0 m, ‖f x‖ₑ ∂μ := lintegral_ofReal_le_lintegral_eNorm _
       _ < ⊤ := (hfin m hm).2
   have : IsFiniteMeasureOnCompacts ν := ⟨fun E hE => by
     obtain ⟨m, hm, hsub⟩ := bounded_height_set hE
@@ -89,7 +89,7 @@ private theorem positive_density {X : Type*} [MeasurableSpace X] {μ : Measure X
     J2_measurableSet_band positiveHeights 0 m
   change ∫⁻ t in band positiveHeights 0 m, ‖θ t‖ₑ ∂heightVol positiveHeights < ⊤
   have heq : (fun t => ‖θ t‖ₑ) = (fun t => ENNReal.ofReal (θ t)) :=
-    funext fun t => Real.enorm_eq_ofReal (hnon t)
+    funext fun t => Real.eNorm_eq_ofReal (hnon t)
   rw [heq]
   rw [← withDensity_apply _ hE, ← hθ.2.2.1]
   exact hbound m hm _ hE (by rintro t ⟨s, hs, rfl⟩; exact hs)
@@ -497,9 +497,9 @@ theorem height_density {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ))
             Tendsto (fun i => θ (compactTest (ζ i)) k) atTop (𝓝 (Θ k)) := by
   classical
   intro μ v f
-  have he := MeasurableEmbedding.subtype_coe Ω.isOpen.measurableSet
+  have he := MeasurableEmbedding.subtypeVal Ω.isOpen.measurableSet
   have heμ : Measure.map (Subtype.val : Ω → (Fin n → ℝ)) μ =
-      volume.restrict (Ω : Set (Fin n → ℝ)) := map_comap_subtype_coe Ω.isOpen.measurableSet _
+      volume.restrict (Ω : Set (Fin n → ℝ)) := map_comap_subtypeVal Ω.isOpen.measurableSet _
   have hu' : AEMeasurable (fun x : Ω => u x) μ :=
     he.aemeasurable_map_iff.1 (heμ.symm ▸ hu.1.aestronglyMeasurable.aemeasurable)
   have hv : AEMeasurable v μ := measurable_const.aemeasurable.mul hu'

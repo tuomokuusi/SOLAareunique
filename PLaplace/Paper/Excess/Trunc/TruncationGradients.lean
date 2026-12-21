@@ -71,7 +71,7 @@ private theorem truncMedian {X : Type*} [MeasurableSpace X] (dx : Measure X) [Is
     change H ≤ dx {x | f x ≤ K}
     have hfull : ({x | f x ≤ K} : Set X) =ᵐ[dx] Set.univ := by
       filter_upwards [hK] with x hx
-      exact propext (iff_true_intro (abs_le.1 hx).2)
+      exact ⟨fun _ => Set.mem_univ _, fun _ => (abs_le.1 hx).2⟩
     rw [measure_congr hfull]
     exact ENNReal.half_le_self⟩
   have hB : BddBelow A := ⟨-K, by
@@ -180,7 +180,7 @@ private theorem truncTestBound {n : ℕ} (P : Problem)
           rw [← ofReal_norm, Real.norm_eq_abs]
           exact ENNReal.ofReal_le_ofReal hx)
       _ = ENNReal.ofReal t * σ.totalVariation Set.univ := lintegral_const _)
-    simpa only [toReal_enorm, Real.norm_eq_abs, ENNReal.toReal_mul, ENNReal.toReal_ofReal ht,
+    simpa only [toReal_eNorm, Real.norm_eq_abs, ENNReal.toReal_mul, ENNReal.toReal_ofReal ht,
       measureReal_def] using h
 
 /-- `lem:trunc#truncation-gradients`: linear energy, compatibility, a uniform subcritical gradient
@@ -515,10 +515,11 @@ theorem lem_trunc.truncation_gradients {n : ℕ} (P : Problem) (Ω : Topological
     have hEnorm : eLpNorm ZE (ENNReal.ofReal s) dx ≤ ENNReal.ofReal C :=
       Lp.eLpNorm_le_of_ae_tendsto (Eventually.of_forall fun j => hC' (levels j) (hlevels j))
         (fun j => Lp.aestronglyMeasurable (wk (levels j)).grad) hMeasE hseq
-    have hMemE : MemLp ZE (ENNReal.ofReal s) dx := by
-      exact hEnorm.trans_lt ENNReal.ofReal_lt_top
-    refine ⟨hMemE, fun V hV => ?_⟩
     have hs0 : 0 < s := by linarith
+    have hMemE : MemLp ZE (ENNReal.ofReal s) dx :=
+      (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr hs0)).2
+        (hEnorm.trans_lt ENNReal.ofReal_lt_top)
+    refine ⟨hMemE, fun V hV => ?_⟩
     let F := fun (k : ℝ) (x : Fin n → ℝ) => if |u x| < k then (0 : EuclideanSpace ℝ (Fin n)) else -ZE x
     have hFa (k : ℝ) : AEStronglyMeasurable (F k) dx := by
       have hF : F k = {x | ¬ (|u x| < k)}.indicator (-ZE) := by
@@ -529,11 +530,11 @@ theorem lem_trunc.truncation_gradients {n : ℕ} (P : Problem) (Ω : Topological
         (nullMeasurableSet_lt (continuous_abs.measurable.comp_aemeasurable _hu.aemeasurable)
           aemeasurable_const).compl
     have hF0 : Tendsto (fun k : ℝ => ∫⁻ x, ‖F k x‖ₑ ^ s ∂dx) atTop (𝓝 0) := by
-      have hFin := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
+      have hFin := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top
         (ENNReal.ofReal_pos.2 hs0).ne' ENNReal.ofReal_ne_top hMemE.eLpNorm_lt_top
       rw [ENNReal.toReal_ofReal hs0.le] at hFin
       have hlim := tendsto_lintegral_filter_of_dominated_convergence' (l := (atTop : Filter ℝ))
-        (fun x => ‖ZE x‖ₑ ^ s) (Eventually.of_forall fun k => (hFa k).enorm.pow_const s)
+        (fun x => ‖ZE x‖ₑ ^ s) (Eventually.of_forall fun k => (hFa k).eNorm.pow_const s)
         (Eventually.of_forall fun k => Eventually.of_forall fun x => ?_)
         hFin.ne (f := fun _ => 0) ?_
       · simpa only [lintegral_zero] using hlim
@@ -551,7 +552,7 @@ theorem lem_trunc.truncation_gradients {n : ℕ} (P : Problem) (Ω : Topological
       rw [hx]
       by_cases h : |u x| < k <;> simp [F, h]
     rw [eLpNorm_congr_ae heq,
-      eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.2 hs0).ne'
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.2 hs0).ne'
         ENNReal.ofReal_ne_top (hFa k), ENNReal.toReal_ofReal hs0.le]
     rfl
 

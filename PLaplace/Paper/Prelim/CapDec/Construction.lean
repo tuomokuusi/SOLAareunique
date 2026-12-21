@@ -101,7 +101,7 @@ theorem construction {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin n
     μc.toSignedMeasure_toJordanDecomposition
   have hparts :
       μc.toJordanDecomposition.posPart E₀ᶜ = 0 ∧ μc.toJordanDecomposition.negPart E₀ᶜ = 0 := by
-    simpa only [SignedMeasure.totalVariation, Measure.add_apply, add_eq_zero] using hconcentrated
+    simpa only [SignedMeasure.totalVariation, _root_.add_apply, add_eq_zero] using hconcentrated
   refine ⟨E₀, hE₀, hE₀pol, hsplit, ?_, ?_⟩
   · refine ⟨?_, hdiff, μc.toJordanDecomposition.mutuallySingular,
       ⟨E₀, hE₀, hE₀pol, hparts.1⟩, ⟨E₀, hE₀, hE₀pol, hparts.2⟩⟩

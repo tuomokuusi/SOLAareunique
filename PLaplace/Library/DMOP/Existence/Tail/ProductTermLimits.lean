@@ -49,7 +49,8 @@ theorem DE1_memLp_flux {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)} {
       (Lp.aestronglyMeasurable T.grad))
   have hpow : MemLp (fun x => ‖T.grad x‖ ^ (p - 1)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (Ω : Set (Fin n → ℝ))) := by
-    have h := (Lp.memLp T.grad).norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := (Lp.memLp T.grad).norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (by right; exact ne_of_gt (ENNReal.ofReal_pos.mpr hp1)) ENNReal.ofReal_ne_top
     rw [ENNReal.toReal_ofReal hp1.le, ← ENNReal.ofReal_div_of_pos hp1] at h
     exact h
   have hbd : MemLp (fun x => Λ * (k₀ x + ‖T.grad x‖ ^ (p - 1))) (ENNReal.ofReal (p / (p - 1)))
@@ -161,11 +162,11 @@ theorem DE1_tendsto_flux {n : ℕ} (hn : 2 ≤ n) {Ω : TopologicalSpace.Opens (
   have hpowb : ∀ j, eLpNorm (fun x => len (WithLp.ofLp ((w j).grad x)) ^ (p - 1))
       (ENNReal.ofReal r₀) (volume.restrict (Ω : Set (Fin n → ℝ))) ≤ B ^ (1 / r₀) := by
     intro j
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.2 hr₀0).ne'
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.2 hr₀0).ne'
       ENNReal.ofReal_ne_top (hpowm j), ENNReal.toReal_ofReal hr₀0.le]
     refine ENNReal.rpow_le_rpow (le_trans (le_of_eq ?_) (hbound j)) (by positivity)
     refine lintegral_congr fun x => ?_
-    rw [Real.enorm_eq_ofReal (Real.rpow_nonneg (len_nonneg _) _),
+    rw [Real.eNorm_eq_ofReal (Real.rpow_nonneg (len_nonneg _) _),
       ENNReal.ofReal_rpow_of_nonneg (Real.rpow_nonneg (len_nonneg _) _) hr₀0.le,
       ← Real.rpow_mul (len_nonneg _)]
   obtain ⟨E, hEd⟩ : ∃ E : ENNReal, E = ‖Ch * Λ‖ₑ * eLpNorm k₀ (ENNReal.ofReal r₀)

@@ -68,17 +68,17 @@ private theorem smooth_test_measure_limit (P : Problem)
   cases P with
   | dirichlet =>
     let f : C_c(↥(Problem.dirichlet.carrier Ω), ℝ) :=
-      ⟨⟨φ ∘ Subtype.val, hφ.1.continuous.comp continuous_subtype_val⟩, ?_⟩
+      ⟨⟨φ ∘ Subtype.val, hφ.1.continuous.comp continuous_subtypeVal⟩, ?_⟩
     · exact hconv f
     · have hK : IsCompact (Subtype.val ⁻¹' tsupport φ : Set (Problem.dirichlet.carrier Ω)) := by
         rw [Subtype.isCompact_iff, Subtype.image_preimage_coe]
         convert hφ.2.1.isCompact using 1
         exact Set.inter_eq_right.2 hφ.2.2
       exact hK.of_isClosed_subset (isClosed_tsupport _)
-        (tsupport_comp_subset_preimage φ continuous_subtype_val)
+        (tsupport_comp_subset_preimage φ continuous_subtypeVal)
   | neumann =>
     have hs : ContDiff ℝ ∞ φ := hφ
-    exact hconv ⟨φ ∘ Subtype.val, hs.continuous.comp continuous_subtype_val⟩
+    exact hconv ⟨φ ∘ Subtype.val, hs.continuous.comp continuous_subtypeVal⟩
 
 private theorem energy_equation_smooth_test {P : Problem}
     (hb : Bornology.IsBounded (Ω : Set (Fin n → ℝ)))
@@ -140,8 +140,8 @@ private theorem strong_tested_pairing {U : ℕ → (Fin n → ℝ) → Fin n →
     have h := memLp_one_iff_integrable.1 ((hU j).sub hF)
     have e : (eLpNorm (fun x => U j x - F x) 1 μ).toReal = ∫ x, ‖U j x - F x‖ ∂μ := by
       change (eLpNorm (U j - F) 1 μ).toReal = ∫ x, ‖(U j - F) x‖ ∂μ
-      rw [eLpNorm_one_eq_lintegral_enorm h.aestronglyMeasurable,
-        integral_norm_eq_lintegral_enorm h.aestronglyMeasurable]
+      rw [eLpNorm_one_eq_lintegral_eNorm h.aestronglyMeasurable,
+        integral_norm_eq_lintegral_eNorm h.aestronglyMeasurable]
     rw [e, ← integral_const_mul]
     refine norm_integral_le_of_norm_le (h.norm.const_mul ((n : ℝ) * C)) ?_
     filter_upwards [hb] with x hx
@@ -242,7 +242,7 @@ private theorem fixed_truncation_flux_limit
       rw [← Real.rpow_mul (by positivity), mul_inv_cancel₀ hp0.ne', Real.rpow_one])
   let C := ‖Λ‖ₑ * ENNReal.ofReal K ^ (p - 1) + eLpNorm (fun _ : Fin n → ℝ => Λ) (ENNReal.ofReal r) μ
   have hCf : C ≠ ⊤ :=
-    ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top enorm_ne_top
+    ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top eNorm_ne_top
       (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofReal_ne_top), hCst.eLpNorm_ne_top⟩
   have hCb (j : ℕ) : eLpNorm (fun x => len (Aj j x)) (ENNReal.ofReal r) μ ≤ (C.toNNReal : ENNReal) := by
     rw [ENNReal.coe_toNNReal hCf]
@@ -425,7 +425,7 @@ theorem lem_zero_limits.step4 {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Ope
       (hφ : P.IsSmoothTest Ω φ) : lam.Integrable (fun x => φ (x : Fin n → ℝ)) := by
     have hc := (hTest φ hφ).continuous
     obtain ⟨C, -, hC⟩ := bounded_on_closure hΩb hc
-    refine Radon.R2_integrable_of_bound lam (hc.measurable.comp measurable_subtype_coe) C fun x => ?_
+    refine Radon.R2_integrable_of_bound lam (hc.measurable.comp measurable_subtypeVal) C fun x => ?_
     have hx : (x : Fin n → ℝ) ∈ closure (Ω : Set (Fin n → ℝ)) := by
       cases P
       · exact subset_closure x.property

@@ -267,7 +267,7 @@ theorem OA3_ball {n : ℕ} {Q : TopologicalSpace.Opens (Fin n → ℝ)} {p ν Λ
     split_ifs with h1 h2
     · exact le_rfl
     · exact absurd (h1.trans_le (EReal.coe_le_coe_iff.2 (Nat.cast_le.2 (by omega)))) h2
-    · rw [enorm_zero, ENNReal.zero_rpow_of_pos hs0]
+    · rw [eNorm_zero, ENNReal.zero_rpow_of_pos hs0]
       exact zero_le
     · exact le_rfl
   have hsupeq : ∀ᵐ x ∂(volume.restrict (B : Set (Fin n → ℝ))), ‖G x‖ₑ ^ s =
@@ -277,10 +277,10 @@ theorem OA3_ball {n : ℕ} {Q : TopologicalSpace.Opens (Fin n → ℝ)} {p ν Λ
     refine le_antisymm (le_iSup_of_le K (by rw [ite_eq_left hK])) (iSup_le fun K' => ?_)
     split_ifs
     · exact le_rfl
-    · rw [enorm_zero, ENNReal.zero_rpow_of_pos hs0]
+    · rw [eNorm_zero, ENNReal.zero_rpow_of_pos hs0]
       exact zero_le
   rw [lintegral_congr_ae hsupeq, lintegral_iSup'
-    (fun K => (hgB K).aestronglyMeasurable.enorm.pow_const s)
+    (fun K => (hgB K).aestronglyMeasurable.eNorm.pow_const s)
     (ae_of_all _ fun x => hmonoK x)]
   exact iSup_le hbound
 

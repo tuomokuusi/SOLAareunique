@@ -116,7 +116,7 @@ whose text is identical to the definitions part of the Challenge, and the one-de
 
 ## Building
 
-Requirements: [elan](https://github.com/leanprover/elan). The toolchain `leanprover/lean4:v4.35.0` is selected
+Requirements: [elan](https://github.com/leanprover/elan). The toolchain `leanprover/lean4:v4.37.1` is selected
 by `lean-toolchain`, and Mathlib is pinned in `lakefile.toml` and `lake-manifest.json`.
 
 ```bash

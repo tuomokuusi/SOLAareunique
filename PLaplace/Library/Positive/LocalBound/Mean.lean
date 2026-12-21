@@ -237,7 +237,7 @@ theorem essSup_posPart_le_mean (n : ℕ) (p κ : ℝ) (hp : 2 < p ∧ p < (n : �
           volume.real (euclidBall x (2 * r) : Set (Fin n → ℝ)) * M := by
         rw [← hIM]
         exact setIntegral_mono_set hint (Eventually.of_forall fun y => le_max_right _ _)
-          hsubσ.eventuallyLE
+          (ae_of_all _ hsubσ)
       have h3 : (volume.real (euclidBall x σ : Set (Fin n → ℝ)))⁻¹ *
           volume.real (euclidBall x (2 * r) : Set (Fin n → ℝ)) ≤ 2 ^ n := by
         rw [hvol σ hσ0, hvol (2 * r) (by linarith), inv_mul_le_iff₀ (by positivity), mul_pow]

@@ -394,7 +394,10 @@ theorem WI2_moment_le (n : ℕ) (p κ : ℝ) (hp : 2 < p ∧ p < (n : ℝ)) (hκ
         continuous_const).mem_nhds (show len (z - z) < 1 / 18 by simp [len, dot])
   -- the volume of the unit ball
   have hω_ne_top : volume (euclidBall (0 : Fin n → ℝ) 1 : Set (Fin n → ℝ)) ≠ ⊤ :=
-    ((measure_mono (fun w (hw : len (w - 0) < 1) => (show len (w - 0) ≤ 1 from hw.le))).trans_lt
+    ((measure_mono (show (euclidBall (0 : Fin n → ℝ) 1 : Set (Fin n → ℝ)) ⊆
+        {w : Fin n → ℝ | len (w - 0) ≤ 1} from fun w hw => by
+          change len (w - 0) < 1 at hw
+          exact hw.le)).trans_lt
       (PLaplace.isCompact_euclidClosedBall (0 : Fin n → ℝ) 1).measure_lt_top).ne
   have hω_ne_zero : volume (euclidBall (0 : Fin n → ℝ) 1 : Set (Fin n → ℝ)) ≠ 0 :=
     (euclidBall (0 : Fin n → ℝ) 1).isOpen.measure_ne_zero volume
@@ -503,7 +506,7 @@ theorem WI2_moment_le (n : ℕ) (p κ : ℝ) (hp : 2 < p ∧ p < (n : ℝ)) (hκ
     obtain ⟨hI5, h5⟩ := hZ5 Q b ν hν hb (x + r • z) (r / 18) hρ hQρ v H hvρ hv0ρ δ hδ
     have hsmall_le : ∫ y in (euclidBall (x + r • z) (3 / 2 * (r / 18)) : Set (Fin n → ℝ)),
         (v y + δ) ^ p₀ ≤ ∫ y in (euclidBall x (3 / 2 * r) : Set (Fin n → ℝ)), (v y + δ) ^ p₀ :=
-      setIntegral_mono_set hI3p hp₀V h32ρ.eventuallyLE
+      setIntegral_mono_set hI3p hp₀V (ae_of_all _ fun y hy => h32ρ hy)
     have hX : 0 < (3 / 2 * (r / 18)) ^ n * ωB:= by positivity
     have hloc : ⨍ y in (euclidBall (x + r • z) (3 / 2 * (r / 18)) : Set (Fin n → ℝ)),
         (v y + δ) ^ p₀ ≤
@@ -596,7 +599,7 @@ theorem WI2_moment_le (n : ℕ) (p κ : ℝ) (hp : 2 < p ∧ p < (n : ℝ)) (hκ
   have hrm : 0 < r ^ n * m ^ q := mul_pos (pow_pos hr n) (Real.rpow_pos_of_pos hm0 q)
   calc ∫ y in (euclidBall x (17 / 12 * r) : Set (Fin n → ℝ)), (v y + δ) ^ q
       ≤ ∫ y in ⋃ z ∈ t, (euclidBall (x + r • z) (r / 18) : Set (Fin n → ℝ)), (v y + δ) ^ q :=
-        setIntegral_mono_set hUint (hqV _ hUB) hcov.eventuallyLE
+        setIntegral_mono_set hUint (hqV _ hUB) (ae_of_all _ fun y hy => hcov hy)
     _ ≤ ∑ z ∈ t, ∫ y in (euclidBall (x + r • z) (r / 18) : Set (Fin n → ℝ)), (v y + δ) ^ q :=
         WI2_setIntegral_biUnion_le t _ (fun z => hBm _ _) _
           (fun z hz => hqV _ (hpieceB z hz)) fun z hz => (hpiece z hz).1

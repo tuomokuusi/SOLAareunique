@@ -41,8 +41,8 @@ section J1Helpers
 
 /-- Lebesgue measure on an open height set is σ-finite. -/
 theorem J1_sigmaFinite_heightVol (I : TopologicalSpace.Opens ℝ) : SigmaFinite (heightVol I) := by
-  refine SigmaFinite.of_map _ measurable_subtype_coe.aemeasurable ?_
-  have h := map_comap_subtype_coe I.isOpen.measurableSet (volume : Measure ℝ)
+  refine SigmaFinite.of_map _ measurable_subtypeVal.aemeasurable ?_
+  have h := map_comap_subtypeVal I.isOpen.measurableSet (volume : Measure ℝ)
   have hres : SigmaFinite ((volume : Measure ℝ).restrict (I : Set ℝ)) := inferInstance
   rw [← h] at hres
   exact hres
@@ -50,9 +50,9 @@ theorem J1_sigmaFinite_heightVol (I : TopologicalSpace.Opens ℝ) : SigmaFinite 
 /-- The extended norm of a real number is at most the sum of its positive and negative parts. -/
 theorem J1_enorm_le (r : ℝ) : ‖r‖ₑ ≤ ENNReal.ofReal r + ENNReal.ofReal (-r) := by
   rcases le_total 0 r with h | h
-  · rw [Real.enorm_eq_ofReal h]
+  · rw [Real.eNorm_eq_ofReal h]
     exact le_self_add
-  · rw [← enorm_neg, Real.enorm_eq_ofReal (neg_nonneg.2 h)]
+  · rw [← eNorm_neg, Real.eNorm_eq_ofReal (neg_nonneg.2 h)]
     exact le_add_self
 
 /-- A measurable `θ` whose positive and negative parts are densities of the two Jordan parts of a
@@ -101,11 +101,11 @@ theorem exists_heightDensity {I : TopologicalSpace.Opens ℝ} (s : LocalSigned I
   have := J1_sigmaFinite_heightVol I
   have hpos_ac : s.pos ≪ heightVol I := fun A hA => by
     have h := hac hA
-    simp only [Measure.coe_add, Pi.add_apply, add_eq_zero] at h
+    simp only [FunLike.coe_add, Pi.add_apply, add_eq_zero] at h
     exact h.1
   have hneg_ac : s.neg ≪ heightVol I := fun A hA => by
     have h := hac hA
-    simp only [Measure.coe_add, Pi.add_apply, add_eq_zero] at h
+    simp only [FunLike.coe_add, Pi.add_apply, add_eq_zero] at h
     exact h.2
   obtain ⟨f, hfdef⟩ : ∃ f, f = s.pos.rnDeriv (heightVol I) := ⟨_, rfl⟩
   obtain ⟨g, hgdef⟩ : ∃ g, g = s.neg.rnDeriv (heightVol I) := ⟨_, rfl⟩

@@ -54,7 +54,7 @@ theorem eq_sc_R.diagonal_values {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n �
     rw [Function.comp_apply, ← Real.rpow_mul (norm_nonneg _), mul_inv_cancel₀ hr.ne', Real.rpow_one]
   have hev (l : ℕ) :
       eLpNorm (fun x => (d l).value x) (ENNReal.ofReal p) μ ≤ ENNReal.ofReal ‖d l‖ := by
-    rw [← Lp.enorm_def, ← ofReal_norm]
+    rw [← Lp.eNorm_def, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (WithLp.norm_fst_le (x := (d l).1))
   have hof : Tendsto ENNReal.ofReal (𝓝 (0 : ℝ)) (𝓝 0) := by
     simpa only [ENNReal.ofReal_zero] using ENNReal.continuous_ofReal.tendsto (0 : ℝ)
@@ -70,7 +70,7 @@ theorem eq_sc_R.diagonal_values {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n �
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (hof.comp tendsto_one_div_add_atTop_nhds_zero_nat) (fun _ => zero_le) fun l => ?_
     have hI := (hwt l).sub (hw l)
-    rw [eLpNorm_one_eq_lintegral_enorm hI.aestronglyMeasurable, ← ofReal_integral_norm_eq_lintegral_enorm hI]
+    rw [eLpNorm_one_eq_lintegral_eNorm hI.aestronglyMeasurable, ← ofReal_integral_norm_eq_lintegral_eNorm hI]
     exact ENNReal.ofReal_le_ofReal (htrunc l)
   refine ⟨hwt, tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa only [add_zero] using ht1.add hdiff) (fun _ => zero_le) fun l => ?_⟩

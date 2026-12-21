@@ -140,12 +140,12 @@ theorem M4_nonneg_of_dense {X : Type*} [TopologicalSpace X] {S : Submodule ℝ C
     exact this
   have hg' : g = h * h := by
     ext x
-    rw [ZeroAtInftyContinuousMap.mul_apply, hh, Real.mul_self_sqrt (hg x)]
+    rw [mul_apply, hh, Real.mul_self_sqrt (hg x)]
   have hcl : IsClosed {f : C₀(X, ℝ) | 0 ≤ L (f * f)} :=
     isClosed_le continuous_const (hL.comp (continuous_id.mul continuous_id))
   have hsub : (S : Set C₀(X, ℝ)) ⊆ {f | 0 ≤ L (f * f)} := fun f hf =>
     hpos _ (hmul f hf) fun x => by
-      rw [ZeroAtInftyContinuousMap.mul_apply]
+      rw [mul_apply]
       exact mul_self_nonneg _
   rw [hg']
   exact hcl.closure_subset_iff.2 hsub (hS h)

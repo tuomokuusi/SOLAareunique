@@ -89,7 +89,7 @@ private theorem norm_len_bridge {n : ℕ} {μ : Measure (Fin n → ℝ)}
     {p : ℝ} (hp : 0 < p) {G : (Fin n → ℝ) → (Fin n → ℝ)} (hG : AEStronglyMeasurable G μ) :
     eLpNorm (fun x => len (G x)) (ENNReal.ofReal p) μ =
       (∫⁻ x, ENNReal.ofReal (len (G x) ^ p) ∂μ) ^ (1 / p) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_ne_zero_iff.mpr hp)
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_ne_zero_iff.mpr hp)
     ENNReal.ofReal_ne_top (continuous_len.comp_aestronglyMeasurable hG), ENNReal.toReal_ofReal hp.le]
   congr 1
   apply lintegral_congr

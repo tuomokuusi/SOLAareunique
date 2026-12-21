@@ -91,7 +91,7 @@ private theorem energy_add_density {n : ℕ} (P : Problem)
     · exact (show ContDiff ℝ ∞ φ from hφ).continuous
   obtain ⟨C, hCφ⟩ := hcompact.bddAbove_image hφc.norm.continuousOn
   obtain ⟨hφI, hφeq⟩ := integral_density (g := fun x : ↥(P.carrier Ω) => φ x) hfI
-    (hφc.measurable.comp measurable_subtype_coe) (fun x => hCφ ⟨x, hsub x.property, rfl⟩)
+    (hφc.measurable.comp measurable_subtypeVal) (fun x => hCφ ⟨x, hsub x.property, rfl⟩)
   have hdensity : ∫ᵛ x, φ (x : Fin n → ℝ) ∂<•(μ.withDensityᵥ (fun x => f x)) =
       ∫ x in (Ω : Set (Fin n → ℝ)), f x * w.value x := by
     rw [hφeq, integral_subtype_comap hC (fun x => f x * φ x)]
@@ -187,7 +187,7 @@ theorem eq_sc_R.pure_data {n : ℕ} (P : Problem)
   obtain ⟨hc, hC, hs⟩ := carrier_bounded_measurable P Ω hΩb
   have hμ : μ Set.univ < ⊤ := by
     rw [show μ = volume.comap (Subtype.val : X → (Fin n → ℝ)) from rfl,
-      comap_subtype_coe_apply hC, Set.image_univ, Subtype.range_coe]
+      comap_subtypeVal_apply hC, Set.image_univ, Subtype.range_coe]
     exact (measure_mono hs).trans_lt hc.measure_lt_top
   have : IsFiniteMeasure μ := ⟨hμ⟩
   have hdI {d : (Fin n → ℝ) → ℝ} (hd : Problem.dirichlet.IsSmoothTest Ω d) :
@@ -240,7 +240,7 @@ theorem eq_sc_R.pure_data {n : ℕ} (P : Problem)
       refine iSup_le fun j => ?_
       calc
         _ ≤ (lams j).totalVariation Set.univ + (density (fs j)).totalVariation Set.univ := by
-          simp only [SignedMeasure.totalVariation_eq_variation, ← Measure.add_apply]
+          simp only [SignedMeasure.totalVariation_eq_variation, ← _root_.add_apply]
           exact VectorMeasure.variation_add_le Set.univ
         _ ≤ _ := add_le_add (le_iSup (fun j => (lams j).totalVariation Set.univ) j) (hTVd j)
     exact hsum.trans_lt (ENNReal.add_lt_top.mpr ⟨hTV, ENNReal.mul_lt_top ENNReal.ofReal_lt_top hμ⟩)

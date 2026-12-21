@@ -127,7 +127,7 @@ theorem sobolev_energy_le_of_ae_choice {Ω : TopologicalSpace.Opens (Fin n → �
           rcases hx with h | h <;> rw [h]
           · exact le_self_add
           · exact le_add_self
-      _ = _ := lintegral_add_left' ((Lp.aestronglyMeasurable u.value).enorm.pow_const r) _
+      _ = _ := lintegral_add_left' ((Lp.aestronglyMeasurable u.value).eNorm.pow_const r) _
   · calc (∫⁻ x in (Ω : Set (Fin n → ℝ)), ‖z.grad x‖ₑ ^ r)
         ≤ ∫⁻ x in (Ω : Set (Fin n → ℝ)), (‖u.grad x‖ₑ ^ r + ‖v.grad x‖ₑ ^ r) := by
           refine lintegral_mono_ae ?_
@@ -135,7 +135,7 @@ theorem sobolev_energy_le_of_ae_choice {Ω : TopologicalSpace.Opens (Fin n → �
           rcases hx with h | h <;> rw [h]
           · exact le_self_add
           · exact le_add_self
-      _ = _ := lintegral_add_left' ((Lp.aestronglyMeasurable u.grad).enorm.pow_const r) _
+      _ = _ := lintegral_add_left' ((Lp.aestronglyMeasurable u.grad).eNorm.pow_const r) _
 
 end
 

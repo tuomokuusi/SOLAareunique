@@ -88,8 +88,8 @@ private theorem series_finite {X : Type} [MeasurableSpace X] (μ : ℕ → Measu
     IsFiniteMeasure (series μ) := by
   constructor
   rw [series, Measure.sum_apply _ MeasurableSet.univ]
-  refine lt_of_le_of_lt (b := ∑' i : ℕ, (2⁻¹ : ℝ≥0∞) ^ i * A) (ENNReal.tsum_le_tsum ?_) ?_
-  · intro i
+  refine lt_of_le_of_lt (b := ∑' i : ℕ, (2⁻¹ : ℝ≥0∞) ^ i * A) (tsum_le_tsum fun i => ?_) ?_
+  ·
     rw [Measure.coe_nnreal_smul_apply, ← inv_pow, ENNReal.coe_pow, ENNReal.coe_inv (by norm_num),
       ENNReal.coe_ofNat]
     exact mul_le_mul' (pow_le_pow_of_le_one zero_le (ENNReal.inv_le_one.2 one_le_two) (Nat.le_succ i)) (h _ (by omega))
@@ -115,7 +115,7 @@ private theorem series_bound {X : Type} [MeasurableSpace X] (μ : ℕ → Measur
 private theorem energy_apply {j : ℕ} (hj : 1 ≤ j) (A : Set Q) (hA : MeasurableSet A) :
     energyMeasure d j A = ENNReal.ofReal (∫ x in Subtype.val '' A, len (d.G j x) ^ p) := by
   have he : MeasurableEmbedding (Subtype.val : Q → Fin n → ℝ) :=
-    MeasurableEmbedding.subtype_coe Q.isOpen.measurableSet
+    MeasurableEmbedding.subtypeVal Q.isOpen.measurableSet
   rw [energyMeasure, he.comap_apply, withDensity_apply _ (he.measurableSet_image' hA)]
   have hi := A21_integrable_len_rpow (lt_trans (by norm_num) d.hp)
     (d.tr.jet j (by exact_mod_cast (show 0 < j by omega))).2.1
@@ -132,7 +132,7 @@ private theorem ref_finite : IsFiniteMeasure (reference d) := by
     refine series_finite _ (ENNReal.add_ne_top.mpr
       ⟨ENNReal.ofReal_ne_top (r := S), ENNReal.ofReal_ne_top (r := S)⟩) ?_
     intro i hi
-    rw [Measure.add_apply]
+    rw [add_apply]
     exact add_le_add (hS true i hi) (hS false i hi)
   have hg : IsFiniteMeasure (series (fun j => (j : ℝ≥0)⁻¹ • energyMeasure d j)) := by
     refine series_finite _ (ENNReal.ofReal_ne_top (r := d.Cw)) ?_
@@ -190,7 +190,7 @@ private theorem energy_ball (j : ℕ) (hj : 1 ≤ j) (x : Q) (r : ℝ) (hsub : b
   have := ref_finite d
   let A : Set Q := Subtype.val ⁻¹' ball x.val r
   have hm : MeasurableSet A := (euclidBall x.val r).isOpen.measurableSet.preimage
-    measurable_subtype_coe
+    measurable_subtypeVal
   have him : Subtype.val '' A = ball x.val r :=
     Set.image_preimage_eq_of_subset (by rw [Subtype.range_coe]; exact hsub)
   have hA : A ⊆ Radon.closedBallIn Q x r := fun y hy =>
@@ -210,13 +210,13 @@ def extMeasure (μ : Measure Q) : Measure (Fin n → ℝ) := μ.map Subtype.val
 private theorem ext_ball (μ : Measure Q) (x : Q) (r : ℝ) :
     extMeasure μ {y | len (y - x.val) ≤ r} = μ (Radon.closedBallIn Q x r) := by
   have he : MeasurableEmbedding (Subtype.val : Q → Fin n → ℝ) :=
-    MeasurableEmbedding.subtype_coe Q.isOpen.measurableSet
+    MeasurableEmbedding.subtypeVal Q.isOpen.measurableSet
   exact he.map_apply μ _
 
 private theorem compact_support (μ : Measure Q) (hb : Bornology.IsBounded (Q : Set (Fin n → ℝ))) :
     ∃ K : Set (Fin n → ℝ), IsCompact K ∧ extMeasure μ Kᶜ = 0 := by
   refine ⟨_, hb.isCompact_closure, ?_⟩
-  rw [extMeasure, Measure.map_apply measurable_subtype_coe isClosed_closure.measurableSet.compl]
+  rw [extMeasure, Measure.map_apply measurable_subtypeVal isClosed_closure.measurableSet.compl]
   exact measure_mono_null (Set.subset_empty_iff.mpr (Set.eq_empty_of_forall_notMem
     fun x hx => hx (subset_closure x.property))) (measure_empty)
 
@@ -264,6 +264,7 @@ private theorem density_top {μ : Measure Q} {x : Q} {γ : ℝ} (hγ : (n : ℝ)
   have he := eventually_lt_of_limsup_lt hB
   have ha : Tendsto (fun r : ℝ => r ^ (γ - ↑n)) (𝓝[>] 0) (𝓝 0) := by
     have hh := (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
+      (a := (0 : ℝ)) (l := 𝓝[>] 0) (s := Set.Ioi 0)
       (fun r : ℝ => r) (tendsto_id.mono_left nhdsWithin_le_nhds)
         (self_mem_nhdsWithin : Set.Ioi (0 : ℝ) ∈ 𝓝[>] 0))
     simpa only [Real.zero_rpow (sub_pos.mpr hγ).ne'] using
@@ -441,7 +442,7 @@ private theorem closed_sink_zero (hC : d.C < 0) {b : Bool} {l : ℕ} (hl : 1 ≤
       _ = unitVol n * (s ^ n / 16 ^ n) / 2 := by ring
       _ ≤ _ := half_le_self (by positivity)
   exact ⟨Subtype.val ⁻¹' ball z s, mem_nhdsWithin_of_mem_nhds
-    (((euclidBall z s).isOpen.preimage continuous_subtype_val).mem_nhds hyz),
+    (((euclidBall z s).isOpen.preimage continuous_subtypeVal).mem_nhds hyz),
     (negative_terms d hC hl hs0 hzQ hsmall).1⟩
 
 private theorem divide_estimate {a s v m M C D : ℝ} (hm : 0 < m) (hM : 0 < M)
@@ -571,9 +572,9 @@ private theorem densities {N : Set Q} (hN : MeasurableSet N) (hpN : IsPolar p (S
   obtain ⟨hpos, hpol, -⟩ := lem_good_radii p d.hp d.hpn (extMeasure (reference d))
     (compact_support _ d.bounded)
   have he : MeasurableEmbedding (Subtype.val : Q → Fin n → ℝ) :=
-    MeasurableEmbedding.subtype_coe Q.isOpen.measurableSet
-  have h1 := ae_of_ae_map (μ := reference d) measurable_subtype_coe.aemeasurable hpos
-  have h2 := ae_of_ae_map (μ := reference d) measurable_subtype_coe.aemeasurable
+    MeasurableEmbedding.subtypeVal Q.isOpen.measurableSet
+  have h1 := ae_of_ae_map (μ := reference d) measurable_subtypeVal.aemeasurable hpos
+  have h2 := ae_of_ae_map (μ := reference d) measurable_subtypeVal.aemeasurable
     (hpol _ (he.measurableSet_image' hN) hpN)
   filter_upwards [h1, h2] with x hx hx'
   constructor

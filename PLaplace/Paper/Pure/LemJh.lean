@@ -89,8 +89,8 @@ private theorem bumpSum_norm_le {n I : ℕ} {Ω : TopologicalSpace.Opens (Fin n 
     integrable_finsetSum _ fun i _ => (hint i).const_mul _
   have habs : IntegrableOn (fun x => ∑ i, |a i| * ρ i x) (Ω : Set (Fin n → ℝ)) :=
     integrable_finsetSum _ fun i _ => (hint i).const_mul _
-  rw [eLpNorm_one_eq_lintegral_enorm hsum.aestronglyMeasurable,
-    ← ofReal_integral_norm_eq_lintegral_enorm hsum]
+  rw [eLpNorm_one_eq_lintegral_eNorm hsum.aestronglyMeasurable,
+    ← ofReal_integral_norm_eq_lintegral_eNorm hsum]
   calc
     ENNReal.ofReal (∫ x in (Ω : Set (Fin n → ℝ)), ‖∑ i, a i * ρ i x‖) ≤
         ENNReal.ofReal (∫ x in (Ω : Set (Fin n → ℝ)), ∑ i, |a i| * ρ i x) := by
@@ -205,7 +205,7 @@ private theorem discretization_fixed {n : ℕ} (Ω : TopologicalSpace.Opens (Fin
   obtain ⟨I, E, y, ρ, hEcover, hEdisj, hE, hformula⟩ :=
     (smoothMeasureDiscretization Ω hΩb h hh).2
   let F (i : Fin I) : Set ↥(P.carrier Ω) := Subtype.val ⁻¹' E i
-  have hF (i : Fin I) : MeasurableSet (F i) := (hE i).2.1.preimage measurable_subtype_coe
+  have hF (i : Fin I) : MeasurableSet (F i) := (hE i).2.1.preimage measurable_subtypeVal
   have hFcover : (⋃ i, F i) = univ := by
     rw [eq_univ_iff_forall]
     intro x
@@ -218,7 +218,7 @@ private theorem discretization_fixed {n : ℕ} (Ω : TopologicalSpace.Opens (Fin
       (smoothMeasureDiscretization Ω hΩb h hh).1 P β x = ∑ i, β (F i) * ρ i x := by
     rw [hformula P]
     exact Finset.sum_congr rfl fun i _ => congrArg (· * ρ i x)
-      (VectorMeasure.map_apply β measurable_subtype_coe (hE i).2.1)
+      (VectorMeasure.map_apply β measurable_subtypeVal (hE i).2.1)
   have hbump (i : Fin I) : IsUnitBump Ω (ρ i) := (hE i).2.2.2.2.1
   have hint (i : Fin I) : IntegrableOn (ρ i) (Ω : Set (Fin n → ℝ)) :=
     ((hbump i).1.continuous.integrable_of_hasCompactSupport (hbump i).2.1).integrableOn
@@ -227,7 +227,7 @@ private theorem discretization_fixed {n : ℕ} (Ω : TopologicalSpace.Opens (Fin
     rw [← hFcover, measure_iUnion hFdisj hF, tsum_fintype]
     refine Finset.sum_le_sum fun i _ => ?_
     rw [← Real.norm_eq_abs, ofReal_norm, SignedMeasure.totalVariation_eq_variation]
-    exact α.enorm_measure_le_variation (F i)
+    exact α.eNorm_measure_le_variation (F i)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [funext (hJ α)]
     exact bumpSum_regular hbump _
@@ -252,7 +252,7 @@ private theorem discretization_fixed {n : ℕ} (Ω : TopologicalSpace.Opens (Fin
     let g (z : ↥(P.carrier Ω)) := φ ⟨z, carrier_subset_closure P Ω z.2⟩
     have hg : α.Integrable g :=
       PLaplace.Radon.R2_integrable_of_bound α
-        (φ.continuous.comp (continuous_subtype_val.subtype_mk _)).measurable ‖φ‖
+        (φ.continuous.comp (continuous_subtypeVal.subtype_mk _)).measurable ‖φ‖
         (fun z => by rw [← Real.norm_eq_abs]; exact φ.norm_coe_le_norm _)
     have hprod (i : Fin I) :
         IntegrableOn (fun x => closureTestExtension φ x * ρ i x) (Ω : Set (Fin n → ℝ)) :=
@@ -387,7 +387,7 @@ private theorem carrier_density {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n �
   constructor
   · rw [SignedMeasure.totalVariation_eq_variation, Measure.variation_withDensityᵥ hint,
       withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-      eLpNorm_one_eq_lintegral_enorm hfi.integrableOn.aestronglyMeasurable]
+      eLpNorm_one_eq_lintegral_eNorm hfi.integrableOn.aestronglyMeasurable]
     rw [lintegral_subtype_comap hmeas (fun x => ‖f x‖ₑ)]
     rw [← lintegral_indicator hmeas, ← lintegral_indicator Ω.isOpen.measurableSet]
     congr 1
@@ -397,7 +397,7 @@ private theorem carrier_density {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n �
     · simp [hx, hzero x hx]
   · intro φ
     have hg : Measurable (fun z : ↥(P.carrier Ω) => φ ⟨z, carrier_subset_closure P Ω z.2⟩) :=
-      (φ.continuous.comp (continuous_subtype_val.subtype_mk _)).measurable
+      (φ.continuous.comp (continuous_subtypeVal.subtype_mk _)).measurable
     rw [integral_withSignedDensity hint hg (fun z => φ.norm_coe_le_norm ⟨z, _⟩)]
     calc
       _ = ∫ z : ↥(P.carrier Ω), closureTestExtension φ (z : Fin n → ℝ) * f z ∂μ := by
@@ -427,7 +427,7 @@ private theorem carrier_test_convergence {n : ℕ} (Ω : TopologicalSpace.Opens 
     have hc : Continuous ψ :=
       HasCompactSupport.continuous_extend_zero Ω.isOpen φ.continuous φ.hasCompactSupport
     let Φ : C(↥(closure (Ω : Set (Fin n → ℝ))), ℝ) := ⟨ψ ∘ Subtype.val,
-      hc.comp continuous_subtype_val⟩
+      hc.comp continuous_subtypeVal⟩
     have hΦ : (fun z : ↥(Problem.dirichlet.carrier Ω) =>
         Φ ⟨z, carrier_subset_closure .dirichlet Ω z.2⟩) = φ :=
       funext fun z => Subtype.coe_injective.extend_apply _ _ z

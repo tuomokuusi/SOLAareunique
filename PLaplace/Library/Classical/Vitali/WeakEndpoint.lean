@@ -74,7 +74,8 @@ theorem V2_integrable_dot {α : Type*} [MeasurableSpace α] {μ : Measure α} {m
     (hU : AEStronglyMeasurable U μ) (hV : AEStronglyMeasurable V μ)
     (hUp : eLpNorm (fun x => len (U x)) p μ < ⊤) (hVq : eLpNorm (fun x => len (V x)) q μ < ⊤) :
     Integrable (fun x => dot (U x) (V x)) μ := by
-  refine memLp_one_iff_integrable.1 ?_
+  apply memLp_one_iff_integrable.1
+  apply (memLp_iff_eLpNorm_of_pos zero_lt_one).2
   calc eLpNorm (fun x => dot (U x) (V x)) 1 μ
       ≤ eLpNorm (fun x => len (U x) * len (V x)) 1 μ :=
         eLpNorm_mono_real (V2_continuous_dot.comp_aestronglyMeasurable (hU.prodMk hV))
@@ -130,7 +131,8 @@ theorem vec_weak_limit_at_exponent {n m : ℕ} {D : Set (Fin n → ℝ)}
     rw [Real.norm_eq_abs]
     exact V2_abs_len_sub_len_le _ _
   have hFLr : MemLp (fun x => len (F x)) (ENNReal.ofReal r) (volume.restrict D) :=
-    hFr.trans_lt ENNReal.coe_lt_top
+    (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr (by linarith : 0 < r))).2
+      (hFr.trans_lt ENNReal.coe_lt_top)
   refine ⟨⟨hFm, hFLr⟩, fun G hGm hGq => ?_⟩
   have : ENNReal.HolderTriple (ENNReal.ofReal r) (ENNReal.ofReal (r / (r - 1))) 1 :=
     (Real.HolderConjugate.conjExponent hr).ennrealOfReal
@@ -166,19 +168,19 @@ theorem vec_weak_limit_at_exponent {n m : ℕ} {D : Set (Fin n → ℝ)}
     Set.indicator_nonneg (fun x _ => V2_len_nonneg (G x)) x
   have hg2m : AEStronglyMeasurable g2 (volume.restrict D) :=
     (hlm hGm).indicator₀
-      (nullMeasurableSet_le aemeasurable_const (hlm hGm).nnnorm.aemeasurable.coe_nnreal_real)
+      (nullMeasurableSet_le aemeasurable_const (hlm hGm).nnNorm.aemeasurable.coe_nnreal_real)
   -- pointwise: below the cut by `M`, above it by the tail
   have hpt : ∀ j x, ‖dot (Fj j x) (G x) - dot (F x) (G x)‖ₑ ≤
       ‖M * len (Fj j x - F x)‖ₑ + ‖len (Fj j x - F x) * g2 x‖ₑ := by
     intro j x
     have ha0 := V2_len_nonneg (Fj j x - F x)
     have hg0 := V2_len_nonneg (G x)
-    rw [← V2_dot_sub_left, Real.enorm_eq_ofReal_abs,
-      Real.enorm_eq_ofReal (mul_nonneg hM0.le ha0), Real.enorm_eq_ofReal (mul_nonneg ha0 (hg20 x)),
+    rw [← V2_dot_sub_left, Real.eNorm_eq_ofReal_abs,
+      Real.eNorm_eq_ofReal (mul_nonneg hM0.le ha0), Real.eNorm_eq_ofReal (mul_nonneg ha0 (hg20 x)),
       ← ENNReal.ofReal_add (mul_nonneg hM0.le ha0) (mul_nonneg ha0 (hg20 x))]
     refine ENNReal.ofReal_le_ofReal ((V2_abs_dot_le _ _).trans ?_)
     have hn : (‖len (G x)‖₊ : ℝ) = len (G x) := by
-      rw [coe_nnnorm, Real.norm_of_nonneg hg0]
+      rw [coe_nnNorm, Real.norm_of_nonneg hg0]
     by_cases hx : M ≤ (‖len (G x)‖₊ : ℝ)
     · rw [hg2, Set.indicator_of_mem (show x ∈ {x | M ≤ (‖len (G x)‖₊ : ℝ)} from hx)]
       linarith [mul_nonneg hM0.le ha0]
@@ -193,17 +195,17 @@ theorem vec_weak_limit_at_exponent {n m : ℕ} {D : Set (Fin n → ℝ)}
     intro j
     have hFjr : eLpNorm (fun x => len (Fj j x)) (ENNReal.ofReal r) (volume.restrict D) < ⊤ :=
       (hb j).trans_lt ENNReal.coe_lt_top
-    rw [edist_eq_enorm_sub, ← integral_sub (V2_integrable_dot (hmeas j) hGm hFjr hGq)
-      (V2_integrable_dot hFm hGm hFLr hGq),
-      eLpNorm_one_eq_lintegral_enorm ((ham j).const_mul M),
-      eLpNorm_one_eq_lintegral_enorm (f := fun x => len (Fj j x - F x) * g2 x)
+    rw [eDist_eq_eNorm_sub, ← integral_sub (V2_integrable_dot (hmeas j) hGm hFjr hGq.eLpNorm_lt_top)
+      (V2_integrable_dot hFm hGm hFLr.eLpNorm_lt_top hGq.eLpNorm_lt_top),
+      eLpNorm_one_eq_lintegral_eNorm ((ham j).const_mul M),
+      eLpNorm_one_eq_lintegral_eNorm (f := fun x => len (Fj j x - F x) * g2 x)
         ((ham j).mul hg2m),
-      ← lintegral_add_left' ((ham j).const_mul M).enorm]
-    exact (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun x => hpt j x)
+      ← lintegral_add_left' ((ham j).const_mul M).eNorm]
+    exact (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun x => hpt j x)
   -- the part below the cut tends to zero
   have hT1 : Tendsto (fun j => eLpNorm (fun x => M * len (Fj j x - F x)) 1 (volume.restrict D))
       atTop (𝓝 0) := by
-    have h := ENNReal.Tendsto.const_mul (a := ‖M‖ₑ) hL1 (Or.inr enorm_ne_top)
+    have h := ENNReal.Tendsto.const_mul (a := ‖M‖ₑ) hL1 (Or.inr eNorm_ne_top)
     rw [mul_zero] at h
     refine h.congr fun j => ?_
     exact (eLpNorm_const_smul M (fun x => len (Fj j x - F x)) 1 _).symm

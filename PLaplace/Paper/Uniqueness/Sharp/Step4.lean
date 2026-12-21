@@ -33,12 +33,12 @@ private theorem decomposition_mass {n : ℕ} {P : Problem} {Ω : TopologicalSpac
   have hdE : J.negPart E = 0 := by
     have hg := hdiff E hEm hEp
     change (J.posPart + J.negPart) E = 0 at hg
-    rw [Measure.add_apply, add_eq_zero] at hg
+    rw [add_apply, add_eq_zero] at hg
     exact hg.2
   have hdF : J.posPart F = 0 := by
     have hg := hdiff F hFm hFp
     change (J.posPart + J.negPart) F = 0 at hg
-    rw [Measure.add_apply, add_eq_zero] at hg
+    rw [add_apply, add_eq_zero] at hg
     exact hg.1
   have hpn : J.posPart ⟂ₘ (μm : Measure ↥(P.carrier Ω)) := ⟨F, hFm, hdF, hF⟩
   have hmp : (μp : Measure ↥(P.carrier Ω)) ⟂ₘ J.negPart := (show J.negPart ⟂ₘ _ from
@@ -56,9 +56,9 @@ private theorem decomposition_mass {n : ℕ} {P : Problem} {Ω : TopologicalSpac
     change _ = J.posPart.toSignedMeasure - J.negPart.toSignedMeasure + _ - _
     abel
   rw [← hK, SignedMeasure.totalVariation, JordanDecomposition.toJordanDecomposition_toSignedMeasure]
-  simp only [K, Measure.add_apply]
+  simp only [K, add_apply]
   change _ = (J.posPart + J.negPart) univ + _ + _
-  simp only [Measure.add_apply]
+  simp only [add_apply]
   ac_rfl
 
 private theorem volume_band (N : ℝ) : volume (Ioo N (2 * N)) = ENNReal.ofReal N := by
@@ -73,7 +73,7 @@ private theorem select_height {N : ℝ} (hN : 0 < N) {Θ : ℝ → ℝ}
   have hv : v ≠ 0 := by
     intro he
     have he' : v univ = ENNReal.ofReal N := (Measure.restrict_apply_univ _).trans (volume_band N)
-    rw [he, Measure.coe_zero, Pi.zero_apply] at he'
+    rw [he, FunLike.coe_zero, Pi.zero_apply] at he'
     exact (ENNReal.ofReal_pos.2 hN).ne' he'.symm
   have hbad : v (Z ∪ (Ioo N (2 * N))ᶜ) = 0 := by
     apply measure_union_null
@@ -95,8 +95,8 @@ private theorem band_on_subtype {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n �
       ∫ x in A, g x ∂(volume.restrict (Ω : Set (Fin n → ℝ))) := by
   have hm : MeasurePreserving (Subtype.val : Ω → Fin n → ℝ) (lem_slicing.domainVolume Ω)
       (volume.restrict (Ω : Set (Fin n → ℝ))) :=
-    ⟨measurable_subtype_coe, map_comap_subtype_coe Ω.isOpen.measurableSet volume⟩
-  exact hm.setIntegral_preimage_emb (MeasurableEmbedding.subtype_coe Ω.isOpen.measurableSet) g A
+    ⟨measurable_subtypeVal, map_comap_subtypeVal Ω.isOpen.measurableSet volume⟩
+  exact hm.setIntegral_preimage_emb (MeasurableEmbedding.subtypeVal Ω.isOpen.measurableSet) g A
 
 private theorem variation_at_height_le {n : ℕ} {P : Problem}
     {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
@@ -121,12 +121,12 @@ private theorem variation_at_height_le {n : ℕ} {P : Problem}
   have hC : NullMeasurableSet C m :=
     (continuous_abs.measurable.comp_aemeasurable hu).nullMeasurable measurableSet_Ici
   have hpres : MeasurePreserving (Subtype.val : Ω → Fin n → ℝ) d m :=
-    ⟨measurable_subtype_coe, map_comap_subtype_coe Ω.isOpen.measurableSet volume⟩
-  have hemb := MeasurableEmbedding.subtype_coe Ω.isOpen.measurableSet
+    ⟨measurable_subtypeVal, map_comap_subtypeVal Ω.isOpen.measurableSet volume⟩
+  have hemb := MeasurableEmbedding.subtypeVal Ω.isOpen.measurableSet
   have hF : Integrable fC d :=
     (hpres.integrable_comp_emb hemb).2 ((integrable_indicator_iff₀ hC).2 hf.integrableOn)
   have inclM : Measurable (carrierInclusion P Ω) :=
-    (continuous_subtype_val.subtype_mk _).measurable
+    (continuous_subtypeVal.subtype_mk _).measurable
   have hmap (z : SignedMeasure Ω) : (z.map (carrierInclusion P Ω)).variation univ ≤ z.variation univ := by
     refine ((Measure.le_iff'.1 (VectorMeasure.variation_map_le (μ := z))) _).trans ?_
     rw [Measure.map_apply inclM MeasurableSet.univ, preimage_univ]
@@ -151,7 +151,7 @@ private theorem variation_at_height_le {n : ℕ} {P : Problem}
       ((hsub _ _).trans (add_le_add (hSt true false) (hSt false false))))
   have hR : R.variation univ = ENNReal.ofReal (∫ x in C, |f x| ∂m) := by
     rw [Measure.variation_withDensityᵥ hF, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-      ← ofReal_integral_norm_eq_lintegral_enorm hF]
+      ← ofReal_integral_norm_eq_lintegral_eNorm hF]
     rw [← integral_indicator₀ hC, ← hpres.integral_comp hemb]
     congr 1
     apply integral_congr_ae
@@ -209,7 +209,7 @@ private theorem gradient_band_bound {n : ℕ} {m : Measure (Fin n → ℝ)}
   have hp0 : 0 < p := zero_lt_one.trans hp
   have hp0' : ENNReal.ofReal p ≠ 0 := (ENNReal.ofReal_pos.2 hp0).ne'
   have hu : MemLp U (ENNReal.ofReal p) (m.restrict A) := by
-    apply (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top hp0' ENNReal.ofReal_ne_top hm).2
+    apply (memLp_iff_lintegral_rpow_eNorm_lt_top hp0' ENNReal.ofReal_ne_top hm).2
     simpa only [ENNReal.toReal_ofReal hp0.le, hpow] using hD.trans_lt ENNReal.ofReal_lt_top
   have hGl := (Lp.memLp Gℒ).mono_measure (Measure.restrict_le_self (s := A))
   have hProd := hGl.norm.integrable_mul hu.norm

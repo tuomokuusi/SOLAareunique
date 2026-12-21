@@ -104,7 +104,7 @@ private theorem glue_quasiContinuous {n : ℕ} {p : ℝ} [Fact (1 ≤ p)] (hp : 
         _ ≤ ENNReal.ofReal (ε / 4) + ENNReal.ofReal (ε / 2) := by
           refine add_le_add hNc.le ((Capacity.wholeCap_iUnion_le hp O).trans ?_)
           rw [← hδsum]
-          exact ENNReal.tsum_le_tsum fun j => (hOc j).le
+          exact tsum_le_tsum fun j => (hOc j).le
         _ < ENNReal.ofReal ε := by
           rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
           exact (ENNReal.ofReal_lt_ofReal_iff hε).2 (by linarith)

@@ -262,7 +262,12 @@ private theorem truncRestrictEqAE {X : Type*} [MeasurableSpace X] (s : SignedMea
   rw [VectorMeasure.restrict_apply _ hA hE, VectorMeasure.restrict_apply _ hB hE]
   have hEAB : E ∩ A =ᵐ[s.totalVariation] E ∩ B := by
     filter_upwards [heq] with x hx
-    exact congrArg (fun z : Prop => x ∈ E ∧ z) hx
+    change (x ∈ E ∧ x ∈ A) ↔ (x ∈ E ∧ x ∈ B)
+    constructor
+    · rintro ⟨he, hA'⟩
+      exact ⟨he, hx.mp hA'⟩
+    · rintro ⟨he, hB'⟩
+      exact ⟨he, hx.mpr hB'⟩
   have hI {T : Set X} (hT : MeasurableSet T) :
       (∫ᵛ x, T.indicator (fun _ : X => (1 : ℝ)) x ∂<•s) = s T := by
     rw [VectorMeasure.integral_indicator hT, M5_integral_one,
@@ -272,8 +277,8 @@ private theorem truncRestrictEqAE {X : Type*} [MeasurableSpace X] (s : SignedMea
   rw [← SignedMeasure.totalVariation_eq_variation]
   filter_upwards [hEAB] with x hx
   by_cases h : x ∈ E ∩ A
-  · rw [Set.indicator_of_mem h, Set.indicator_of_mem (hx ▸ h)]
-  · rw [Set.indicator_of_notMem h, Set.indicator_of_notMem (hx ▸ h)]
+  · rw [Set.indicator_of_mem h, Set.indicator_of_mem (propext hx ▸ h)]
+  · rw [Set.indicator_of_notMem h, Set.indicator_of_notMem (propext hx ▸ h)]
 
 /-- `lem:trunc#sublevel-gluing`: a single diffuse signed measure with all the open-sublevel
 restrictions. -/
@@ -331,7 +336,7 @@ theorem lem_trunc.sublevel_gluing {n : ℕ} (P : Problem) (Ω : TopologicalSpace
   let X := ↥(P.carrier Ω)
   let A := fun k : ℝ => {x : X | |ut₀ x| < k}
   have hAm (k : ℝ) : MeasurableSet (A k) :=
-    ((continuous_abs.measurable.comp hut₀).comp measurable_subtype_coe) measurableSet_Iio
+    ((continuous_abs.measurable.comp hut₀).comp measurable_subtypeVal) measurableSet_Iio
   have hAmn : Monotone A := fun _ _ hkl _ hx => lt_of_lt_of_le hx hkl
   have hEq := (eq_T_eq P Ω hΩb _hΩc hΩL p hp hpn ν Λ hν hνΛ a _ha _hgrowth _ha0
     u _hu M₀ _hT).2.1 m _hm
@@ -400,7 +405,7 @@ theorem lem_trunc.sublevel_gluing {n : ℕ} (P : Problem) (Ω : TopologicalSpace
           hzg' (Set.mem_singleton_iff.2 (hzv' (le_of_not_gt hx)))
         simp only [hz', dot, Pi.zero_apply, mul_zero, Finset.sum_const_zero]
     have hT (s : SignedMeasure X) := truncOpenCutoff_integral s
-      (hut₀.comp measurable_subtype_coe) (hφs.continuous.measurable.comp measurable_subtype_coe) hC' k
+      (hut₀.comp measurable_subtypeVal) (hφs.continuous.measurable.comp measurable_subtypeVal) hC' k
     exact tendsto_nhds_unique (hT (m k)) ((hT (m l)).congr (fun j => (he j).symm))
   let level := fun j : ℕ => (j : ℝ) + 1
   have hpos (j : ℕ) : 0 < level j := by dsimp [level]; positivity
@@ -524,10 +529,10 @@ theorem lem_trunc.sublevel_gluing {n : ℕ} (P : Problem) (Ω : TopologicalSpace
     rw [tendsto_iff_dist_tendsto_zero]
     apply squeeze_zero (fun _ => dist_nonneg) (fun j => ?_) hnormLim
     rw [dist_eq_norm, ← hLin, Radon.norm_c0Action _ _ (hL _)]
-    have hh := VectorMeasure.enorm_measure_le_variation (r j - mstar) E
+    have hh := VectorMeasure.eNorm_measure_le_variation (r j - mstar) E
     rw [← SignedMeasure.totalVariation_eq_variation] at hh
     have h := ENNReal.toReal_mono (measure_ne_top _ _) (hh.trans (measure_mono (Set.subset_univ _)))
-    rw [toReal_enorm] at h
+    rw [toReal_eNorm] at h
     exact h
   have hmsB : mstar.totalVariation Set.univ ≤ ENNReal.ofReal M₀ := by
     rw [← hLL, Radon.norm_c0Action _ _ (hL _), measureReal_def] at hNormBound
@@ -564,7 +569,7 @@ theorem lem_trunc.sublevel_gluing {n : ℕ} (P : Problem) (Ω : TopologicalSpace
   intro ut hut hrep k hk
   let B := {x : X | |ut x| < k}
   have hBm : MeasurableSet B :=
-    ((continuous_abs.measurable.comp hut).comp measurable_subtype_coe) measurableSet_Iio
+    ((continuous_abs.measurable.comp hut).comp measurable_subtypeVal) measurableSet_Iio
   obtain ⟨w, hw, _⟩ := _hT k hk
   have hwt : MemLp (w : SobolevSpace Ω p).value ⊤ dx := by
     refine memLp_top_of_bound (Lp.aestronglyMeasurable _) k ?_
@@ -583,7 +588,7 @@ theorem lem_trunc.sublevel_gluing {n : ℕ} (P : Problem) (Ω : TopologicalSpace
       refine isPolar_mono ?_ hqe
       rintro x ⟨y, hy, rfl⟩
       refine ⟨y.2, fun he => hy ?_⟩
-      change (|ut₀ (y : Fin n → ℝ)| < k) = (|ut (y : Fin n → ℝ)| < k)
+      change (|ut₀ (y : Fin n → ℝ)| < k) ↔ (|ut (y : Fin n → ℝ)| < k)
       rw [← DMOP.DP1_abs_trunc_lt_iff hk hk le_rfl (ut₀ y),
         ← DMOP.DP1_abs_trunc_lt_iff hk hk le_rfl (ut y), he]
     rw [← truncRestrictEqAE _ (hAm _) hBm (hae _ (hdiff k hk)),

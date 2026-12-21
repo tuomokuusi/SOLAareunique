@@ -174,29 +174,29 @@ theorem discretize_L1_of_compactSupport {n : ℕ} {V : ℕ → (Fin n → ℝ) �
               · exact e1.trans (by gcongr)
               · exact e2.trans (by gcongr)
           _ ≤ c := by nlinarith
-      · rw [indicator_of_notMem hy, hzero j y hy, hzero l y hy, sub_self, enorm_zero]
+      · rw [indicator_of_notMem hy, hzero j y hy, hzero l y hy, sub_self, eNorm_zero]
     have hmol : ∀ j, ∫⁻ x, ‖f j x - V j x‖ₑ ≤ ENNReal.ofReal (r * B') := by
       intro j
       refine (lintegral_enorm_sub_mollify_le_of_weakGradient (hVm j) (hV j) (hGm j) (hGi j) (hW j) ρ).trans ?_
       rw [ENNReal.ofReal_mul hr.le, hB'_def, ENNReal.ofReal_toReal hB]
       exact mul_le_mul_right (hGB j) _
     have hm1 : Measurable (fun x => ‖V j x - f j x‖ₑ) :=
-      ((hVm j).sub (hfc j).measurable).enorm
+      ((hVm j).sub (hfc j).measurable).eNorm
     have hm2 : Measurable (fun x => ‖f j x - f l x‖ₑ) :=
-      ((hfc j).measurable.sub (hfc l).measurable).enorm
+      ((hfc j).measurable.sub (hfc l).measurable).eNorm
     calc ∫⁻ x, ‖V j x - V l x‖ₑ
         ≤ ∫⁻ x, (‖V j x - f j x‖ₑ + ‖f j x - f l x‖ₑ + ‖f l x - V l x‖ₑ) := by
           refine lintegral_mono fun x => ?_
           calc ‖V j x - V l x‖ₑ = ‖(V j x - f j x) + (f j x - f l x) + (f l x - V l x)‖ₑ := by
                 congr 1; ring
-            _ ≤ _ := (enorm_add_le _ _).trans (add_le_add_left (enorm_add_le _ _) _)
+            _ ≤ _ := (eNorm_add_le _ _).trans (add_le_add_left (eNorm_add_le _ _) _)
       _ = (∫⁻ x, ‖V j x - f j x‖ₑ) + (∫⁻ x, ‖f j x - f l x‖ₑ) + ∫⁻ x, ‖f l x - V l x‖ₑ := by
           rw [lintegral_add_left (f := fun x => ‖V j x - f j x‖ₑ + ‖f j x - f l x‖ₑ)
             (hm1.add hm2), lintegral_add_left hm1]
       _ ≤ ENNReal.ofReal (r * B') + ENNReal.ofReal c * ENNReal.ofReal Λ +
             ENNReal.ofReal (r * B') := by
           refine add_le_add (add_le_add ?_ ?_) (hmol l)
-          · simp_rw [enorm_sub_rev (V j _)]
+          · simp_rw [eNorm_sub_rev (V j _)]
             exact hmol j
           · refine (lintegral_mono hmid).trans (le_of_eq ?_)
             rw [lintegral_indicator_const hK'.measurableSet, hvolK']
@@ -224,7 +224,7 @@ theorem exists_subseq_tendsto_L1_of_compactSupport {n : ℕ} {V : ℕ → (Fin n
   have hP : ∀ j, ⇑(P j) =ᵐ[volume] V j := fun j => (hV j).coeFn_toL1
   have hdist : ∀ j l, dist (P j) (P l) = (∫⁻ x, ‖V j x - V l x‖ₑ).toReal := by
     intro j l
-    rw [Lp.dist_def, eLpNorm_one_eq_lintegral_enorm
+    rw [Lp.dist_def, eLpNorm_one_eq_lintegral_eNorm
       ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))]
     congr 1
     refine lintegral_congr_ae ?_
@@ -246,7 +246,7 @@ theorem exists_subseq_tendsto_L1_of_compactSupport {n : ℕ} {V : ℕ → (Fin n
   refine ⟨k, g, hk, ?_⟩
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm'] at hlim
   refine hlim.congr fun j => ?_
-  rw [eLpNorm_one_eq_lintegral_enorm ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))]
+  rw [eLpNorm_one_eq_lintegral_eNorm ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))]
   refine lintegral_congr_ae ?_
   filter_upwards [hP (k j)] with x hx
   simp [hx]

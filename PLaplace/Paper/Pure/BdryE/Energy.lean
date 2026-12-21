@@ -104,7 +104,7 @@ private theorem pairing_zero_on_neighborhood
     change Tendsto (fun j => M (z j)) atTop (𝓝 (φ : SobolevSpace Ω p))
     rw [← hfix]
     exact (M.continuous.tendsto (φ : SobolevSpace Ω p)).comp
-      ((continuous_subtype_val.tendsto φ).comp hzlim)
+      ((continuous_subtypeVal.tendsto φ).comp hzlim)
   have hw : ∀ j, L (w j) = 0 := by
     intro j
     obtain ⟨hs, hc, hsupport, hv, -⟩ := hz j
@@ -336,11 +336,11 @@ private theorem energy_from_test
       have hv := hnG ((sobolev_norm_value_le (G j)).trans (hG j))
       change eLpNorm (Λ • ((fun x => ‖(G j).grad x‖) +
         (a • (fun x => ‖(G j).value x‖) + fun _ => a * D))) P μ ≤ C
-      rw [eLpNorm_const_smul, Real.enorm_of_nonneg hΛ]
+      rw [eLpNorm_const_smul, Real.eNorm_of_nonneg hΛ]
       apply mul_le_mul_right
       refine (eLpNorm_add_le hP).trans (add_le_add ?_ ((eLpNorm_add_le hP).trans (add_le_add ?_ le_rfl)))
       · rwa [eLpNorm_norm (⇑(G j).grad) (Lp.aestronglyMeasurable (G j).grad)]
-      · rw [eLpNorm_const_smul, Real.enorm_of_nonneg (mul_nonneg hp0.le hB),
+      · rw [eLpNorm_const_smul, Real.eNorm_of_nonneg (mul_nonneg hp0.le hB),
           eLpNorm_norm (⇑(G j).value) (Lp.aestronglyMeasurable (G j).value)]
         exact mul_le_mul_right hv _
     let E := fun x => χ x ^ p * len (WithLp.ofLp ((U j).grad x)) ^ p
@@ -501,7 +501,7 @@ theorem energy (Ω : TopologicalSpace.Opens (Fin n → ℝ))
     calc
       _ ≤ (∫⁻ x, ‖(U j).value x‖ₑ ∂μ) + eLpNorm (⇑(U j).grad) 1 μ := le_add_of_nonneg_right bot_le
       _ ≤ A := by
-        rw [← eLpNorm_one_eq_lintegral_enorm (Lp.aestronglyMeasurable (U j).value)]
+        rw [← eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable (U j).value)]
         change _ ≤ ⨆ k, eLpNorm (⇑(U k).value) (ENNReal.ofReal 1) μ +
           eLpNorm (⇑(U k).grad) (ENNReal.ofReal 1) μ
         simpa only [ENNReal.ofReal_one] using le_iSup (fun k =>

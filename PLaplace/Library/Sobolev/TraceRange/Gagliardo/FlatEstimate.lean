@@ -195,7 +195,7 @@ theorem DT8_pow3 {p : ℝ} (hp : 1 ≤ p) (a b c : ℝ≥0∞) :
 theorem DT8_ofReal_div {p q L : ℝ} (hp : 0 < p) (hL : 0 < L) (a b : ℝ) :
     ENNReal.ofReal (|a - b| ^ p / L ^ q) = ‖a - b‖ₑ ^ p * ENNReal.ofReal (L ^ (-q)) := by
   rw [div_eq_mul_inv, ← Real.rpow_neg hL.le, ENNReal.ofReal_mul (by positivity),
-    ← ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp.le, Real.enorm_eq_ofReal_abs]
+    ← ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp.le, Real.eNorm_eq_ofReal_abs]
 
 /-- The pointwise flat estimate for a pair of nearby points of the face. -/
 theorem DT8_flat_pt {k : ℕ} {p : ℝ} (hp : 1 < p) {D : Set (Fin k → ℝ)}
@@ -239,9 +239,9 @@ theorem DT8_flat_pt {k : ℕ} {p : ℝ} (hp : 1 < p) {D : Set (Fin k → ℝ)}
     rw [hL] at h3
     calc ‖v y 0 - v y' 0‖ₑ = ‖(v y' t - v y' 0) - (v y t - v y 0) - (v y' t - v y t)‖ₑ := by
           congr 1; ring
-      _ ≤ ‖(v y' t - v y' 0) - (v y t - v y 0)‖ₑ + ‖v y' t - v y t‖ₑ := enorm_sub_le
+      _ ≤ ‖(v y' t - v y' 0) - (v y t - v y 0)‖ₑ + ‖v y' t - v y t‖ₑ := eNorm_sub_le
       _ ≤ ‖v y' t - v y' 0‖ₑ + ‖v y t - v y 0‖ₑ + ‖v y' t - v y t‖ₑ := by
-          gcongr; exact enorm_sub_le
+          gcongr; exact eNorm_sub_le
       _ ≤ a' + a + ENNReal.ofReal L * I t := by gcongr
       _ = (a + a') + ENNReal.ofReal L * I t := by ring
   have hvol : volume (Ioo L (2 * L)) = ENNReal.ofReal L := by

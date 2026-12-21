@@ -168,10 +168,10 @@ theorem E3_rpow_lintegral_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
   have hs0 : 0 < s := by linarith
   have h1 := eLpNorm_le_eLpNorm_of_exponent_le (μ := μ) (f := h)
     (ENNReal.one_le_ofReal.mpr hs)
-  rw [eLpNorm_one_eq_lintegral_enorm hh.aestronglyMeasurable,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hs0) ENNReal.ofReal_ne_top
+  rw [eLpNorm_one_eq_lintegral_eNorm hh.aestronglyMeasurable,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hs0) ENNReal.ofReal_ne_top
       hh.aestronglyMeasurable, ENNReal.toReal_ofReal hs0.le] at h1
-  simp only [enorm_eq_self] at h1
+  simp only [eNorm_eq_self] at h1
   calc (∫⁻ x, h x ∂μ) ^ s ≤ ((∫⁻ x, h x ^ s ∂μ) ^ (1 / s)) ^ s :=
         ENNReal.rpow_le_rpow h1 hs0.le
     _ = ∫⁻ x, h x ^ s ∂μ := by
@@ -289,7 +289,7 @@ theorem E3_segment {x₀ : Fin n → ℝ} {R : ℝ} {f : (Fin n → ℝ) → ℝ
   have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable
   simp only [one_smul, zero_smul, add_zero, add_sub_cancel] at hint
   rw [← hint, intervalIntegral.integral_of_le zero_le_one]
-  exact enorm_integral_le_lintegral_enorm _
+  exact eNorm_integral_le_lintegral_eNorm _
 
 /-- The pointwise segment estimate with Jensen in the segment parameter. -/
 theorem E3_pointwise {s : ℝ} (hs : 1 ≤ s) {x₀ : Fin n → ℝ} {R : ℝ} (hR : 0 < R)
@@ -314,7 +314,7 @@ theorem E3_pointwise {s : ℝ} (hs : 1 ≤ s) {x₀ : Fin n → ℝ} {R : ℝ} (
   have hmeas : AEMeasurable (fun t : ℝ => ENNReal.ofReal (2 * R * n) *
       ‖E3_grad f (y + t • (x - y))‖ₑ) (volume.restrict (Ioc (0 : ℝ) 1)) := by
     refine (Measurable.const_mul ?_ _).aemeasurable
-    exact ((E3_measurable_grad f).comp (by fun_prop)).enorm
+    exact ((E3_measurable_grad f).comp (by fun_prop)).eNorm
   calc ‖f x - f y‖ₑ ^ s
       ≤ (∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (2 * R * n) *
           ‖E3_grad f (y + t • (x - y))‖ₑ) ^ s :=
@@ -341,7 +341,7 @@ theorem E3_mean_jensen {s : ℝ} (hs : 1 ≤ s) {S : Set (Fin n → ℝ)} (hS0 :
       (volume S)⁻¹ * ∫⁻ y in S, ‖f x - f y‖ₑ ^ s := by
   set P : Measure (Fin n → ℝ) := (volume S)⁻¹ • volume.restrict S with hP
   have: IsProbabilityMeasure P := ⟨by
-    rw [hP, Measure.smul_apply, Measure.restrict_apply_univ, smul_eq_mul,
+    rw [hP, _root_.smul_apply, Measure.restrict_apply_univ, smul_eq_mul,
       ENNReal.inv_mul_cancel hS0 hS]⟩
   have hfP : Integrable f P := hfi.smul_measure (ENNReal.inv_ne_top.2 hS0)
   have e : f x - (volume.real S)⁻¹ * ∫ y in S, f y = ∫ y, (f x - f y) ∂P := by
@@ -349,9 +349,9 @@ theorem E3_mean_jensen {s : ℝ} (hs : 1 ≤ s) {S : Set (Fin n → ℝ)} (hS0 :
       integral_smul_measure, ENNReal.toReal_inv, smul_eq_mul, measureReal_def]
   rw [e]
   calc ‖∫ y, (f x - f y) ∂P‖ₑ ^ s ≤ (∫⁻ y, ‖f x - f y‖ₑ ∂P) ^ s :=
-        ENNReal.rpow_le_rpow (enorm_integral_le_lintegral_enorm _) (by linarith)
+        ENNReal.rpow_le_rpow (eNorm_integral_le_lintegral_eNorm _) (by linarith)
     _ ≤ ∫⁻ y, ‖f x - f y‖ₑ ^ s ∂P :=
-        E3_rpow_lintegral_le hs (hfP.aemeasurable.const_sub (f x)).enorm
+        E3_rpow_lintegral_le hs (hfP.aemeasurable.const_sub (f x)).eNorm
     _ = (volume S)⁻¹ * ∫⁻ y in S, ‖f x - f y‖ₑ ^ s := by
         rw [hP, lintegral_smul_measure, smul_eq_mul]
 
@@ -373,11 +373,11 @@ theorem E3_mean_eLpNorm_le {s : ℝ} (hs : 1 ≤ s) {S : Set (Fin n → ℝ)} (h
       one_div_one] at this
   have h2 : ‖(volume.real S)⁻¹ * ∫ y in S, h y‖ₑ ≤
       (volume S)⁻¹ * eLpNorm h 1 (volume.restrict S) := by
-    rw [enorm_mul, eLpNorm_one_eq_lintegral_enorm hh]
+    rw [eNorm_mul, eLpNorm_one_eq_lintegral_eNorm hh]
     gcongr
-    · rw [measureReal_def, ← ENNReal.toReal_inv, Real.enorm_eq_ofReal ENNReal.toReal_nonneg,
+    · rw [measureReal_def, ← ENNReal.toReal_inv, Real.eNorm_eq_ofReal ENNReal.toReal_nonneg,
         ENNReal.ofReal_toReal (ENNReal.inv_ne_top.2 hS0)]
-    · exact enorm_integral_le_lintegral_enorm _
+    · exact eNorm_integral_le_lintegral_eNorm _
   calc ‖(volume.real S)⁻¹ * ∫ y in S, h y‖ₑ * volume S ^ (1 / s)
       ≤ (volume S)⁻¹ * (eLpNorm h (ENNReal.ofReal s) (volume.restrict S) *
           volume S ^ (1 - 1 / s)) * volume S ^ (1 / s) := by
@@ -436,7 +436,7 @@ theorem E3_smooth {s : ℝ} (hs : 1 ≤ s) {x₀ : Fin n → ℝ} {R : ℝ} (hR 
   have hBt : volume B ≠ ⊤ := (volume_euclidBall_lt_top x₀ hR).ne
   set c := (volume.real B)⁻¹ * ∫ y in B, f y with hc
   set H : (Fin n → ℝ) → ℝ≥0∞ := B.indicator (fun z => ‖E3_grad f z‖ₑ ^ s) with hH
-  have hHm : Measurable H := ((E3_measurable_grad f).enorm.pow_const s).indicator hBm
+  have hHm : Measurable H := ((E3_measurable_grad f).eNorm.pow_const s).indicator hBm
   have hK : ENNReal.ofReal (2 * R * n) ^ s ≠ ⊤ :=
     ENNReal.rpow_ne_top_of_nonneg hs0.le ENNReal.ofReal_ne_top
   have hdouble : ∫⁻ x in B, ∫⁻ y in B, ‖f x - f y‖ₑ ^ s ≤
@@ -473,8 +473,8 @@ theorem E3_smooth {s : ℝ} (hs : 1 ≤ s) {x₀ : Fin n → ℝ} {R : ℝ} (hR 
     (E3_measurable_grad f).aestronglyMeasurable
   have hp0 : ENNReal.ofReal s ≠ 0 := by simpa using hs0
   have hs1 : 0 ≤ 1 / s := one_div_nonneg.2 hs0.le
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top hfm,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top hgm,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top hfm,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top hgm,
     ENNReal.toReal_ofReal hs0.le, ← hHint]
   calc (∫⁻ x in B, ‖f x - c‖ₑ ^ s) ^ (1 / s)
       ≤ (ENNReal.ofReal (2 * R * n) ^ s * 2 ^ n * ∫⁻ z, H z) ^ (1 / s) :=
@@ -549,10 +549,10 @@ theorem poincare_ball_mean {n : ℕ} (hn : 1 ≤ n) (s : ℝ) [Fact (1 ≤ s)] :
   -- passage to the limit
   have hval : Filter.Tendsto (fun j => (wj j).value) Filter.atTop (nhds w.value) :=
     ((continuous_fst.comp ((WithLp.prod_continuous_ofLp _ _ _).comp
-      continuous_subtype_val)).tendsto w).comp hT
+      continuous_subtypeVal)).tendsto w).comp hT
   have hgrad : Filter.Tendsto (fun j => (wj j).grad) Filter.atTop (nhds w.grad) :=
     ((continuous_snd.comp ((WithLp.prod_continuous_ofLp _ _ _).comp
-      continuous_subtype_val)).tendsto w).comp hT
+      continuous_subtypeVal)).tendsto w).comp hT
   rw [tendsto_iff_edist_tendsto_0] at hval hgrad
   have hle : ∀ j, eLpNorm (fun x => w.value x -
         (volume.real (euclidBall x₀ R : Set (Fin n → ℝ)))⁻¹ *

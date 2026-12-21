@@ -69,7 +69,7 @@ private theorem interval_test_coeff (a : unitInterval) {q : ℝ → ℝ}
     intervalIntegral.integral_hasDerivAt_right (hq.intervalIntegrable _ _)
       hq.aestronglyMeasurable.stronglyMeasurableAtFilter hq.continuousAt
   have hlip : LipschitzOnWith 1 ℓ (Icc 0 1) :=
-    Convex.lipschitzOnWith_of_nnnorm_deriv_le (fun t _ => (hd t).differentiableAt)
+    Convex.lipschitzOnWith_of_nnNorm_deriv_le (fun t _ => (hd t).differentiableAt)
       (fun t ht => by exact_mod_cast (show ‖deriv ℓ t‖ ≤ 1 by rw [(hd t).deriv, Real.norm_eq_abs]; exact hbound t ht))
       (convex_Icc 0 1)
   refine ⟨hd, hlip, fun t ht => ?_⟩

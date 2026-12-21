@@ -138,7 +138,7 @@ theorem DT6_sup_le {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ))
   rw [eLpNorm_const c (by simpa using hs0) hμ, Measure.restrict_apply_univ,
     ENNReal.toReal_ofReal hs0.le] at hle
   have hle' := ENNReal.toReal_mono (Lp.eLpNorm_ne_top _) hle
-  rw [← Lp.norm_def, ENNReal.toReal_mul, toReal_enorm, ← ENNReal.toReal_rpow, ← hV_def,
+  rw [← Lp.norm_def, ENNReal.toReal_mul, toReal_eNorm, ← ENNReal.toReal_rpow, ← hV_def,
     Real.norm_eq_abs, abs_of_pos hc0] at hle'
   have hVs : 0 < V ^ (1 / s) := Real.rpow_pos_of_pos hV _
   have hc_le : c ≤ ‖v‖ * V ^ (-(1 / s)) := by

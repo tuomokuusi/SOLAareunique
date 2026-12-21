@@ -98,8 +98,14 @@ private theorem exists_reference_bump_measure
       ∀ f : X → ℝ, Continuous f →
         ρ.Integrable (fun x => f (x : X)) ∧
         (∫ᵛ x, f (x : X) ∂<•ρ) = ∫ x, η x * f x ∂mΩ := by
-  let d : X → NNReal := fun x => ⟨η x, hη.2.2.2.1 x⟩
-  have hd : Measurable d := hη.1.continuous.measurable.subtype_mk
+  let d : X → NNReal := fun x => NNReal.mk (η x) (hη.2.2.2.1 x)
+  have hd : Measurable d := by
+    have heq : d = fun x => (η x).toNNReal := by
+      funext x
+      dsimp [d]
+      exact (Real.toNNReal_of_nonneg (hη.2.2.2.1 x)).symm
+    rw [heq]
+    exact hη.1.continuous.measurable.real_toNNReal
   have hdval : ∀ x, (d x : ENNReal) = ENNReal.ofReal (η x) :=
     fun x => (ENNReal.ofReal_eq_coe_nnreal (hη.2.2.2.1 x)).symm
   let S := Problem.neumann.carrier Ω
@@ -109,8 +115,8 @@ private theorem exists_reference_bump_measure
   let ρS : Measure S := ρΩ.comap Subtype.val
   have hρ (E : Set S) (hE : MeasurableSet E) :
       ρS E = ∫⁻ x in (Subtype.val '' E) ∩ (Ω : Set X), ENNReal.ofReal (η x) := by
-    have himg := (MeasurableEmbedding.subtype_coe hS).measurableSet_image' hE
-    rw [MeasurableEmbedding.comap_apply (MeasurableEmbedding.subtype_coe hS), withDensity_apply _ himg]
+    have himg := (MeasurableEmbedding.subtypeVal hS).measurableSet_image' hE
+    rw [MeasurableEmbedding.comap_apply (MeasurableEmbedding.subtypeVal hS), withDensity_apply _ himg]
     rw [Measure.restrict_restrict himg]
     simp only [hdval]
   have hmass : ρS Set.univ = 1 := by
@@ -125,7 +131,7 @@ private theorem exists_reference_bump_measure
   · intro E hE
     rw [Measure.toSignedMeasure_apply_measurable hE, Measure.real, hρ E hE]
   · intro f hf
-    have hfc : Continuous fun x : S => f (x : X) := hf.comp continuous_subtype_val
+    have hfc : Continuous fun x : S => f (x : X) := hf.comp continuous_subtypeVal
     have hSc : IsCompact S := hb.isCompact_closure
     let : CompactSpace S := isCompact_iff_compactSpace.1 hSc
     constructor
@@ -169,12 +175,12 @@ private theorem reference_subcritical_bound (hb : Bornology.IsBounded (Ω : Set 
     exact eLpNorm_add_le hsₑ
   have hHval (j : ℕ) : eLpNorm (⇑(H j).value) (ENNReal.ofReal s) mΩ ≤ ENNReal.ofReal M * d := by
     refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hspₑ (Lp.aestronglyMeasurable _)).trans ?_
-    rw [← Lp.enorm_def, ← ofReal_norm]
+    rw [← Lp.eNorm_def, ← ofReal_norm]
     gcongr
     exact (WithLp.norm_fst_le _ (H j).1).trans (hM j)
   have hHgrad (j : ℕ) : eLpNorm (⇑(H j).grad) (ENNReal.ofReal s) mΩ ≤ ENNReal.ofReal M * d := by
     refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hspₑ (Lp.aestronglyMeasurable _)).trans ?_
-    rw [← Lp.enorm_def, ← ofReal_norm]
+    rw [← Lp.eNorm_def, ← ofReal_norm]
     gcongr
     exact (WithLp.norm_snd_le _ (H j).1).trans (hM j)
   refine (iSup_le (a := C + (ENNReal.ofReal M * d + ENNReal.ofReal M * d)) fun j => ?_).trans_lt ?_
@@ -228,7 +234,7 @@ private theorem reference_flux_bound (hb : Bornology.IsBounded (Ω : Set X))
           Real.norm_of_nonneg (mul_nonneg hΛ (by positivity)), norm_ofLp_eq_len]
         exact (hx (WithLp.ofLp ((U j).grad x)) 0 0).1
       _ ≤ _ := by
-        rw [eLpNorm_const_smul, Real.enorm_of_nonneg hΛ]
+        rw [eLpNorm_const_smul, Real.eNorm_of_nonneg hΛ]
         gcongr
         have h := eLpNorm_add_le (f := fun _ : X => (1 : ℝ))
           (g := fun x => ‖(U j).grad x‖ ^ (p - 1)) (μ := mΩ) he
@@ -281,15 +287,15 @@ private theorem reference_bump_variation (hb : Bornology.IsBounded (Ω : Set X))
   let a := L ⟨oneSobolev Ω hb p, Submodule.mem_top⟩
   have ha : a = -lam Set.univ := eq_neg_of_add_eq_zero_right hL
   have hvar : ‖a‖ₑ ≤ lam.totalVariation Set.univ := by
-    rw [ha, enorm_neg, SignedMeasure.totalVariation_eq_variation]
-    exact VectorMeasure.enorm_measure_le_variation lam Set.univ
+    rw [ha, eNorm_neg, SignedMeasure.totalVariation_eq_variation]
+    exact VectorMeasure.eNorm_measure_le_variation lam Set.univ
   simp only [SignedMeasure.totalVariation_eq_variation] at hρ hvar ⊢
   change (lam + a • ρ).variation Set.univ ≤ 2 * lam.variation Set.univ
   calc
     _ ≤ (lam.variation + (a • ρ).variation) Set.univ := VectorMeasure.variation_add_le _
     _ = lam.variation Set.univ + ‖a‖ₑ := by
-      rw [Measure.add_apply, VectorMeasure.variation_smul, Measure.smul_apply,
-        Measure.nnreal_smul_coe_apply, hρ, mul_one, enorm_eq_nnnorm]
+      rw [add_apply, VectorMeasure.variation_smul, smul_apply,
+        Measure.nnreal_smul_coe_apply, hρ, mul_one, eNorm_eq_nnNorm]
     _ ≤ _ := by
       rw [two_mul]
       exact add_le_add le_rfl hvar

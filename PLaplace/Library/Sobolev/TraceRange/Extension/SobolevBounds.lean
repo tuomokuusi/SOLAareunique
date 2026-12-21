@@ -53,7 +53,7 @@ theorem DT9_lip_real {μ : Measure (Fin n → ℝ)} {B : Set (Fin n → ℝ)} {C
   have h := DT9_lip_pt hA hβ hHm hx hxH hd
   have h2 := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hJ.ne)
     (h.trans (mul_le_mul_of_nonneg_left hJS bot_le))
-  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), toReal_enorm] at h2
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), toReal_eNorm] at h2
   rw [Real.dist_eq]
   refine h2.trans (le_of_eq ?_)
   ring
@@ -148,9 +148,8 @@ theorem DT9_len_continuous : Continuous (len : (Fin n → ℝ) → ℝ) := by
 theorem DT9_memLp_of_lintegral {X E : Type*} [MeasurableSpace X] [NormedAddCommGroup E]
     {ν : Measure X} {p : ℝ} (hp : 0 < p) {f : X → E} (hf : AEStronglyMeasurable f ν)
     (h : ∫⁻ x, ‖f x‖ₑ ^ p ∂ν < ⊤) : MemLp f (ENNReal.ofReal p) ν := by
-  refine (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by simpa using hp)
-    ENNReal.ofReal_ne_top hf).2 ?_
-  rwa [ENNReal.toReal_ofReal hp.le]
+  rw [memLp_iff_lintegral_rpow_eNorm_lt_top (by simpa using hp) ENNReal.ofReal_ne_top hf]
+  simpa only [ENNReal.toReal_ofReal hp.le] using h
 
 /-- The `Lᵖ` norms tend to `0` when the `p`-th power integrals do. -/
 theorem DT9_eLpNorm_tendsto {X E : Type*} [MeasurableSpace X] [NormedAddCommGroup E]
@@ -160,7 +159,7 @@ theorem DT9_eLpNorm_tendsto {X E : Type*} [MeasurableSpace X] [NormedAddCommGrou
     Tendsto (fun k => eLpNorm (f k) (ENNReal.ofReal p) (ν k)) atTop (𝓝 0) := by
   have e : ∀ k, eLpNorm (f k) (ENNReal.ofReal p) (ν k) =
       (∫⁻ x, ‖f k x‖ₑ ^ p ∂ν k) ^ (1 / p) := fun k => by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp) ENNReal.ofReal_ne_top (hf k),
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp) ENNReal.ofReal_ne_top (hf k),
       ENNReal.toReal_ofReal hp.le]
   simp_rw [e]
   have := h.ennrpow_const (1 / p)
@@ -189,7 +188,7 @@ theorem DT9_grad_int (hn : 2 ≤ n) {μ : Measure (Fin n → ℝ)} {B : Set (Fin
   obtain ⟨K₂, hK₂0, hK₂⟩ := DT9_tonelli hα
   refine ⟨K₃ * K₂, by positivity, fun s E R' hE hpos hle hR => ?_⟩
   have hFm : Measurable fun q : (Fin n → ℝ) × (Fin n → ℝ) => ‖β q.2 - β q.1‖ₑ ^ p :=
-    ((hβm.measurable.comp measurable_snd).sub (hβm.measurable.comp measurable_fst)).enorm.pow_const
+    ((hβm.measurable.comp measurable_snd).sub (hβm.measurable.comp measurable_fst)).eNorm.pow_const
       p
   have hF0 : ∀ y : Fin n → ℝ, ‖β (y, y).2 - β (y, y).1‖ₑ ^ p = 0 := fun y => by
     simp [ENNReal.zero_rpow_of_pos hp0]
@@ -226,7 +225,7 @@ theorem DT9_val_int (hn : 1 ≤ n) {μ : Measure (Fin n → ℝ)} {B : Set (Fin 
   obtain ⟨K₄, hK₄0, hK₄⟩ := DT9_val_pow hA hβ hp hHm
   obtain ⟨K₅, hK₅0, hK₅⟩ := DT9_val_kernel hn Hm
   refine ⟨K₄ * K₅, by positivity, fun s E hE hpos hle => ?_⟩
-  have hg : Measurable fun y => ‖β y‖ₑ ^ p := hβm.measurable.enorm.pow_const p
+  have hg : Measurable fun y => ‖β y‖ₑ ^ p := hβm.measurable.eNorm.pow_const p
   have hW : Measurable fun x => DT9_H B s x ^ (-((n - 1 : ℕ) : ℝ)) :=
     (DT9_H_continuous B s).measurable.pow_const _
   calc ∫⁻ x in E, ‖DT9_G μ B β s x‖ₑ ^ p
@@ -260,7 +259,7 @@ theorem DT9_val_layer (hn : 1 ≤ n) {μ : Measure (Fin n → ℝ)} {B : Set (Fi
   have hfin := hA.finite
   obtain ⟨K₄, hK₄0, hK₄⟩ := DT9_val_pow hA hβ hp hHm
   refine ⟨K₄ * 4 ^ n, by positivity, fun s E hs hsH hE hEs => ?_⟩
-  have hg : Measurable fun y => ‖β y‖ₑ ^ p := hβm.measurable.enorm.pow_const p
+  have hg : Measurable fun y => ‖β y‖ₑ ^ p := hβm.measurable.eNorm.pow_const p
   have hW : Measurable fun x => DT9_H B s x ^ (-((n - 1 : ℕ) : ℝ)) :=
     (DT9_H_continuous B s).measurable.pow_const _
   have hinner : ∀ y, ∫⁻ x in E, ENNReal.ofReal (DT9_H B s x ^ (-((n - 1 : ℕ) : ℝ))) *
@@ -348,7 +347,7 @@ theorem DT9_Φ_prop (hn : 1 ≤ n) {μ : Measure (Fin n → ℝ)} [SFinite μ] {
   have hbm : Measurable bound :=
     (ENNReal.measurable_ofReal.comp ((measurable_fst.dist measurable_snd).pow_const _)).mul
       (((hβm.measurable.comp measurable_snd).sub
-        (hβm.measurable.comp measurable_fst)).enorm.pow_const p)
+        (hβm.measurable.comp measurable_fst)).eNorm.pow_const p)
   have hbfin : ∫⁻ q, bound q ∂(μ.prod μ) < ⊤ := by
     calc ∫⁻ q, bound q ∂(μ.prod μ) ≤ ∫⁻ q, ENNReal.ofReal (Real.sqrt n ^ a) * Sl q ∂(μ.prod μ) :=
           lintegral_mono fun q => DT9_slobo_le hn hp β q
@@ -374,7 +373,7 @@ theorem DT9_Φ_prop (hn : 1 ≤ n) {μ : Measure (Fin n → ℝ)} [SFinite μ] {
       measurable_const 8).mul
       (ENNReal.measurable_ofReal.comp ((measurable_fst.dist measurable_snd).pow_const _))).mul
       (((hβm.measurable.comp measurable_snd).sub
-        (hβm.measurable.comp measurable_fst)).enorm.pow_const p))
+        (hβm.measurable.comp measurable_fst)).eNorm.pow_const p))
     (fun k => Eventually.of_forall (hle (s k))) hbfin.ne (Eventually.of_forall fun q => ?_)
   · simp only [lintegral_zero] at h
     exact h

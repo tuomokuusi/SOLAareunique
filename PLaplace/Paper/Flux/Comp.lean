@@ -86,10 +86,10 @@ private theorem mean_abs_poincare {n : ℕ} (hn : 2 ≤ n) [Fact (1 ≤ (1 : ℝ
     simpa [G, μ, B] using Lp.eLpNorm_ne_top (z : SobolevSpace (euclidBall a R) 1).grad
   have hGM : AEStronglyMeasurable G μ := Lp.aestronglyMeasurable _
   have hval : (eLpNorm u 1 μ).toReal = ∫ x, |u x| ∂μ := by
-    rw [eLpNorm_one_eq_lintegral_enorm huM, ← integral_norm_eq_lintegral_enorm huM]
+    rw [eLpNorm_one_eq_lintegral_eNorm huM, ← integral_norm_eq_lintegral_eNorm huM]
     rfl
   have hgrad : (eLpNorm G 1 μ).toReal = ∫ x, ‖G x‖ ∂μ := by
-    rw [eLpNorm_one_eq_lintegral_enorm hGM, ← integral_norm_eq_lintegral_enorm hGM]
+    rw [eLpNorm_one_eq_lintegral_eNorm hGM, ← integral_norm_eq_lintegral_eNorm hGM]
   have hb : (∫ x, |u x| ∂μ) ≤ C₀ * (∫ x, ‖G x‖ ∂μ) * (volume.real B) ^ (1 / (n : ℝ)) := by
     have e := ENNReal.toReal_mono hfinite hle
     rwa [hval, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal hC₀.le,

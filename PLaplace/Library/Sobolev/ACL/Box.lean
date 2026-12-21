@@ -424,7 +424,7 @@ theorem W4_moll_tendsto {f : (Fin n → ℝ) → ℝ} (hf : Integrable f) :
     squeeze_zero (fun k => integral_nonneg fun x => norm_nonneg _) hle hF
   have h5 : (fun k => ∫⁻ x, ‖W4_moll k f x - f x‖ₑ) =
       fun k => ENNReal.ofReal (∫ x, ‖W4_moll k f x - f x‖) :=
-    funext fun k => (ofReal_integral_norm_eq_lintegral_enorm ((hm k).sub hf)).symm
+    funext fun k => (ofReal_integral_norm_eq_lintegral_eNorm ((hm k).sub hf)).symm
   rw [h5]
   simpa using ENNReal.tendsto_ofReal hreal
 
@@ -568,7 +568,7 @@ theorem W4_err_term_measurable {a b : Fin n → ℝ} {kk : ℕ → ℕ} {f : (Fi
     (hfi : ∀ N, Integrable ((W4_inner a b (N + 1) : Set (Fin n → ℝ)).indicator f)) (m N : ℕ) :
     Measurable fun y => (W4_inner a b m : Set (Fin n → ℝ)).indicator
       (fun z => ‖W4_seq a b kk f (N + m) z - f z‖ₑ) y :=
-  (((W4_moll_continuous (hfi (N + m))).measurable.sub hfm).enorm).indicator (W4_inner_meas a b m)
+  (((W4_moll_continuous (hfi (N + m))).measurable.sub hfm).eNorm).indicator (W4_inner_meas a b m)
 
 theorem W4_err_measurable {a b : Fin n → ℝ} {kk : ℕ → ℕ} {f : (Fin n → ℝ) → ℝ}
     (hfm : Measurable f)
@@ -598,8 +598,8 @@ theorem W4_err_ne_top {a b : Fin n → ℝ} {kk : ℕ → ℕ} (hk : ∀ N, N + 
             Set.indicator_of_mem (W4_inner_mono (Nat.le_succ m) hy)]
       _ ≤ _ := setLIntegral_le_lintegral _ _
       _ ≤ _ := hE (N + m) m (by omega)
-  refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hle)
-  refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum fun N =>
+  refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hle)
+  refine ne_top_of_le_ne_top ?_ (tsum_le_tsum fun N =>
     pow_le_pow_of_le_one zero_le (ENNReal.inv_le_one.2 one_le_two) (Nat.le_add_right N m))
   rw [ENNReal.tsum_geometric]
   simp
@@ -607,7 +607,7 @@ theorem W4_err_ne_top {a b : Fin n → ℝ} {kk : ℕ → ℕ} (hk : ∀ N, N + 
 theorem W4_tendsto_of_tsum {U : ℕ → ℝ} {L : ℝ} {m : ℕ} (h : ∑' N, ‖U (N + m) - L‖ₑ ≠ ⊤) :
     Tendsto U atTop (𝓝 L) := by
   refine (tendsto_add_atTop_iff_nat m).1 (tendsto_iff_edist_tendsto_0.2 ?_)
-  simpa [edist_eq_enorm_sub] using ENNReal.tendsto_atTop_zero_of_tsum_ne_top h
+  simpa [eDist_eq_eNorm_sub] using ENNReal.tendsto_atTop_zero_of_tsum_ne_top h
 
 /-- On a segment: derivatives converging in `L¹` and one convergent value give convergence
 everywhere, to an indefinite integral of the limit. -/
@@ -629,10 +629,10 @@ theorem W4_line_limit {c d s0 A : ℝ} (hs0 : s0 ∈ Icc c d) {w gN : ℕ → �
     rw [tendsto_iff_edist_tendsto_0]
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hL1
       (fun N => zero_le) fun N => ?_
-    rw [edist_eq_enorm_sub, ← intervalIntegral.integral_sub ((hgc N).intervalIntegrable s0 t) hgi]
+    rw [eDist_eq_eNorm_sub, ← intervalIntegral.integral_sub ((hgc N).intervalIntegrable s0 t) hgi]
     calc ‖∫ τ in s0..t, (gN N τ - g τ)‖ₑ = ‖∫ τ in Ι s0 t, (gN N τ - g τ)‖ₑ := by
           simp only [← ofReal_norm, intervalIntegral.norm_integral_eq_norm_integral_uIoc]
-      _ ≤ ∫⁻ τ in Ι s0 t, ‖gN N τ - g τ‖ₑ := enorm_integral_le_lintegral_enorm _
+      _ ≤ ∫⁻ τ in Ι s0 t, ‖gN N τ - g τ‖ₑ := eNorm_integral_le_lintegral_eNorm _
       _ ≤ ∫⁻ τ in Icc c d, ‖gN N τ - g τ‖ₑ := lintegral_mono_set (uIoc_subset_uIcc.trans hsub)
   rw [show (fun N => w N t) = fun N => w N s0 + ∫ τ in s0..t, gN N τ from funext hFTC]
   exact hw0.add hint

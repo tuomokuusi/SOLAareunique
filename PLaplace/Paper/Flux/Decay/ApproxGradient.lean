@@ -26,7 +26,7 @@ private noncomputable def ballNormalizedMeasure {n : ℕ} (x : Fin n → ℝ) (r
 private theorem ballNormalizedMeasure_probability {n : ℕ} (x : Fin n → ℝ) {r : ℝ} (hr : 0 < r) :
     IsProbabilityMeasure (ballNormalizedMeasure x r) := by
   constructor
-  rw [ballNormalizedMeasure, Measure.smul_apply, Measure.restrict_apply_univ, smul_eq_mul]
+  rw [ballNormalizedMeasure, _root_.smul_apply, Measure.restrict_apply_univ, smul_eq_mul]
   exact ENNReal.inv_mul_cancel (volume_euclidBall_ne_zero x hr) (volume_euclidBall_ne_top x r)
 
 private theorem memLp_ballNormalizedMeasure {n : ℕ} {x : Fin n → ℝ} {r : ℝ} (hr : 0 < r)

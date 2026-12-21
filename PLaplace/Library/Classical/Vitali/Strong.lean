@@ -37,8 +37,9 @@ namespace PLaplace
 theorem memLp_of_ui_convergence {α E : Type*} [MeasurableSpace α] {μ : Measure α}
     [NormedAddCommGroup E] {u : ℕ → α → E} {v : α → E} (s : ENNReal)
     (hu : UniformIntegrable u s μ) (hc : TendstoInMeasure μ u atTop v) :
-    MemLp v s μ := by
-  exact hu.memLp_of_tendstoInMeasure hc
+    s ≠ 0 → MemLp v s μ := by
+  intro hs
+  exact hu.memLp_of_tendstoInMeasure hc hs
 
 /-- Vitali's convergence theorem on a finite measure space. -/
 theorem tendsto_eLpNorm_of_vitali {α E : Type*} [MeasurableSpace α] {μ : Measure α}
@@ -81,10 +82,10 @@ theorem vec_vitali_of_power_tails {n m : ℕ} {D : Set (Fin n → ℝ)}
     refine uniformIntegrable_of_tails hGm s hs ?_
     simpa only [hGn] using ht
   have hHm : MemLp H (ENNReal.ofReal s) (volume.restrict D) :=
-    memLp_of_ui_convergence _ hUI hGc
+    memLp_of_ui_convergence _ hUI hGc (by positivity)
   have hp1 : 1 ≤ ENNReal.ofReal s := by simpa using ENNReal.ofReal_le_ofReal hs
   refine ⟨fun j => ⟨hmeas j, ?_⟩, ⟨?_, ?_⟩, ?_⟩
-  · simpa only [hGn] using (hUI.memLp j).norm
+  · simpa only [hGn] using (hUI.memLp (by positivity) j).norm
   · exact (PiLp.lipschitzWith_ofLp 2 fun _ : Fin m => ℝ).continuous.comp_aestronglyMeasurable
       hHm.aestronglyMeasurable
   · simpa only [hHn] using hHm.norm
@@ -121,11 +122,11 @@ theorem vec_vitali_below_exponent {n m : ℕ} {D : Set (Fin n → ℝ)}
     have hm : AEStronglyMeasurable (fun x => len (Fj j x)) (volume.restrict D) :=
       aestronglyMeasurable_of_eLpNorm_ne_top (ne_top_of_le_ne_top ENNReal.coe_ne_top (hb j))
     have h := hb j
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.2 hr0).ne'
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.2 hr0).ne'
       ENNReal.ofReal_ne_top hm, ENNReal.toReal_ofReal hr0.le, one_div,
       ENNReal.rpow_inv_le_iff hr0] at h
     have he : ∀ x, ‖len (Fj j x)‖ₑ ^ r = ENNReal.ofReal (len (Fj j x) ^ r) := fun x => by
-      rw [Real.enorm_eq_ofReal (hlen _), ENNReal.ofReal_rpow_of_nonneg (hlen _) hr0.le]
+      rw [Real.eNorm_eq_ofReal (hlen _), ENNReal.ofReal_rpow_of_nonneg (hlen _) hr0.le]
     simpa only [he] using h
   -- the comparison function tends to zero
   have hlim : Tendsto (fun A : ℝ => (C : ENNReal) ^ r * ENNReal.ofReal (A ^ (-((r - s) / s))))

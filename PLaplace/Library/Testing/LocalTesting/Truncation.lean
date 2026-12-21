@@ -339,7 +339,8 @@ theorem KT2_local_polar {n : ℕ} {Q : TopologicalSpace.Opens (Fin n → ℝ)} {
     hgW.mono_measure (Measure.restrict_mono hΩW le_rfl)
   have hgΩ : (∫ x in (Ω : Set (Fin n → ℝ)), g x) ≤ J := by
     rw [hJ]
-    exact setIntegral_mono_set hgW (ae_of_all _ hgnn) hΩW.eventuallyLE
+    exact setIntegral_mono_set hgW (ae_of_all _ hgnn)
+      (ae_of_all volume (fun _ hx => hΩW hx))
   -- constants of the Caccioppoli inequality
   obtain ⟨N, hN⟩ : ∃ N : ℕ, N = ⌈p⌉₊ := ⟨_, rfl⟩
   have hpN : p ≤ (N : ℝ) := by
@@ -478,7 +479,7 @@ theorem KT2_local_polar {n : ℕ} {Q : TopologicalSpace.Opens (Fin n → ℝ)} {
     have hcΩ : (∫ x in (Ω : Set (Fin n → ℝ)),
           e x ^ N * ((v x + -m + 1) ^ (-a - 1) * len (G x) ^ p)) ≤
         ∫ x in (W : Set (Fin n → ℝ)), e x ^ N * ((v x + -m + 1) ^ (-a - 1) * len (G x) ^ p) :=
-      setIntegral_mono_set hcI hcnn hΩW.eventuallyLE
+      setIntegral_mono_set hcI hcnn (ae_of_all volume (fun _ hx => hΩW hx))
     have hGΩ : MemLp G (ENNReal.ofReal p) (volume.restrict (Ω : Set (Fin n → ℝ))) :=
       hsupW.2.1.2.1 Ω hΩc hΩcW
     have hE_meas : AEStronglyMeasurable (fun x => e x ^ N * len (G x) ^ p)

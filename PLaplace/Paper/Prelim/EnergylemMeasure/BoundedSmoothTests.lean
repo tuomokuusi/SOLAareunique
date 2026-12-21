@@ -37,14 +37,16 @@ private theorem ae_le_essential_amplitude {n : ℕ} {μ : Measure (Fin n → ℝ
     ∀ᵐ x ∂μ, |f x| ≤ (eLpNorm f ⊤ μ).toReal := by
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with x hx
   rw [← eLpNorm_exponent_top hf.aestronglyMeasurable] at hx
-  simpa only [toReal_enorm, Real.norm_eq_abs] using ENNReal.toReal_mono hf.eLpNorm_lt_top.ne hx
+  simpa only [toReal_eNorm, Real.norm_eq_abs] using ENNReal.toReal_mono hf.eLpNorm_lt_top.ne hx
 
 private theorem memLp_mollifyAtLevel {n : ℕ} {p : ℝ} (hp : 1 ≤ p)
     {f : (Fin n → ℝ) → ℝ} (hf : MemLp f (ENNReal.ofReal p) volume) (j : ℕ) :
     MemLp (mollifyAtLevel j f) (ENNReal.ofReal p) volume := by
   have hp' := ENNReal.one_le_ofReal.2 hp
-  exact (eLpNorm_mollify_le hp' ENNReal.ofReal_ne_top (mollifierBumpAtLevel n j)
-    hf.aestronglyMeasurable).trans_lt hf.eLpNorm_lt_top
+  apply (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr (by linarith : 0 < p))).2
+  simpa [mollifyAtLevel, mollifierAtLevel] using
+    (eLpNorm_mollify_le hp' ENNReal.ofReal_ne_top (mollifierBumpAtLevel n j)
+      hf.aestronglyMeasurable).trans_lt hf.eLpNorm_lt_top
 
 /-- Mollification of any representative of a whole-space Sobolev element gives smooth graph
 elements converging in the whole-space graph norm. -/

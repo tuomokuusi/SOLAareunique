@@ -200,7 +200,7 @@ theorem B1_integral_det_eq {g : E → E} {g' : E → E →L[ℝ] E} {L : ℝ≥0
       exact sub_eq_zero.mp (norm_eq_zero.mp h3)
     have hsurj : Function.Surjective φ := by
       intro y
-      have : CompleteSpace E := FiniteDimensional.complete ℝ E
+      have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
       set T : E → E := fun x => y - t • g x
       have hT : ContractingWith (Real.toNNReal t * L) T := by
         refine ⟨?_, LipschitzWith.of_dist_le_mul fun a b => ?_⟩
@@ -426,10 +426,10 @@ theorem B1_exists_fixedPoint_of_contDiff {f : Y → Y} (hf : ContDiff ℝ 1 f)
   obtain ⟨C, hC⟩ := (isCompact_closedBall (0 : Y) 1).exists_bound_of_continuousOn (hg'cont.mono hKU)
   set L : ℝ≥0 := Real.toNNReal C
   have hlipK : LipschitzOnWith L (fun x => r x - x) (closedBall 0 1) := by
-    refine Convex.lipschitzOnWith_of_nnnorm_hasFDerivWithin_le (f' := g')
+    refine Convex.lipschitzOnWith_of_nnNorm_hasFDerivWithin_le (f' := g')
       (fun x hx => ((hrd x (hKU hx)).sub (hasFDerivAt_id x)).hasFDerivWithinAt)
       (fun x hx => ?_) (convex_closedBall 0 1)
-    rw [← NNReal.coe_le_coe, coe_nnnorm]
+    rw [← NNReal.coe_le_coe, coe_nnNorm]
     exact (hC x hx).trans (Real.le_coe_toNNReal C)
   set g : Y → Y := fun x => if ‖x‖ ≤ 1 then r x - x else 0 with hg_def
   have hglip : LipschitzWith L g :=

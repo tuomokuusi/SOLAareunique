@@ -104,7 +104,7 @@ theorem DC2_unifIntegrable {α : Type*} [MeasurableSpace α] {μ : Measure α} {
   calc eLpNorm ({x | (⟨Λ, hΛ0⟩ : NNReal) ≤ ‖f j x‖₊}.indicator (f j)) (ENNReal.ofReal q) μ
       ≤ eLpNorm (fun x => Λ ^ (-(r - 1)) * ‖f j x‖ ^ r) (ENNReal.ofReal q) μ :=
         eLpNorm_mono ((hf j).indicator (measurableSet_le measurable_const
-          (hf j).measurable.nnnorm)).aestronglyMeasurable hpt
+          (hf j).measurable.nnNorm)).aestronglyMeasurable hpt
     _ = ‖Λ ^ (-(r - 1))‖ₑ * eLpNorm (fun x => ‖f j x‖ ^ r) (ENNReal.ofReal q) μ :=
         eLpNorm_const_smul (Λ ^ (-(r - 1))) (fun x => ‖f j x‖ ^ r) _ μ
     _ = ‖Λ ^ (-(r - 1))‖ₑ * eLpNorm (f j) (ENNReal.ofReal p) μ ^ r := by
@@ -132,7 +132,7 @@ theorem DC2_eLpNorm_top {n : ℕ} {E : Type*} [NormedAddCommGroup E] {g : (Fin n
         (volume.restrict ((⊤ : TopologicalSpace.Opens (Fin n → ℝ)) : Set (Fin n → ℝ))) =
       ∫⁻ x, ‖g x‖ₑ := by
   rw [TopologicalSpace.Opens.coe_top, Measure.restrict_univ, ENNReal.ofReal_one]
-  exact eLpNorm_one_eq_lintegral_enorm hg
+  exact eLpNorm_one_eq_lintegral_eNorm hg
 
 /-- Integrability over the open set `⊤` is integrability on the whole space. -/
 theorem DC2_integrable_top {n : ℕ} {E : Type*} [NormedAddCommGroup E] {g : (Fin n → ℝ) → E}
@@ -262,7 +262,7 @@ theorem DC2_extension_data {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ
     calc ∫ x, ‖V x‖ = ∫ x, ‖(E w).value x‖ :=
           integral_congr_ae (hVE.mono fun x hx => by simp only [hx])
       _ = (∫⁻ x, ‖(E w).value x‖ₑ).toReal :=
-          integral_norm_eq_lintegral_enorm hvi.aestronglyMeasurable
+          integral_norm_eq_lintegral_eNorm hvi.aestronglyMeasurable
       _ = ‖(E w).value‖ := by rw [Lp.norm_def, DC2_eLpNorm_top hvi.aestronglyMeasurable]
       _ ≤ M1 := hEvn.trans hEw
   · -- the `L¹` bound of the gradient
@@ -271,7 +271,7 @@ theorem DC2_extension_data {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ
           rw [← ofReal_norm, ← ofReal_norm]
           exact ENNReal.ofReal_le_ofReal (PiLp.norm_apply_le _ i)
       _ = (Fintype.card (Fin n) : ℝ≥0∞) * ‖(E w).grad‖ₑ := by
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Lp.enorm_def,
+          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Lp.eNorm_def,
             DC2_eLpNorm_top hgi.aestronglyMeasurable]
       _ ≤ (Fintype.card (Fin n) : ℝ≥0∞) * ENNReal.ofReal M1 := by
           gcongr
@@ -319,7 +319,7 @@ theorem exists_subseq_ae_all_subcritical {n : ℕ} (hn : 2 ≤ n)
           eLpNorm_congr_ae ((hVu (k₁ j)).symm.sub (EventuallyEq.refl _ _))
       _ ≤ eLpNorm (V (k₁ j) - ⇑g) 1 volume := eLpNorm_mono_measure _ Measure.restrict_le_self
       _ = ∫⁻ x, ‖V (k₁ j) x - g x‖ₑ :=
-          eLpNorm_one_eq_lintegral_enorm ((hVm _).aestronglyMeasurable.sub
+          eLpNorm_one_eq_lintegral_eNorm ((hVm _).aestronglyMeasurable.sub
             (Lp.aestronglyMeasurable g))
   obtain ⟨k₂, hk₂, hae⟩ :=
     (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero hconv).exists_seq_tendsto_ae
@@ -336,16 +336,18 @@ theorem exists_subseq_ae_all_subcritical {n : ℕ} (hn : 2 ≤ n)
   have hbound : ∀ j, eLpNorm (⇑(u j).value) (ENNReal.ofReal ((n : ℝ) * s / ((n : ℝ) - s)))
       (volume.restrict (Ω : Set (Fin n → ℝ))) ≤ ENNReal.ofReal (‖I‖ * M) := by
     intro j
-    rw [← eLpNorm_congr_ae (hI (u j)), ← Lp.enorm_def, ← ofReal_norm]
+    rw [← eLpNorm_congr_ae (hI (u j)), ← Lp.eNorm_def, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal ((I.le_opNorm _).trans
       (mul_le_mul_of_nonneg_left (hM j) I.opNorm_nonneg))
   have hmemj : ∀ j, MemLp (⇑(u j).value) (ENNReal.ofReal ((n : ℝ) * s / ((n : ℝ) - s)))
       (volume.restrict (Ω : Set (Fin n → ℝ))) :=
-    fun j => (hbound j).trans_lt ENNReal.ofReal_lt_top
+    fun j => (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr (by linarith [hp1]))).2
+      ((hbound j).trans_lt ENNReal.ofReal_lt_top)
   have hgae : AEStronglyMeasurable (⇑g) (volume.restrict (Ω : Set (Fin n → ℝ))) :=
     (Lp.aestronglyMeasurable g).restrict
   have hmemf : MemLp (⇑g) (ENNReal.ofReal ((n : ℝ) * s / ((n : ℝ) - s)))
       (volume.restrict (Ω : Set (Fin n → ℝ))) := by
+    apply (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr (by linarith [hp1]))).2
     refine lt_of_le_of_lt ?_ (ENNReal.ofReal_lt_top (r := ‖I‖ * M))
     calc eLpNorm (⇑g) (ENNReal.ofReal ((n : ℝ) * s / ((n : ℝ) - s)))
           (volume.restrict (Ω : Set (Fin n → ℝ)))

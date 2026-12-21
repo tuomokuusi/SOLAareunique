@@ -40,7 +40,7 @@ private theorem neg_eq_zero_of_positive_vague_limit {n : ℕ}
   let μ := RealRMK.rieszMeasure T
   let : IsFiniteMeasureOnCompacts (μ + m.neg) :=
     ⟨fun K hK => by
-      rw [Measure.add_apply]
+      rw [_root_.add_apply]
       exact ENNReal.add_lt_top.mpr ⟨hK.measure_lt_top, hK.measure_lt_top⟩⟩
   have heq : μ + m.neg = m.pos := by
     apply Radon.pos_ext_cc

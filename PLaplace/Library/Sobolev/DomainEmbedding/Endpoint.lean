@@ -87,7 +87,7 @@ theorem DC1_exists_embedding_bound {n : ℕ} (hn : 2 ≤ n) (Ω : TopologicalSpa
             (volume.restrict ((⊤ : TopologicalSpace.Opens (Fin n → ℝ)) : Set (Fin n → ℝ))) :=
           (hemb ⊤ ⟨E u, hzero u⟩).2
       _ = ENNReal.ofReal (C * ‖(E u).grad‖) := by
-          rw [ENNReal.ofReal_mul hC.le, ofReal_norm, Lp.enorm_def]
+          rw [ENNReal.ofReal_mul hC.le, ofReal_norm, Lp.eNorm_def]
   let L : SobolevSpace Ω s →ₗ[ℝ] Lp ℝ (ENNReal.ofReal ((n : ℝ) * s / ((n : ℝ) - s)))
       (volume.restrict (Ω : Set (Fin n → ℝ))) :=
     { toFun := fun u => (hmem u).toLp _

@@ -43,7 +43,7 @@ theorem DL1_ext_of_value {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
     (φ : (Fin n → ℝ) → ℝ) (hφ : Problem.dirichlet.IsSmoothTest Ω φ) :
     C₀(↥(Problem.dirichlet.carrier Ω), ℝ) where
   toFun := fun x => φ x
-  continuous_toFun := hφ.1.continuous.comp continuous_subtype_val
+  continuous_toFun := hφ.1.continuous.comp continuous_subtypeVal
   zero_at_infty' := by
     have hψcs : HasCompactSupport (fun x : Problem.dirichlet.carrier Ω => φ x) := by
       have hT : IsCompact (Subtype.val ⁻¹' tsupport φ : Set (Problem.dirichlet.carrier Ω)) := by
@@ -51,7 +51,7 @@ theorem DL1_ext_of_value {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
         convert hφ.2.1.isCompact using 1
         exact Set.inter_eq_right.2 hφ.2.2
       exact hT.of_isClosed_subset (isClosed_tsupport _)
-        (tsupport_comp_subset_preimage φ continuous_subtype_val)
+        (tsupport_comp_subset_preimage φ continuous_subtypeVal)
     exact hψcs.is_zero_at_infty
 
 /-- Every element of the span of the smooth tests in `C₀(Ω)` is the restriction of a smooth
@@ -69,12 +69,12 @@ theorem DL1_span_tests {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
     obtain ⟨ψ, hψ, hψx⟩ := hg
     refine ⟨fun z => φ z + ψ z, ⟨hφ.1.add hψ.1, hφ.2.1.add hψ.2.1,
       (tsupport_add φ ψ).trans (Set.union_subset hφ.2.2 hψ.2.2)⟩, fun x => ?_⟩
-    rw [ZeroAtInftyContinuousMap.add_apply, hφx, hψx]
+    rw [add_apply, hφx, hψx]
   | smul c f _ hf =>
     obtain ⟨φ, hφ, hφx⟩ := hf
     refine ⟨fun z => c * φ z, ⟨contDiff_const.mul hφ.1, hφ.2.1.mul_left,
       tsupport_mul_subset_right.trans hφ.2.2⟩, fun x => ?_⟩
-    rw [ZeroAtInftyContinuousMap.smul_apply, hφx, smul_eq_mul]
+    rw [smul_apply, hφx, smul_eq_mul]
 
 /-- The functional `φ ↦ ∫ A·∇φ` only sees the values of `φ` on `Ω`. -/
 theorem DL1_flux_congr {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)}

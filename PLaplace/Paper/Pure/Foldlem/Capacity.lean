@@ -114,10 +114,10 @@ private theorem measurable_inverseOn_patch {k : ℕ}
   classical
   intro D
   let A : Set D := Subtype.val ⁻¹' O
-  have hm : MeasurableSet A := measurable_subtype_coe (patch_measurable hO)
+  have hm : MeasurableSet A := measurable_subtypeVal (patch_measurable hO)
   apply measurable_of_restrict_of_restrict_compl hm
   · have hc : Continuous fun x : A => Ψ.symm (x.1 : Fin (k + 1) → ℝ) :=
-      Ψ.continuousOn_symm.comp_continuous (continuous_subtype_val.comp continuous_subtype_val)
+      Ψ.continuousOn_symm.comp_continuous (continuous_subtypeVal.comp continuous_subtypeVal)
         fun x => (hO.2.1 x.2).1
     convert hc.measurable using 1
     funext x
@@ -141,7 +141,7 @@ private theorem fold_null_of_preimages {k : ℕ}
     fun x => if (x : Fin (k + 1) → ℝ) ∈ O then Ψ.symm x else 0
   let μ := α.restrict A
   let β := μ.map g
-  have hA : MeasurableSet A := measurable_subtype_coe (patch_measurable hO)
+  have hA : MeasurableSet A := measurable_subtypeVal (patch_measurable hO)
   have hg : Measurable g := measurable_inverseOn_patch hO
   have hR : Measurable (reflectLast : (Fin (k + 1) → ℝ) → (Fin (k + 1) → ℝ)) :=
     X4_continuous_reflectLast.measurable
@@ -175,7 +175,7 @@ private theorem fold_null_of_preimages {k : ℕ}
   change (β + β.map reflectLast).variation F = 0
   apply le_antisymm _ bot_le
   apply hl.trans
-  rw [Measure.add_apply, hnull F hF hn₁, zero_add]
+  rw [_root_.add_apply, hnull F hF hn₁, zero_add]
   exact h₂.trans_eq (hnull _ (hR hF) hn₂)
 
 private theorem loc_of_mem {n : ℕ} {D : TopologicalSpace.Opens (Fin n → ℝ)}
@@ -270,7 +270,7 @@ private theorem approximation_bound {n : ℕ} {Ω D : TopologicalSpace.Opens (Fi
           (volume.restrict (Ω : Set (Fin n → ℝ))) :=
       add_le_add (eLpNorm_mono_measure _ hm) (eLpNorm_mono_measure _ hm)
     _ ≤ ‖(u - w).value‖ₑ + ‖(u - w).grad‖ₑ := by
-      rw [← eLpNorm_congr_ae hvd, ← eLpNorm_congr_ae hgd, Lp.enorm_def, Lp.enorm_def]
+      rw [← eLpNorm_congr_ae hvd, ← eLpNorm_congr_ae hgd, Lp.eNorm_def, Lp.eNorm_def]
       exact add_le_add le_rfl (by simpa using h3)
     _ ≤ _ := by
       rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _)]
@@ -450,7 +450,7 @@ theorem foldlem.capacity {k : ℕ} (Ω : TopologicalSpace.Opens (Fin (k + 1) →
   let A : Set D := Subtype.val ⁻¹' O
   let g : D → (Fin (k + 1) → ℝ) :=
     fun x => if (x : Fin (k + 1) → ℝ) ∈ O then Ψ.symm x else 0
-  have hA : MeasurableSet A := measurable_subtype_coe (patch_measurable hO)
+  have hA : MeasurableSet A := measurable_subtypeVal (patch_measurable hO)
   have hg : Measurable g := measurable_inverseOn_patch hO
   have hR : Measurable (reflectLast : (Fin (k + 1) → ℝ) → (Fin (k + 1) → ℝ)) :=
     X4_continuous_reflectLast.measurable
@@ -496,7 +496,7 @@ theorem foldlem.capacity {k : ℕ} (Ω : TopologicalSpace.Opens (Fin (k + 1) →
     let F := Ψ.symm '' K ∪ reflectLast '' (Ψ.symm '' K)
     have hKO : K ⊆ O := by rintro x ⟨z, hz, rfl⟩; exact hz.2
     have hK : MeasurableSet K :=
-      (MeasurableEmbedding.subtype_coe isClosed_closure.measurableSet).measurableSet_image.mpr (hE.inter hA)
+      (MeasurableEmbedding.subtypeVal isClosed_closure.measurableSet).measurableSet_image.mpr (hE.inter hA)
     have hKi : MeasurableSet (Ψ.symm '' K) := by
       rw [Ψ.symm_image_eq_source_inter_preimage (fun x hx => (hO.2.1 (hKO hx)).1)]
       have h := Ψ.continuousOn.measurable_piecewise

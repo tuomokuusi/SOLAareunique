@@ -132,8 +132,8 @@ private theorem value_power {v : X → ℝ} (hv : MemLp v 1 mΩ)
     ‖w.value‖ ^ p ≤ (eLpNorm v 1 mΩ).toReal / ℓ := by
   have hi : Integrable v mΩ := memLp_one_iff_integrable.mp hv
   have he : (eLpNorm v 1 mΩ).toReal = ∫ x, |v x| ∂mΩ := by
-    rw [eLpNorm_one_eq_lintegral_enorm hi.aestronglyMeasurable,
-      ← integral_norm_eq_lintegral_enorm hi.aestronglyMeasurable]
+    rw [eLpNorm_one_eq_lintegral_eNorm hi.aestronglyMeasurable,
+      ← integral_norm_eq_lintegral_eNorm hi.aestronglyMeasurable]
     rfl
   rw [he, ← integral_div, ← integral_Lp_norm_rpow]
   refine integral_mono_ae (integrable_norm_rpow _) (hi.abs.div_const ℓ) ?_
@@ -190,7 +190,7 @@ private theorem parts_le (hΩc : IsConnected (Ω : Set X)) (hL : IsLipschitzDoma
   obtain ⟨h₁, h₂, -⟩ := cap_dec.carriers .neumann Ω hΩb hΩc hL p hp hpn μ d a b hd
   rw [← ENNReal.toReal_add (by split <;> exact measure_ne_top _ _) (measure_ne_top _ _)]
   refine ENNReal.toReal_mono (measure_ne_top _ _) ?_
-  simp only [SignedMeasure.totalVariation, h₁, h₂, Measure.add_apply]
+  simp only [SignedMeasure.totalVariation, h₁, h₂, _root_.add_apply]
   rw [add_add_add_comm, add_comm _ (d.toJordanDecomposition.posPart _ + _)]
   exact add_le_add le_rfl (by split <;> simp)
 

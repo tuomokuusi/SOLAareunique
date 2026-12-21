@@ -116,7 +116,7 @@ private theorem exists_energy_operator
           eLpNorm (Λ • ((fun _ => (1 : ℝ)) + fun x => ‖U.grad x‖ ^ (p - 1))) Q mΩ :=
         eLpNorm_mono_ae (hflux U).aestronglyMeasurable hpoint
       _ ≤ ENNReal.ofReal Λ * (c + (eLpNorm (⇑U.grad) P mΩ) ^ (p - 1)) := by
-        rw [eLpNorm_const_smul, Real.enorm_of_nonneg hΛ]
+        rw [eLpNorm_const_smul, Real.eNorm_of_nonneg hΛ]
         gcongr
         have h := eLpNorm_add_le (f := fun _ => (1 : ℝ))
           (g := fun x => ‖U.grad x‖ ^ (p - 1)) (μ := mΩ) (p := Q) Fact.out
@@ -125,7 +125,7 @@ private theorem exists_energy_operator
         have hDU : ‖U.grad‖ ≤ ‖grad‖ * max R 0 :=
           (grad.le_opNorm U).trans (mul_le_mul_of_nonneg_left
             (hU.trans (le_max_left _ _)) (ContinuousLinearMap.opNorm_nonneg grad))
-        rw [← Lp.enorm_def, ← ofReal_norm]
+        rw [← Lp.eNorm_def, ← ofReal_norm]
         unfold d
         gcongr
   · intro U φ

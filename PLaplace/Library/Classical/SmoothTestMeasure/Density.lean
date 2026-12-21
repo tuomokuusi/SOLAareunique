@@ -112,7 +112,7 @@ theorem M1_dense_dirichlet {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ
   obtain ⟨K, hK, hKf⟩ :=
     Filter.mem_cocompact.1 (f.zero_at_infty' (Metric.ball_mem_nhds (0 : ℝ) hη))
   set K' : Set (Fin n → ℝ) := Subtype.val '' K with hK'_def
-  have hK' : IsCompact K' := hK.image continuous_subtype_val
+  have hK' : IsCompact K' := hK.image continuous_subtypeVal
   have hK'Ω : K' ⊆ (Ω : Set (Fin n → ℝ)) := by
     rintro _ ⟨x, -, rfl⟩
     exact x.2
@@ -154,10 +154,10 @@ theorem M1_dense_dirichlet {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ
       convert hφcs.isCompact using 1
       exact Set.inter_eq_right.2 hφΩ
     exact hT.of_isClosed_subset (isClosed_tsupport _)
-      (tsupport_comp_subset_preimage φ continuous_subtype_val)
+      (tsupport_comp_subset_preimage φ continuous_subtypeVal)
   let ψ : C₀(Problem.carrier .dirichlet Ω, ℝ) :=
     { toFun := fun x => φ x
-      continuous_toFun := hφc.comp continuous_subtype_val
+      continuous_toFun := hφc.comp continuous_subtypeVal
       zero_at_infty' := hψcs.is_zero_at_infty }
   refine ⟨ψ, Submodule.subset_span ⟨φ, ⟨hφ, hφcs, hφΩ⟩, fun x => rfl⟩, ?_⟩
   refine lt_of_le_of_lt (M1_dist_le_of_forall (C := 2 * η) (by positivity) fun x => ?_)
@@ -189,13 +189,13 @@ theorem M1_dense_neumann {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ))
     intro x y hxy
     have hne : (x : Fin n → ℝ) ≠ y := fun h => hxy (Subtype.ext h)
     obtain ⟨i, hi⟩ := Function.ne_iff.1 hne
-    exact ⟨_, ⟨⟨fun z => (z : Fin n → ℝ) i, (continuous_apply i).comp continuous_subtype_val⟩,
+    exact ⟨_, ⟨⟨fun z => (z : Fin n → ℝ) i, (continuous_apply i).comp continuous_subtypeVal⟩,
       ⟨fun z => z i, contDiff_apply ℝ (fun _ : Fin n => ℝ) i, fun _ => rfl⟩, rfl⟩, hi⟩
   have htop := ContinuousMap.subalgebra_topologicalClosure_eq_top_of_separatesPoints A hsep
   intro f
   rw [Metric.mem_closure_iff]
   intro ε hε
-  have hF : (f : C(Problem.carrier .neumann Ω, ℝ)) ∈
+  have hF : f.toContinuousMap ∈
       closure (A : Set C(Problem.carrier .neumann Ω, ℝ)) := by
     rw [← Subalgebra.topologicalClosure_coe, htop]
     trivial
@@ -203,7 +203,7 @@ theorem M1_dense_neumann {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ))
   refine ⟨ZeroAtInftyContinuousMap.ContinuousMap.liftZeroAtInfty G,
     Submodule.subset_span ⟨φ, hφ, fun x => hG x⟩, ?_⟩
   refine lt_of_le_of_lt (M1_dist_le_of_forall dist_nonneg fun x => ?_) hdist
-  exact ContinuousMap.dist_apply_le_dist (f := (f : C(Problem.carrier .neumann Ω, ℝ))) (g := G) x
+  exact ContinuousMap.dist_apply_le_dist (f := f.toContinuousMap) (g := G) x
 
 end M1Helpers
 

@@ -86,7 +86,7 @@ private theorem levelLaws_congr_representatives {n : ℕ} (hn : 2 ≤ n)
   let S := Problem.dirichlet.carrier Ω
   have hS : MeasurableSet S := Ω.isOpen.measurableSet
   have hU₀m := hlaws.1
-  have hU₁m : Measurable (fun x : S => U x) := hUm.comp measurable_subtype_coe
+  have hU₁m : Measurable (fun x : S => U x) := hUm.comp measurable_subtypeVal
   have hae {m : Measure S}
       (hm : ∀ E : Set S, MeasurableSet E → IsPolar p (Subtype.val '' E) → m E = 0) :
       ∀ᵐ x : S ∂m, U₀ x = U x := by
@@ -109,7 +109,7 @@ private theorem levelLaws_congr_representatives {n : ℕ} (hn : 2 ≤ n)
         ((measurableSet_lt measurable_const hU₀m).inter (measurableSet_lt hU₀m measurable_const))
         ((measurableSet_lt measurable_const hU₁m).inter (measurableSet_lt hU₁m measurable_const))
         ((hae hdiff).mono fun x hx => by
-          change (((-k : ℝ) : EReal) < U₀ x ∧ U₀ x < (k : EReal)) =
+          change (((-k : ℝ) : EReal) < U₀ x ∧ U₀ x < (k : EReal)) ↔
             (((-k : ℝ) : EReal) < U x ∧ U x < (k : EReal))
           rw [hx])
     have hflux : {x | |v x| < k}.indicator (fun x => dot (a x (G₀ x)) (WithLp.ofLp (w.grad x)))

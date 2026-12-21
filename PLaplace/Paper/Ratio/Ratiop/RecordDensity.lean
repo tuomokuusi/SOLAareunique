@@ -73,7 +73,7 @@ private theorem singular
     ρ ≪ volume.comap (Subtype.val : Q' → Fin n → ℝ) ∧ ρ ⟂ₘ localMass hset m := by
   intro ρ
   have he : MeasurableEmbedding (Subtype.val : Q' → Fin n → ℝ) :=
-    MeasurableEmbedding.subtype_coe Q'.isOpen.measurableSet
+    MeasurableEmbedding.subtypeVal Q'.isOpen.measurableSet
   have hac : ρ ≪ volume.comap (Subtype.val : Q' → Fin n → ℝ) := by
     intro S h
     unfold ρ energyMeasure
@@ -85,14 +85,14 @@ private theorem singular
     constructor
     intro K hK
     have hc : IsCompact ((Subtype.val : Q' → Fin n → ℝ) '' K) :=
-      hK.image continuous_subtype_val
+      hK.image continuous_subtypeVal
     have hs : Subtype.val '' K ⊆ (Q' : Set (Fin n → ℝ)) := by rintro _ ⟨z, _, rfl⟩; exact z.2
     have h₁ := integrableOn_of_isCompact hi.2.2.1 hc hs
     have h₂ := integrableOn_of_isCompact hi.2.1 hc hs
     unfold ρ energyMeasure
     rw [he.comap_apply, withDensity_apply _ hc.measurableSet]
-    apply lt_of_le_of_lt _ (hasFiniteIntegral_iff_enorm.mp (h₁.add h₂.abs).hasFiniteIntegral)
-    exact lintegral_mono fun x => Real.ofReal_le_enorm _
+    apply lt_of_le_of_lt _ (hasFiniteIntegral_iff_eNorm.mp (h₁.add h₂.abs).hasFiniteIntegral)
+    exact lintegral_mono fun x => Real.ofReal_le_eNorm _
   refine ⟨inferInstance, hac, ?_⟩
   let : Fact (1 ≤ p) := ⟨by linarith⟩
   obtain ⟨N, _, hpN, hN, _⟩ := hpol
@@ -285,7 +285,7 @@ theorem record_density (n : ℕ) (p : ℝ) (hp : 2 < p) (hpn : p < n) (ν Λ : �
         exact ⟨⟨y, hs26 (le_trans hy hr)⟩, hy, rfl⟩
     unfold ballMass μ localMass
     simp only [hn, measureReal_def, hi.measurableEmbedding.comap_apply, him,
-      Measure.coe_zero, Pi.zero_apply, ENNReal.toReal_zero, sub_zero]
+      FunLike.coe_zero, Pi.zero_apply, ENNReal.toReal_zero, sub_zero]
   apply eventually_inf_principal.mpr
   filter_upwards [hh.2 q hq₁ hq₂] with k hk hrec
   obtain ⟨hflux, hdouble⟩ := hk hrec

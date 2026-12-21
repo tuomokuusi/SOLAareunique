@@ -35,11 +35,11 @@ private theorem map_carrier_volume {n : ℕ} (P : Problem) (Ω : TopologicalSpac
     (volume.comap (Subtype.val : ↥(P.carrier Ω) → Fin n → ℝ)).map Subtype.val =
       volume.restrict (Ω : Set (Fin n → ℝ)) := by
   cases P with
-  | dirichlet => exact map_comap_subtype_coe Ω.isOpen.measurableSet _
+  | dirichlet => exact map_comap_subtypeVal Ω.isOpen.measurableSet _
   | neumann =>
     change (volume.comap (Subtype.val : ↥(closure (Ω : Set (Fin n → ℝ))) → Fin n → ℝ)).map
       Subtype.val = volume.restrict (Ω : Set (Fin n → ℝ))
-    rw [map_comap_subtype_coe isClosed_closure.measurableSet]
+    rw [map_comap_subtypeVal isClosed_closure.measurableSet]
     apply Measure.restrict_congr_set
     have hz : ∀ᵐ x ∂(volume : Measure (Fin n → ℝ)), x ∈ (frontier (Ω : Set (Fin n → ℝ)))ᶜ :=
       ae_iff.mpr (by
@@ -47,7 +47,6 @@ private theorem map_carrier_volume {n : ℕ} (P : Problem) (Ω : TopologicalSpac
         rw [compl_compl]
         exact frontier_null Ω hΩb hΩL)
     filter_upwards [hz] with x hx
-    apply propext
     rw [mem_compl_iff, frontier, Ω.isOpen.interior_eq] at hx
     exact ⟨fun h => not_not.mp fun h' => hx ⟨h, h'⟩, fun h => subset_closure h⟩
 
@@ -227,10 +226,10 @@ private theorem target_variation {n : ℕ} (P : Problem) (Ω : TopologicalSpace.
         (fun h => disjoint_left.mp (hKd h₃) hxi h)
     refine ⟨B, (hK 1).isClosed.measurableSet.union (hK 3).isClosed.measurableSet, ?_, ?_⟩
     · change ((A 0 : Measure X) + (A 2 : Measure X)) B = 0
-      rw [Measure.add_apply, measure_mono_null (hdis 0 (by decide) (by decide)) (hA 0),
+      rw [add_apply, measure_mono_null (hdis 0 (by decide) (by decide)) (hA 0),
         measure_mono_null (hdis 2 (by decide) (by decide)) (hA 2), add_zero]
     · change ((A 1 : Measure X) + (A 3 : Measure X)) Bᶜ = 0
-      rw [Measure.add_apply, measure_mono_null (compl_subset_compl.mpr subset_union_left) (hA 1),
+      rw [add_apply, measure_mono_null (compl_subset_compl.mpr subset_union_left) (hA 1),
         measure_mono_null (compl_subset_compl.mpr subset_union_right) (hA 3), add_zero]
   let J : JordanDecomposition X := ⟨μp, μm, hs⟩
   have hJ : separatedCombination P Ω A = J.toSignedMeasure := by
@@ -361,8 +360,8 @@ theorem step4 {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin n → �
     (Metric.isCompact_of_isClosed_isBounded isClosed_closure hΩb.closure)
   have hem : MeasurableEmbedding (Subtype.val : X → Fin n → ℝ) := by
     cases P
-    · exact MeasurableEmbedding.subtype_coe Ω.isOpen.measurableSet
-    · exact MeasurableEmbedding.subtype_coe isClosed_closure.measurableSet
+    · exact MeasurableEmbedding.subtypeVal Ω.isOpen.measurableSet
+    · exact MeasurableEmbedding.subtypeVal isClosed_closure.measurableSet
   have hmap : m.map (Subtype.val : X → Fin n → ℝ) = μΩ := map_carrier_volume P Ω hΩb hΩL
   have hIntMap (g : (Fin n → ℝ) → ℝ) : (∫ x, g x ∂μΩ) = ∫ x : X, g x ∂m := by
     rw [← hmap]
@@ -473,7 +472,7 @@ theorem step4 {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin n → �
       Tendsto (fun j => ∫ᵛ x, closureTest P Ω φ x ∂<•(dens (fHat j))) atTop
         (𝓝 (∫ᵛ x, closureTest P Ω φ x ∂<•lamD)) := by
     let incl : C(X, Y) := ⟨fun x => ⟨x, carrier_subset_closure P Ω x.2⟩,
-      continuous_subtype_val.subtype_mk _⟩
+      continuous_subtypeVal.subtype_mk _⟩
     let ψ := (BoundedContinuousFunction.mkOfCompact φ).compContinuous incl
     have hψ (x : X) : ψ x = closureTest P Ω φ x := rfl
     have hFun (j : ℕ) : (∫ᵛ x, ψ x ∂<•(dens (fHat j))) =
@@ -518,7 +517,7 @@ theorem step4 {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin n → �
       refine ⟨fun φ => ?_, hStrictMass⟩
       let F : C(Fin n → ℝ, ℝ) := ⟨Subtype.val.extend φ (fun _ => 0),
         HasCompactSupport.continuous_extend_zero Ω.isOpen φ.continuous φ.hasCompactSupport⟩
-      let Φ : C(Y, ℝ) := F.comp ⟨Subtype.val, continuous_subtype_val⟩
+      let Φ : C(Y, ℝ) := F.comp ⟨Subtype.val, continuous_subtypeVal⟩
       have heq : (fun x : Ω => closureTest .dirichlet Ω Φ x) = fun x => φ x := by
         funext x
         exact Subtype.val_injective.extend_apply φ (fun _ => 0) x
@@ -549,7 +548,7 @@ theorem step4 {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin n → �
         ENNReal.ofReal (∫ x, |f j x - fHat j x| ∂μΩ) := by
       have hDiff : Integrable (fun x => |f j x - fHat j x|) μΩ :=
         ((hfInt j).sub (hgInt j)).abs
-      rw [eLpNorm_one_eq_lintegral_enorm ((hfInt j).sub (hgInt j)).1,
+      rw [eLpNorm_one_eq_lintegral_eNorm ((hfInt j).sub (hgInt j)).1,
         ofReal_integral_eq_lintegral_ofReal hDiff (Eventually.of_forall fun _ => abs_nonneg _)]
       simp only [← ofReal_norm, Real.norm_eq_abs, Pi.sub_apply]
     have h := ENNReal.continuous_ofReal.continuousAt.tendsto.comp hLossLim

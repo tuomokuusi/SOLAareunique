@@ -113,8 +113,8 @@ theorem DT9_core (hn : 2 ≤ n) (Ω : TopologicalSpace.Opens (Fin n → ℝ))
   obtain ⟨Kl, hKl0, hKl⟩ := DT9_val_layer hn1 hA hβi hβm hp hHm
   obtain ⟨hΦfin, hΦlim⟩ := DT9_Φ_prop hn1 hp hβm hslobo
   have hβfin : ∫⁻ y, ‖β y‖ₑ ^ p ∂μ < ⊤ := by
-    have := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top (by simpa using hp0)
-      ENNReal.ofReal_ne_top hβp
+    have := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (by simpa using hp0)
+      ENNReal.ofReal_ne_top hβp.eLpNorm_lt_top
     rwa [ENNReal.toReal_ofReal hp0.le] at this
   have hvalfin : ∀ s' : ℝ, s' ≤ 1 →
       ∫⁻ x in (Ω : Set (Fin n → ℝ)), ‖DT9_G μ B β s' x‖ₑ ^ p < ⊤ := fun s' hs' =>
@@ -182,7 +182,7 @@ theorem DT9_core (hn : 2 ≤ n) (Ω : TopologicalSpace.Opens (Fin n → ℝ))
         (μ := volume.restrict (Ω : Set (Fin n → ℝ)))
         (F := fun k => (L k).indicator (fun x => ‖G₀ x‖ₑ ^ p)) (f := fun _ => 0)
         (fun x => ‖G₀ x‖ₑ ^ p)
-        (fun k => (hG₀m.enorm.pow_const p).indicator (hLm k))
+        (fun k => (hG₀m.eNorm.pow_const p).indicator (hLm k))
         (fun k => Eventually.of_forall fun x => indicator_le_self _ _ x)
         (hvalfin 0 (by norm_num)).ne
         ((ae_restrict_iff' hΩm).2 (Eventually.of_forall fun x hx => ?_))
@@ -190,7 +190,11 @@ theorem DT9_core (hn : 2 ≤ n) (Ω : TopologicalSpace.Opens (Fin n → ℝ))
       refine tendsto_const_nhds.congr' ?_
       filter_upwards [hslim.eventually (Iio_mem_nhds (by have := hδ x hx; linarith :
         (0 : ℝ) < 2 * infDist x B))] with k hk
-      rw [indicator_of_notMem fun h => absurd h.2 (not_le.2 hk)]
+      have hxL : x ∉ L k := by
+        rw [hLdef, Set.mem_inter_iff]
+        rintro ⟨_, hxL⟩
+        exact (not_le_of_gt hk) hxL
+      rw [indicator_of_notMem hxL]
     have h3 := h1.add h2
     rw [add_zero] at h3
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h3

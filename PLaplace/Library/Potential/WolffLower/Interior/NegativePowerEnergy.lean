@@ -166,7 +166,8 @@ theorem WI2_Z4_cacc {n : ℕ} {p κ q s : ℝ} (hp1 : 1 < p) (hκ0 : 0 < κ) (hq
     PLaplace.memLp_len hGV
   have hgV : MemLp (fun x => κ * ν * len (G x) ^ (p - 1)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (thickening (d₀ / 2) (tsupport η))) := by
-    have h := hlenV.norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := hlenV.norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (Or.inr (ENNReal.ofReal_pos.mpr hpm).ne') ENNReal.ofReal_ne_top
     have e1 : (fun x => ‖len (G x)‖ ^ (ENNReal.ofReal (p - 1)).toReal) =
         fun x => len (G x) ^ (p - 1) := by
       funext x

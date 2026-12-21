@@ -46,12 +46,12 @@ theorem Q1_volume_le_ofReal_norm_rpow {n : ℕ} {p : ℝ} [Fact (1 ≤ p)] (hp :
           refine lintegral_mono_ae ?_
           filter_upwards [hw] with x hx
           refine ENNReal.one_le_rpow ?_ hp0
-          rw [Real.enorm_eq_ofReal_abs]
+          rw [Real.eNorm_eq_ofReal_abs]
           exact ENNReal.one_le_ofReal.2 (hx.trans (le_abs_self _))
   -- `∫⁻_G ‖w.value‖ₑ ^ p ≤ ∫⁻ ‖w.value‖ₑ ^ p ∂μ = eLpNorm w.value p μ ^ p`
   have h2 : ∫⁻ x in G, ‖w.value x‖ₑ ^ p ≤ eLpNorm w.value (ENNReal.ofReal p) μ ^ p := by
     rw [eLpNorm_eq_eLpNorm' (by simpa using hp0) ENNReal.ofReal_ne_top
-      (Lp.aestronglyMeasurable _), hpr, ← lintegral_rpow_enorm_eq_rpow_eLpNorm' hp0]
+      (Lp.aestronglyMeasurable _), hpr, ← lintegral_rpow_eNorm_eq_rpow_eLpNorm' hp0]
     exact lintegral_mono' (Measure.restrict_mono (fun x _ => by simp) le_rfl) le_rfl
   -- `eLpNorm w.value p μ ^ p = ofReal (‖w.value‖ ^ p) ≤ ofReal (‖w‖ ^ p)`
   have h3 : eLpNorm w.value (ENNReal.ofReal p) μ ^ p = ENNReal.ofReal (‖w.value‖ ^ p) := by

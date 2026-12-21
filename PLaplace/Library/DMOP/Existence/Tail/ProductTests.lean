@@ -138,11 +138,11 @@ theorem DE1_comp_mul_norm_le {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → �
       eLpNorm_norm _ (Lp.aestronglyMeasurable _)
     rw [e1, e2, e3] at h1
     have hfin1 : eLpNorm (fun x => len (Gφ x)) (ENNReal.ofReal p)
-        (volume.restrict (Ω : Set (Fin n → ℝ))) ≠ ⊤ := hGφl.ne
+        (volume.restrict (Ω : Set (Fin n → ℝ))) ≠ ⊤ := hGφl.eLpNorm_lt_top.ne
     have hfin2 := Lp.eLpNorm_ne_top w.grad
     refine (ENNReal.toReal_mono (by finiteness) h1).trans (le_of_eq ?_)
     rw [ENNReal.toReal_add (by finiteness) (by finiteness), ENNReal.toReal_mul, ENNReal.toReal_mul,
-      ← Lp.norm_def, ← hKφ, toReal_enorm, toReal_enorm, Real.norm_of_nonneg hCh0,
+      ← Lp.norm_def, ← hKφ, toReal_eNorm, toReal_eNorm, Real.norm_of_nonneg hCh0,
       Real.norm_of_nonneg (by positivity)]
   have h1 := sobolev_norm_le_add z
   linarith
@@ -254,11 +254,11 @@ theorem DE1_comp_mul_mem_zero {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → 
       eLpNorm_norm _ (Lp.aestronglyMeasurable _)
     rw [e1, e2, e3] at h1
     have hfin1 : eLpNorm (fun x => len (Gφ x)) (ENNReal.ofReal p)
-        (volume.restrict (Ω : Set (Fin n → ℝ))) ≠ ⊤ := hGφl.ne
+        (volume.restrict (Ω : Set (Fin n → ℝ))) ≠ ⊤ := hGφl.eLpNorm_lt_top.ne
     have hfin2 := Lp.eLpNorm_ne_top w.grad
     refine (ENNReal.toReal_mono (by finiteness) h1).trans (le_of_eq ?_)
     rw [ENNReal.toReal_add (by finiteness) (by finiteness), ENNReal.toReal_mul, ENNReal.toReal_mul,
-      ← Lp.norm_def, ← hKφ, toReal_enorm, toReal_enorm, Real.norm_of_nonneg hCh0,
+      ← Lp.norm_def, ← hKφ, toReal_eNorm, toReal_eNorm, Real.norm_of_nonneg hCh0,
       Real.norm_of_nonneg (by positivity)]
   have hZb : ∀ m, ‖(⟨Z (s m), hZ0 m⟩ : zeroTraceSubspace Ω p)‖ ≤
       c0 * (Ch * Cφ) + (Ch * Kφ + Cφ * L * M0) := fun m => by
@@ -290,8 +290,8 @@ theorem DE1_comp_mul_mem_zero {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → 
         exact div_le_one_of_le₀ hp1 (by linarith)) (measure_ne_top _ _)
     have h2 : ∫ x in (Ω : Set (Fin n → ℝ)), |f x| =
         (eLpNorm f 1 (volume.restrict (Ω : Set (Fin n → ℝ)))).toReal := by
-      rw [eLpNorm_one_eq_lintegral_enorm (Lp.aestronglyMeasurable f),
-        ← integral_norm_eq_lintegral_enorm (Lp.aestronglyMeasurable f)]
+      rw [eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable f),
+        ← integral_norm_eq_lintegral_eNorm (Lp.aestronglyMeasurable f)]
       rfl
     rw [h2, Lp.norm_def, mul_comm, ← ENNReal.toReal_mul]
     exact ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.eLpNorm_ne_top f) hcf) h

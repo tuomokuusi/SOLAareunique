@@ -215,8 +215,9 @@ theorem WU2_riesz_test {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
   have hmolL : ∀ j, MemLp ((ρ j).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] Ψ)
       (ENNReal.ofReal p) volume := by
     intro j
-    exact memLp_iff.2 <| lt_of_le_of_lt (eLpNorm_mollify_le hp1 ENNReal.ofReal_ne_top (ρ j)
-      hΨ.aestronglyMeasurable) hΨ.eLpNorm_lt_top
+    exact (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr (by linarith))).2 <|
+      lt_of_le_of_lt (eLpNorm_mollify_le hp1 ENNReal.ofReal_ne_top (ρ j)
+        hΨ.aestronglyMeasurable) hΨ.eLpNorm_lt_top
   have hILj : ∀ j, Integrable (fun x => dot (b x (Gh x))
       (((ρ j).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] Ψ) x))
       (volume.restrict L) := fun j => PLaplace.integrable_dot hBL ((hmolL j).restrict _)
@@ -275,7 +276,7 @@ theorem WU2_riesz_test {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
         = eLpNorm (fun x => dot (b x (Gh x))
             (((ρ j).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] Ψ - Ψ) x)) 1
             (volume.restrict L) := by
-          rw [eLpNorm_one_eq_lintegral_enorm
+          rw [eLpNorm_one_eq_lintegral_eNorm
             (PLaplace.continuous_dot.comp_aestronglyMeasurable
               (hBL.aestronglyMeasurable.prodMk hDm))]
           congr 1
@@ -309,7 +310,7 @@ theorem WU2_riesz_test {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
   have hψL : ∀ j x, x ∉ L → ψ j x = 0 := fun j x hx =>
     mollify_eq_zero_of_notMem_cthickening (ρ j) hφK (hρδ j).le hx
   have hφint : Integrable (fun y : Ω => φ y) m := by
-    have hcont : Continuous fun y : Ω => φ y := hφc.comp continuous_subtype_val
+    have hcont : Continuous fun y : Ω => φ y := hφc.comp continuous_subtypeVal
     refine Integrable.mono' (g := ((Subtype.val : Ω → Fin n → ℝ) ⁻¹' L).indicator
       fun _ => M) ?_ hcont.aestronglyMeasurable (Eventually.of_forall fun y => ?_)
     · exact (integrable_indicator_iff hLm.measurableSet).2
@@ -323,7 +324,7 @@ theorem WU2_riesz_test {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
     refine tendsto_integral_of_dominated_convergence
       (((Subtype.val : Ω → Fin n → ℝ) ⁻¹' L).indicator fun _ => 3 * M) (fun j => ?_) ?_
       (fun j => Eventually.of_forall fun y => ?_) (Eventually.of_forall fun y => ?_)
-    · exact ((hsm j).continuous.comp continuous_subtype_val).aestronglyMeasurable
+    · exact ((hsm j).continuous.comp continuous_subtypeVal).aestronglyMeasurable
     · exact (integrable_indicator_iff hLm.measurableSet).2 (integrableOn_const hmL.ne)
     · by_cases hy : (y : Fin n → ℝ) ∈ L
       · rw [Set.indicator_of_mem (show y ∈ (Subtype.val : Ω → Fin n → ℝ) ⁻¹' L from hy)]
@@ -598,7 +599,7 @@ theorem WU2_essSup_le_rpow_mean (n : ℕ) (p κ q : ℝ) (hp : 2 < p ∧ p < (n 
         rw [← hIM]
         exact setIntegral_mono_set hint
           (Eventually.of_forall fun y => Real.rpow_nonneg (le_max_right _ _) _)
-          hsubσ.eventuallyLE
+          (ae_of_all _ hsubσ)
       have h3 : (volume.real (euclidBall x σ : Set (Fin n → ℝ)))⁻¹ *
           volume.real (euclidBall x (2 * r) : Set (Fin n → ℝ)) ≤ 2 ^ n := by
         have hV10 : 0 < V₁ := by

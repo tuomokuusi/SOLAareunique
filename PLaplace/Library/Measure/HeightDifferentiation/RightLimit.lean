@@ -53,7 +53,7 @@ theorem J3_map_restrict (I : TopologicalSpace.Opens ℝ) {S : Set ℝ} (hS : Mea
     Measure.map (Subtype.val : I → ℝ) ((heightVol I).restrict ((Subtype.val : I → ℝ) ⁻¹' S)) =
       volume.restrict S := by
   have he : MeasurableEmbedding (Subtype.val : I → ℝ) :=
-    MeasurableEmbedding.subtype_coe I.isOpen.measurableSet
+    MeasurableEmbedding.subtypeVal I.isOpen.measurableSet
   have hrange : S ⊆ Set.range (Subtype.val : I → ℝ) := fun x hx => ⟨⟨x, hSI hx⟩, rfl⟩
   rw [← he.restrict_map, heightVol, he.map_comap, Measure.restrict_restrict hS,
     Set.inter_eq_left.mpr hrange]
@@ -65,7 +65,7 @@ theorem J3_integrableOn_Icc {I : TopologicalSpace.Opens ℝ} {θ : I → ℝ}
     (hI : Set.Icc a b ⊆ (I : Set ℝ)) :
     IntegrableOn g (Set.Icc a b) volume := by
   have he : MeasurableEmbedding (Subtype.val : I → ℝ) :=
-    MeasurableEmbedding.subtype_coe I.isOpen.measurableSet
+    MeasurableEmbedding.subtypeVal I.isOpen.measurableSet
   rw [IntegrableOn, ← J3_map_restrict I measurableSet_Icc hI, he.integrable_map_iff]
   have hcomp : g ∘ (Subtype.val : I → ℝ) = θ := funext hg
   rw [hcomp]
@@ -77,7 +77,7 @@ theorem J3_setIntegral_band {I : TopologicalSpace.Opens ℝ} (θ : I → ℝ) {g
     (hg : ∀ t : I, g t = θ t) {c d : ℝ} (hcd : c ≤ d) (hI : Set.Icc c d ⊆ (I : Set ℝ)) :
     ∫ t in band I c d, θ t ∂heightVol I = ∫ t in c..d, g t := by
   have he : MeasurableEmbedding (Subtype.val : I → ℝ) :=
-    MeasurableEmbedding.subtype_coe I.isOpen.measurableSet
+    MeasurableEmbedding.subtypeVal I.isOpen.measurableSet
   rw [intervalIntegral.integral_of_le hcd, integral_Ioc_eq_integral_Ioo,
     ← J3_map_restrict I measurableSet_Ioo (Set.Ioo_subset_Icc_self.trans hI), he.integral_map]
   simp_rw [hg]
@@ -117,9 +117,9 @@ theorem common_right_height_limits {I : TopologicalSpace.Opens ℝ} {ι : Type*}
       exact hx hxI _ Set.left_mem_uIcc
     · exact Eventually.of_forall fun x h1 h2 _ => absurd ⟨h1, h2⟩ hq
   obtain ⟨N, hNsub, hNmeas, hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 hgood)
-  refine ⟨(Subtype.val : I → ℝ) ⁻¹' N, measurable_subtype_coe hNmeas, ?_, ?_⟩
+  refine ⟨(Subtype.val : I → ℝ) ⁻¹' N, measurable_subtypeVal hNmeas, ?_, ?_⟩
   · have he : MeasurableEmbedding (Subtype.val : I → ℝ) :=
-      MeasurableEmbedding.subtype_coe I.isOpen.measurableSet
+      MeasurableEmbedding.subtypeVal I.isOpen.measurableSet
     rw [heightVol, he.comap_apply]
     exact measure_mono_null (Set.image_preimage_subset _ _) hN0
   intro k hk i

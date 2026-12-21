@@ -132,8 +132,8 @@ theorem DL1_nonneg_of_tests {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → �
         _ ≤ δ * δ + 2 * 1 * δ := by gcongr
         _ ≤ 3 * δ := by nlinarith
     have hφc : Continuous fun x : ↥(Problem.dirichlet.carrier Ω) => φ x * φ x :=
-      (hφ.1.continuous.comp continuous_subtype_val).mul
-        (hφ.1.continuous.comp continuous_subtype_val)
+      (hφ.1.continuous.comp continuous_subtypeVal).mul
+        (hφ.1.continuous.comp continuous_subtypeVal)
     have hgb : ∀ x, |g x| ≤ 1 := fun x => abs_le.2 ⟨by linarith [hgn x], hg1' x⟩
     have hψb : ∀ x : ↥(Problem.dirichlet.carrier Ω), |φ x * φ x| ≤ 1 + 3 * δ := fun x => by
       have := hdiff x
@@ -220,10 +220,10 @@ theorem DL1_ext_of_tests {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
   let T : smoothTestSubmodule Problem.dirichlet Ω hΩ →ₗ[ℝ] ℝ :=
     { toFun := fun f => ∫ᵛ x, (f : C₀(↥(Problem.dirichlet.carrier Ω), ℝ)) x ∂<•s
       map_add' := fun f g => by
-        simp only [Submodule.coe_add, ZeroAtInftyContinuousMap.add_apply]
+        simp only [Submodule.coe_add, add_apply]
         exact VectorMeasure.integral_fun_add (hint _) (hint _)
       map_smul' := fun c f => by
-        simp only [Submodule.coe_smul, ZeroAtInftyContinuousMap.smul_apply, RingHom.id_apply]
+        simp only [Submodule.coe_smul, smul_apply, RingHom.id_apply]
         exact VectorMeasure.integral_fun_smul _ _ c _ }
   have : IsFiniteMeasure s.variation := by
     rw [← SignedMeasure.totalVariation_eq_variation]

@@ -60,7 +60,7 @@ theorem P4_ae_norm_le {E : Type*} [NormedAddCommGroup E] {μ : Measure (Fin n �
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with x hx
   rw [← eLpNorm_exponent_top hf.aestronglyMeasurable] at hx
   have h := ENNReal.toReal_mono hf.eLpNorm_lt_top.ne hx
-  rwa [toReal_enorm] at h
+  rwa [toReal_eNorm] at h
 
 /-- Below the height, the truncation is the identity. -/
 theorem P4_trunc_eq {k : ℝ} {hk : 0 < k} {t : ℝ} (ht : |t| < k) : trunc k hk t = t := by

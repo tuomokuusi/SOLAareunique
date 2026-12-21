@@ -57,7 +57,7 @@ private theorem cancel_limits
     rw [VectorMeasure.integral_toSignedMeasure, VectorMeasure.integral_toSignedMeasure]
     obtain ⟨C, hC⟩ := hη.continuous.bounded_above_of_compact_support hc
     let ψ : ↥(Problem.dirichlet.carrier Ω) →ᵇ ℝ :=
-      ⟨⟨fun x => η x, hη.continuous.comp continuous_subtype_val⟩,
+      ⟨⟨fun x => η x, hη.continuous.comp continuous_subtypeVal⟩,
         ⟨C + C, fun x y => (dist_le_norm_add_norm _ _).trans (add_le_add (hC _) (hC _))⟩⟩
     exact sub_eq_zero.mp (tendsto_nhds_unique
       ((FiniteMeasure.tendsto_iff_forall_integral_tendsto.mp hP ψ).sub
@@ -67,9 +67,9 @@ private theorem cancel_limits
     rw [← Measure.MutuallySingular.self_iff]
     exact hsing.mono hple (heq.le.trans hmle)
   have hp0 : P.mass = 0 := by
-    rw [← ENNReal.coe_eq_zero, FiniteMeasure.ennreal_mass, hz, Measure.coe_zero, Pi.zero_apply]
+    rw [← ENNReal.coe_eq_zero, FiniteMeasure.ennreal_mass, hz, FunLike.coe_zero, Pi.zero_apply]
   have hm0 : M.mass = 0 := by
-    rw [← ENNReal.coe_eq_zero, FiniteMeasure.ennreal_mass, ← heq, hz, Measure.coe_zero,
+    rw [← ENNReal.coe_eq_zero, FiniteMeasure.ennreal_mass, ← heq, hz, FunLike.coe_zero,
       Pi.zero_apply]
   rw [hp0] at hPm
   rw [hm0] at hMm
@@ -133,12 +133,12 @@ private theorem flux_bound (hp : 2 < p) (hpn : p < n)
     DMOP.DE1_flux_eLpNorm_le hp1 ha.1
       (ha.2.2.2.2.mono fun _ hx => ⟨hx.1, fun z => (hx.2.1 z).2⟩) w
   have hk := ha.2.2.2.1.eLpNorm_ne_top
-  have ht := ENNReal.mul_ne_top (show ‖Λ‖ₑ ≠ ⊤ from enorm_ne_top) (ENNReal.add_ne_top.mpr
+  have ht := ENNReal.mul_ne_top (show ‖Λ‖ₑ ≠ ⊤ from eNorm_ne_top) (ENNReal.add_ne_top.mpr
     ⟨hk, ENNReal.ofReal_ne_top (r := ‖w.grad‖ ^ (p - 1))⟩)
   have he := ENNReal.mul_ne_top ht (Lp.memLp z.grad).eLpNorm_ne_top
   refine (norm_integral_le_lintegral_norm _).trans ?_
   simp_rw [ofReal_norm]
-  rw [← eLpNorm_one_eq_lintegral_enorm hi.aestronglyMeasurable]
+  rw [← eLpNorm_one_eq_lintegral_eNorm hi.aestronglyMeasurable]
   refine (ENNReal.toReal_mono he (le_trans ?_ (mul_le_mul_left hb _))).trans ?_
   · refine (eLpNorm_mono_ae hi.aestronglyMeasurable
       (g := A • (⇑z.grad)) (Eventually.of_forall fun x => ?_)).trans
@@ -148,7 +148,7 @@ private theorem flux_bound (hp : 2 < p) (hpn : p < n)
     have h := abs_dot_le (a x (WithLp.ofLp (w.grad x))) (WithLp.ofLp (z.grad x))
     rw [len_eq_euclideanNorm (WithLp.ofLp (z.grad x))] at h
     exact h
-  · rw [ENNReal.toReal_mul, ENNReal.toReal_mul, toReal_enorm,
+  · rw [ENNReal.toReal_mul, ENNReal.toReal_mul, toReal_eNorm,
       ENNReal.toReal_add hk ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal (by positivity),
       Lp.norm_def]
     exact le_rfl
@@ -270,7 +270,7 @@ private theorem cancel_tests
     ((-(j : ℝ) : ℝ) : EReal) < V x ∧ V x < ((j : ℝ) : EReal)}
   obtain ⟨C, hC⟩ := hη.continuous.bounded_above_of_compact_support hc
   have hlim := diffuse_limit μd (fun x => η x) (fun x => u₀t x)
-    (hη.continuous.measurable.comp measurable_subtype_coe) (hm.comp measurable_subtype_coe)
+    (hη.continuous.measurable.comp measurable_subtypeVal) (hm.comp measurable_subtypeVal)
     (fun x => hC x) E (fun j => (measurableSet_lt measurable_const hLL.1).inter
       (measurableSet_lt hLL.1 measurable_const))
   obtain ⟨B, hB, he⟩ := energy_rate hp hpn ha hd hT hLL
@@ -399,7 +399,7 @@ theorem step3
   obtain ⟨P, hP⟩ := weights βp h₀ hp1
   obtain ⟨M, hM⟩ := weights βm h₀ hp1
   have he := continuous_abs.measurable.comp (hm.comp
-    (measurable_subtype_coe (p := fun x => x ∈ Problem.dirichlet.carrier Ω)))
+    (measurable_subtypeVal (p := fun x => x ∈ Problem.dirichlet.carrier Ω)))
   have hζ (j : ℕ) : Measurable (ζ j) :=
     measurable_const.min ((measurable_const.mul he).div_const _)
   have h0 (j : ℕ) (x) : 0 ≤ ζ j x := by unfold ζ; positivity

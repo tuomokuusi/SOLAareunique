@@ -35,8 +35,8 @@ private theorem local_l1_bound {n : ℕ} {V : TopologicalSpace.Opens (Fin n → 
   have hj := (hvs j).sub hv
   calc
     (∫⁻ x in (V : Set (Fin n → ℝ)), ENNReal.ofReal |vs j x|) = eLpNorm (vs j) 1 μ := by
-      rw [eLpNorm_one_eq_lintegral_enorm (hvs j).aestronglyMeasurable]
-      exact lintegral_congr (fun x => (Real.enorm_eq_ofReal_abs (vs j x)).symm)
+      rw [eLpNorm_one_eq_lintegral_eNorm (hvs j).aestronglyMeasurable]
+      exact lintegral_congr (fun x => (Real.eNorm_eq_ofReal_abs (vs j x)).symm)
     _ ≤ eLpNorm (vs j - v) 1 μ + eLpNorm v 1 μ := by
       simpa only [sub_add_cancel] using eLpNorm_add_le (p := (1 : ℝ≥0∞)) (f := vs j - v) (g := v) (μ := μ) le_rfl
     _ ≤ (↑(B.toNNReal + (eLpNorm v 1 μ).toNNReal) : ℝ≥0∞) := by

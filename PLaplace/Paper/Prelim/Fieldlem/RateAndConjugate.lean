@@ -57,9 +57,12 @@ private theorem homogeneity_conjugate {n : ℕ} {Q : TopologicalSpace.Opens (Fin
 
 private theorem lintegral_const_div_Ioc {a b d : ℝ} (ha : 0 < a) (hab : a ≤ b) (hd : 0 ≤ d) :
     (∫⁻ r in Ioc a b, ENNReal.ofReal (d / r)) = ENNReal.ofReal (d * Real.log (b / a)) := by
+  have hcont : ContinuousOn (fun r : ℝ => d / r) (Icc a b) := by
+    refine continuousOn_const.div continuousOn_id ?_
+    intro r hr
+    exact (ha.trans_le hr.1).ne'
   have hint : IntervalIntegrable (fun r : ℝ => d / r) volume a b :=
-    (continuousOn_const.div continuousOn_id (fun _ hr => (ha.trans_le hr.1).ne')).intervalIntegrable_of_Icc
-      hab
+    hcont.intervalIntegrable_of_Icc hab
   have hnonneg : ∀ᵐ r ∂volume.restrict (Ioc a b), 0 ≤ d / r := by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with r hr
     exact div_nonneg hd (ha.trans hr.1).le
@@ -117,7 +120,7 @@ private theorem dini_sum_bound {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) {ω : ℝ
         ∫⁻ r in Ioi (1 : ℝ), ENNReal.ofReal (ω r ^ q / r) := by
     rw [← ENNReal.tsum_mul_left]
     calc
-      _ ≤ ∑' i, ∫⁻ r in J i, ENNReal.ofReal (ω r ^ q / r) := ENNReal.tsum_le_tsum hlocal
+      _ ≤ ∑' i, ∫⁻ r in J i, ENNReal.ofReal (ω r ^ q / r) := tsum_le_tsum hlocal
       _ = ∫⁻ r in ⋃ i, J i, ENNReal.ofReal (ω r ^ q / r) :=
         (lintegral_iUnion (fun _ => measurableSet_Ioc) hJ _).symm
       _ ≤ _ := lintegral_mono_set hsub

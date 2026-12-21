@@ -80,11 +80,11 @@ theorem E2_grad_zero {n : ℕ} {D : TopologicalSpace.Opens (Fin n → ℝ)} {s :
 
 theorem E2_continuous_value {n : ℕ} {D : TopologicalSpace.Opens (Fin n → ℝ)} {s : ℝ}
     [Fact (1 ≤ s)] : Continuous fun w : SobolevSpace D s => w.value :=
-  continuous_fst.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtype_val)
+  continuous_fst.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtypeVal)
 
 theorem E2_continuous_grad {n : ℕ} {D : TopologicalSpace.Opens (Fin n → ℝ)} {s : ℝ}
     [Fact (1 ≤ s)] : Continuous fun w : SobolevSpace D s => w.grad :=
-  continuous_snd.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtype_val)
+  continuous_snd.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtypeVal)
 
 /-- The classes of `C^∞_c(D)` tests form a linear subspace: every element of their span is
 itself such a class. -/
@@ -224,8 +224,8 @@ theorem E2_bound {n : ℕ} (hn : 2 ≤ n) {s : ℝ} [Fact (1 ≤ s)] (hsn : s < 
       (volume.restrict (D : Set (Fin n → ℝ)))) atTop
       (𝓝 (eLpNorm (⇑(w : SobolevSpace D s).grad) (ENNReal.ofReal s)
         (volume.restrict (D : Set (Fin n → ℝ))))) := by
-    have := (continuous_enorm.tendsto _).comp (hgrad.comp hns.tendsto_atTop)
-    simpa only [Function.comp_def, Lp.enorm_def] using this
+    have := (continuous_eNorm.tendsto _).comp (hgrad.comp hns.tendsto_atTop)
+    simpa only [Function.comp_def, Lp.eNorm_def] using this
   calc eLpNorm (⇑(w : SobolevSpace D s).value) (ENNReal.ofReal ((n : ℝ) * s / ((n : ℝ) - s)))
         (volume.restrict (D : Set (Fin n → ℝ)))
       ≤ atTop.liminf fun i => eLpNorm (⇑(u (ns i)).value)
@@ -265,9 +265,14 @@ theorem sobolev_zero {n : ℕ} (hn : 2 ≤ n) (s : ℝ) [Fact (1 ≤ s)] (hsn : 
             (volume.restrict (D : Set (Fin n → ℝ))) := by
   refine ⟨(SNormLESNormFDerivOfEqConst ℝ (volume : Measure (Fin n → ℝ)) s : ℝ) * n + 1,
     by positivity, fun D w => ?_⟩
+  have hnpos : 0 < (n : ℝ) := by
+    exact_mod_cast (lt_of_lt_of_le (by norm_num) hn)
+  have hspos : 0 < s := lt_of_lt_of_le zero_lt_one Fact.out
+  have hqpos : 0 < (n : ℝ) * s / ((n : ℝ) - s) :=
+    div_pos (mul_pos hnpos hspos) (sub_pos.mpr hsn)
   have hb := (E2_bound hn hsn D w).trans (mul_le_mul_of_nonneg_right
     (ENNReal.ofReal_le_ofReal (le_add_of_nonneg_right zero_le_one)) (by positivity))
-  exact ⟨memLp_iff.mpr
+  exact ⟨(memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr hqpos)).2
     (hb.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (Lp.eLpNorm_lt_top _))), hb⟩
 
 end PLaplace

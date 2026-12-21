@@ -34,7 +34,7 @@ private theorem product_test {η : (Fin n → ℝ) → ℝ} (hc : Continuous η)
       (fun x hx => ⟨⟨x, hs hx⟩, rfl⟩)]
     exact hk
   refine ⟨⟨⟨fun z => η z.1 * w z.2,
-    (hc.comp (continuous_subtype_val.comp continuous_fst)).mul (hw.comp continuous_snd)⟩,
+    (hc.comp (continuous_subtypeVal.comp continuous_fst)).mul (hw.comp continuous_snd)⟩,
     HasCompactSupport.of_support_subset_isCompact (hK.prod (isCompact_univ (X := unitInterval)))
       ?_⟩, fun _ => rfl⟩
   intro z hz
@@ -100,7 +100,7 @@ private theorem weighted
   let w := fun t : unitInterval => |2 * (t : ℝ) - 1| ^ p
   have hw : Continuous w :=
     (Real.continuous_rpow_const (by linarith : 0 ≤ p)).comp
-      (((continuous_const.mul continuous_subtype_val).sub continuous_const).abs)
+      (((continuous_const.mul continuous_subtypeVal).sub continuous_const).abs)
   obtain ⟨φ, hφ⟩ := product_test η.continuous hk hs hw
   have h0 (x : Q') : φ (x, Set.projIcc 0 1 zero_le_one (1 / 2)) = 0 := by
     rw [hφ]

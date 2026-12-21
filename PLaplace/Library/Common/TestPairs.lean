@@ -115,7 +115,7 @@ theorem integrable_smoothTestPair (σ : Measure D) [IsFiniteMeasure σ] (x : smo
   obtain ⟨hφ, hφc, -, -, -⟩ := (mem_smoothTestPairs D p).1 x.2
   obtain ⟨M, hM⟩ := hφc.exists_bound_of_continuous hφ.continuous
   refine Integrable.of_bound (C := M)
-    (hφ.continuous.comp continuous_subtype_val).aestronglyMeasurable ?_
+    (hφ.continuous.comp continuous_subtypeVal).aestronglyMeasurable ?_
   exact Eventually.of_forall fun y => hM y
 
 variable (D p)

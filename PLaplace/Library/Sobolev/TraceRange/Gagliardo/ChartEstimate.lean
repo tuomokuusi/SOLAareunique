@@ -55,16 +55,21 @@ theorem DT8_deriv_le {n : ℕ} {φ : (Fin n → ℝ) → ℝ} (hφ : ContDiff �
     intro x hx
     have h1 := hball (Metric.mem_ball.1 hx)
     rw [dist_eq_norm] at h1
-    rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ hc0]
+    rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ hc0]
     calc ‖fderiv ℝ φ x‖ ≤ ‖fderiv ℝ φ (γ s)‖ + ‖fderiv ℝ φ x - fderiv ℝ φ (γ s)‖ :=
           norm_le_insert' _ _
       _ ≤ c + ε' := by rw [hc]; linarith
   have hlipφ : LipschitzOnWith (c + ε').toNNReal φ (ball (γ s) δ) :=
-    (convex_ball _ _).lipschitzOnWith_of_nnnorm_fderiv_le
+    (convex_ball _ _).lipschitzOnWith_of_nnNorm_fderiv_le
       (fun x _ => (hφ.differentiable (by norm_num)).differentiableAt) hbound
   have hV : U ∩ γ ⁻¹' ball (γ s) δ ∈ 𝓝 s :=
     inter_mem hU (hγc.preimage_mem_nhds (ball_mem_nhds _ hδ))
-  have hlip := hlipφ.comp (hγ.mono inter_subset_left) (fun r hr => hr.2)
+  have hγ' : LipschitzOnWith L γ (U ∩ γ ⁻¹' ball (γ s) δ) :=
+    hγ.mono inter_subset_left
+  have hmaps : MapsTo γ (U ∩ γ ⁻¹' ball (γ s) δ) (ball (γ s) δ) := by
+    intro r hr
+    exact hr.2
+  have hlip := hlipφ.comp hγ' hmaps
   have h2 := norm_deriv_le_of_lipschitzOn hV hlip
   have h3 : ε' * L ≤ ε := by
     rw [hε', div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
@@ -94,7 +99,7 @@ theorem DT8_segment {n : ℕ} {φ : (Fin n → ℝ) → ℝ} (hφ : ContDiff ℝ
   have hf0 : f 0 = φ (Ψ a) := by simp [hf]
   have hfT : f T = φ (Ψ (a + T • e)) := rfl
   rw [← hfT, ← hf0, ← hftc, intervalIntegral.integral_of_le hT]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   rw [setLIntegral_congr Ioo_ae_eq_Ioc.symm]
   refine setLIntegral_mono' measurableSet_Ioo fun s hs => ?_
   have hsrc : a + s • e ∈ Ψ.source := hseg s (Ioo_subset_Icc_self hs)
@@ -103,7 +108,7 @@ theorem DT8_segment {n : ℕ} {φ : (Fin n → ℝ) → ℝ} (hφ : ContDiff ℝ
       (continuous_const.add (continuous_id.smul continuous_const)).continuousAt
     exact ContinuousAt.comp (g := Ψ) (Ψ.continuousAt hsrc) h1
   have hd := DT8_deriv_le hφ (Icc_mem_nhds hs.1 hs.2) hγ hcont
-  rw [Real.enorm_eq_ofReal_abs, ← Real.norm_eq_abs, ← ofReal_norm]
+  rw [Real.eNorm_eq_ofReal_abs, ← Real.norm_eq_abs, ← ofReal_norm]
   calc ENNReal.ofReal ‖deriv f s‖
       ≤ ENNReal.ofReal ((A : ℝ) * len e * ‖fderiv ℝ φ (Ψ (a + s • e))‖) :=
         ENNReal.ofReal_le_ofReal (hd.trans (le_of_eq (by
@@ -186,7 +191,7 @@ theorem DT8_cov {k : ℕ} (Ω : TopologicalSpace.Opens (Fin (k + 1) → ℝ))
       ((A : ℝ≥0∞) ^ (k + 1)) • volume.restrict (Ω : Set (Fin (k + 1) → ℝ)) := by
     rw [Measure.le_iff]
     intro E hE
-    rw [Measure.map_apply hΨ'm hE, Measure.restrict_apply (hΨ'm hE), Measure.smul_apply,
+    rw [Measure.map_apply hΨ'm hE, Measure.restrict_apply (hΨ'm hE), smul_apply,
       Measure.restrict_apply hE, smul_eq_mul]
     have hsub : Ψ' ⁻¹' E ∩ Q ⊆ Ψ.symm '' (E ∩ (Ψ.target ∩ (Ω : Set (Fin (k + 1) → ℝ)))) := by
       intro w hw
@@ -342,7 +347,7 @@ theorem DT8_chart_near {k : ℕ} (hk : 1 ≤ k) {p : ℝ} (hp : 1 < p)
   have hQm : MeasurableSet Q := (openBox _ _).isOpen.measurableSet
   have hΨQ : ContinuousOn Ψ Q := by rw [← hsrc]; exact Ψ.continuousOn
   have hdφ : Continuous fun x => ‖fderiv ℝ φ x‖ₑ :=
-    continuous_enorm.comp (hφ.continuous_fderiv (by norm_num))
+    continuous_eNorm.comp (hφ.continuous_fderiv (by norm_num))
   set G0 : (Fin (k + 1) → ℝ) → ℝ≥0∞ :=
     Q.piecewise (fun w => ENNReal.ofReal A * ‖fderiv ℝ φ (Ψ w)‖ₑ) 0 with hG0def
   have hG0 : Measurable G0 :=

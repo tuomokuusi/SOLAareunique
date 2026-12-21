@@ -120,8 +120,8 @@ theorem RR6_integral_abs_le {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
     (p := 1) (q := ENNReal.ofReal p) (ENNReal.one_le_ofReal.2 hp1) (Lp.aestronglyMeasurable u)
   have h2 : ∫ x in (Ω : Set (Fin n → ℝ)), |u x| =
       (eLpNorm u 1 (volume.restrict (Ω : Set (Fin n → ℝ)))).toReal := by
-    rw [eLpNorm_one_eq_lintegral_enorm (Lp.aestronglyMeasurable u),
-      ← integral_norm_eq_lintegral_enorm (Lp.aestronglyMeasurable u)]
+    rw [eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable u),
+      ← integral_norm_eq_lintegral_eNorm (Lp.aestronglyMeasurable u)]
     rfl
   rw [h2, Lp.norm_def, mul_comm, ← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.eLpNorm_ne_top u) hc) h1
@@ -328,7 +328,7 @@ theorem RR6_abs_integral_sub_le {X : Type*} [TopologicalSpace X] [MeasurableSpac
   rw [← integral_sub (hi ψ) (hi φ)]
   have e : (fun y => f y * ψ y - f y * φ y) = fun y => f y * (ψ - φ) y := by
     funext y
-    rw [ZeroAtInftyContinuousMap.sub_apply, mul_sub]
+    rw [sub_apply, mul_sub]
   rw [e, ← Real.norm_eq_abs]
   calc ‖∫ y, f y * (ψ - φ) y ∂ν‖ ≤ ∫ y, |f y| * ‖ψ - φ‖ ∂ν := by
         refine norm_integral_le_of_norm_le (hf.abs.mul_const _) (ae_of_all _ fun y => ?_)

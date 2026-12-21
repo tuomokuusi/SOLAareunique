@@ -314,7 +314,7 @@ theorem DD2_totalVariation_eq_zero {X : Type*} [MeasurableSpace X] (ν : SignedM
   have h1 : ν (S ∩ E) = 0 := h0 _ (hS.inter hE) (hmono _ _ Set.inter_subset_right hpol)
   have h2 : ν (Sᶜ ∩ E) = 0 := h0 _ (hS.compl.inter hE) (hmono _ _ Set.inter_subset_right hpol)
   simp only [SignedMeasure.totalVariation]
-  rw [Measure.add_apply, hP, hN, SignedMeasure.toMeasureOfZeroLE_apply _ hpos hS hE,
+  rw [_root_.add_apply, hP, hN, SignedMeasure.toMeasureOfZeroLE_apply _ hpos hS hE,
     SignedMeasure.toMeasureOfLEZero_apply _ hneg hS.compl hE, add_eq_zero]
   constructor
   · rw [ENNReal.coe_eq_zero]
@@ -338,7 +338,7 @@ theorem DD2_apply_compact_eq_zero {n : ℕ} (hn : 0 < n)
     {K : Set ↥(Problem.dirichlet.carrier Ω)} (hK : IsCompact K)
     (hpol : IsPolar p (Subtype.val '' K)) : ν K = 0 := by
   set K' : Set (Fin n → ℝ) := Subtype.val '' K with hK'
-  have hK'c : IsCompact K' := hK.image continuous_subtype_val
+  have hK'c : IsCompact K' := hK.image continuous_subtypeVal
   have hK'Ω : K' ⊆ (Ω : Set (Fin n → ℝ)) := by
     rintro _ ⟨y, -, rfl⟩
     exact y.2
@@ -372,7 +372,7 @@ theorem DD2_apply_compact_eq_zero {n : ℕ} (hn : 0 < n)
   have hKm : MeasurableSet K := hK.isClosed.measurableSet
   let V : ℕ → Set ↥(Problem.dirichlet.carrier Ω) := fun m =>
     Subtype.val ⁻¹' (U m : Set (Fin n → ℝ)) \ K
-  have hVm : ∀ m, MeasurableSet (V m) := fun m => (measurable_subtype_coe (hUm m)).diff hKm
+  have hVm : ∀ m, MeasurableSet (V m) := fun m => (measurable_subtypeVal (hUm m)).diff hKm
   have hVanti : Antitone V := fun a b hab =>
     Set.sdiff_subset_sdiff_left (Set.preimage_mono (hUanti hab))
   have hVinter : ⋂ m, V m = ∅ := by
@@ -408,8 +408,8 @@ theorem DD2_apply_compact_eq_zero {n : ℕ} (hn : 0 < n)
     have heq := h ψ hψ hψc (hψs.trans (hUΩ m))
     have hν : |∫ᵛ x, ψ (x : Fin n → ℝ) ∂<•ν - ν K| ≤ ν.totalVariation.real (V m) :=
       DD2_abs_vintegral_sub_le ν (ψ := fun x => ψ (x : Fin n → ℝ))
-        (hψ.continuous.measurable.comp measurable_subtype_coe) (fun x => hψ01 _) hKm
-        (measurable_subtype_coe (hUm m)) (fun x hx => hKU m ⟨x, hx, rfl⟩)
+        (hψ.continuous.measurable.comp measurable_subtypeVal) (fun x => hψ01 _) hKm
+        (measurable_subtypeVal (hUm m)) (fun x hx => hKU m ⟨x, hx, rfl⟩)
         (fun x hx => hψK _ ⟨x, hx, rfl⟩)
         (fun x hx => image_eq_zero_of_notMem_tsupport fun h' => hx (hψs h'))
     have hfψ : |∫ x in (Ω : Set (Fin n → ℝ)), f x * ψ x| ≤

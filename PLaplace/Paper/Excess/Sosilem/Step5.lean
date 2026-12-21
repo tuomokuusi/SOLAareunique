@@ -21,7 +21,7 @@ private theorem load_level_bound {X : Type*} [MeasurableSpace X] {μ : Measure X
     {q t A : ℝ} (hq : 0 < q) (ht : 0 < t) (hA : 0 ≤ A) {f : X → ℝ}
     (h : eLpNorm f (ENNReal.ofReal q) μ ≤ ENNReal.ofReal A) :
     μ {x | t ≤ |f x|} ≤ ENNReal.ofReal ((A / t) ^ q) := by
-  have hh := meas_ge_le_mul_pow_eLpNorm_enorm (f := f) μ
+  have hh := meas_ge_le_mul_pow_eLpNorm_eNorm (f := f) μ
     (ENNReal.ofReal_pos.2 hq).ne' ENNReal.ofReal_ne_top
     (ε := ENNReal.ofReal t) (ENNReal.ofReal_pos.2 ht).ne'
     (fun e => (ENNReal.ofReal_ne_top e).elim)

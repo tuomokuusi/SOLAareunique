@@ -31,7 +31,7 @@ private theorem variation_le_of_compact_tests (s : SignedMeasure X) (ν : Measur
     (h : ∀ φ : C_c(X, ℝ), ‖∫ᵛ x, φ x ∂<•s‖ₑ ≤ ∫⁻ x, ‖φ x‖ₑ ∂ν) :
     s.totalVariation ≤ ν := by
   rw [SignedMeasure.totalVariation_eq_variation]
-  apply VectorMeasure.variation_le_of_forall_enorm_le
+  apply VectorMeasure.variation_le_of_forall_eNorm_le
   intro E hE
   let f : X → ℝ := E.indicator (fun _ => 1)
   have hf : Integrable f (s.totalVariation + ν) := (integrable_const 1).indicator hE
@@ -68,16 +68,16 @@ private theorem variation_le_of_compact_tests (s : SignedMeasure X) (ν : Measur
       (∫⁻ x, ‖φ x‖ₑ ∂ν) ≤ ∫⁻ x, ‖f x‖ₑ + ‖f x - φ x‖ₑ ∂ν := by
         apply lintegral_mono
         intro x
-        convert enorm_add_le (f x) (φ x - f x) using 1
+        convert eNorm_add_le (f x) (φ x - f x) using 1
         · rw [add_sub_cancel]
-        · rw [enorm_sub_rev]
+        · rw [eNorm_sub_rev]
       _ = ν E + ∫⁻ x, ‖f x - φ x‖ₑ ∂ν := by
         rw [lintegral_add_left hfmeas, hfnorm, lintegral_indicator_one hE]
   rw [← hEval, hsubtract]
   calc
     ‖(∫ᵛ x, φ x ∂<•s) + ∫ᵛ x, f x - φ x ∂<•s‖ₑ
         ≤ (∫⁻ x, ‖φ x‖ₑ ∂ν) + ∫⁻ x, ‖f x - φ x‖ₑ ∂s.totalVariation :=
-      (enorm_add_le _ _).trans (add_le_add (h φ) (Radon.R2_enorm_integral_le s _))
+      (eNorm_add_le _ _).trans (add_le_add (h φ) (Radon.R2_enorm_integral_le s _))
     _ ≤ ν E + ε := by
       refine (add_le_add hφν le_rfl).trans ?_
       rw [add_assoc, add_comm (∫⁻ x, ‖f x - φ x‖ₑ ∂ν)]
@@ -109,7 +109,7 @@ private theorem variation_eq_of_vague_limit (s : ℕ → SignedMeasure X) (t : S
       simp only [← ofReal_norm, Real.norm_eq_abs]
       rfl
     rw [← hψ ν]
-    refine le_of_tendsto_of_tendsto (continuous_enorm.tendsto _ |>.comp (hs φ))
+    refine le_of_tendsto_of_tendsto (continuous_eNorm.tendsto _ |>.comp (hs φ))
       (ENNReal.continuous_ofReal.tendsto _ |>.comp (hv ψ)) ?_
     exact Eventually.of_forall fun j => (Radon.R2_enorm_integral_le (s j) _).trans_eq
       (hψ (s j).totalVariation).symm

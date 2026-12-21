@@ -90,11 +90,11 @@ theorem DC3_tendsto_integral_mul {α : Type*} [MeasurableSpace α] {μ : Measure
   have hb : ∀ j, ∫⁻ x, ‖g j x * h x - g₀ x * h x‖ₑ ∂μ ≤
       ENNReal.ofReal M * eLpNorm (g j - g₀) 1 μ := by
     intro j
-    rw [eLpNorm_one_eq_lintegral_enorm ((hg j).aestronglyMeasurable.sub hg₀.aestronglyMeasurable),
+    rw [eLpNorm_one_eq_lintegral_eNorm ((hg j).aestronglyMeasurable.sub hg₀.aestronglyMeasurable),
       ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     refine lintegral_mono fun x => ?_
     simp only [Pi.sub_apply]
-    rw [← sub_mul, enorm_mul, mul_comm]
+    rw [← sub_mul, eNorm_mul, mul_comm]
     gcongr
     rw [← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (hM x)

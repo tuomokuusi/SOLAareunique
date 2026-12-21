@@ -653,8 +653,8 @@ theorem DF3_tendsto {n : ℕ} (hn : 2 ≤ n) (Ω : TopologicalSpace.Opens (Fin n
           Eventually.of_forall fun x => ?_⟩ ?_
       · exact (((DF3_continuous_ramp σ t).measurable.comp
           ((measurable_const.max (measurable_const.min
-            (hUm.comp measurable_subtype_coe))).ereal_toReal)).mul
-          (hφ.continuous.measurable.comp measurable_subtype_coe)).aestronglyMeasurable
+            (hUm.comp measurable_subtypeVal))).ereal_toReal)).mul
+          (hφ.continuous.measurable.comp measurable_subtypeVal)).aestronglyMeasurable
       · rw [Real.norm_eq_abs]
         exact hrb _ (DF3_abs_ramp_le _ _ _) _
       · filter_upwards [hfinae] with x hx
@@ -966,7 +966,7 @@ theorem bands_of_isTail {n : ℕ} (hn : 2 ≤ n) (Ω : TopologicalSpace.Opens (F
       refine (h₁.add h₂).congr fun t => ?_
       rw [← integral_add (hgi g₁ t) (hgi g₂ t)]
       refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-      simp only [ZeroAtInftyContinuousMap.coe_add, Pi.add_apply]
+      simp only [FunLike.coe_add, Pi.add_apply]
       ring
     | smul c g _ h =>
       have e : ∫ x, (c • g) x ∂(m : Measure ↥(Problem.dirichlet.carrier Ω)) =
@@ -977,7 +977,7 @@ theorem bands_of_isTail {n : ℕ} (hn : 2 ≤ n) (Ω : TopologicalSpace.Opens (F
       refine (h.const_mul c).congr fun t => ?_
       rw [← integral_const_mul]
       refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-      simp only [ZeroAtInftyContinuousMap.coe_smul, Pi.smul_apply, smul_eq_mul]
+      simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
       ring
   refine DF3_narrow (Measure.comap Subtype.val volume)
     (fun t x => {y | t ≤ σ * u y ∧ σ * u y < 2 * t}.indicator

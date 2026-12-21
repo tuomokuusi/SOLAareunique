@@ -389,7 +389,7 @@ theorem lem_level.step2 {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fi
   let mA := (m k).restrict A
   let σ := mA - ς.toSignedMeasure
   have hk₀ : 0 < k := lt_of_le_of_lt (by positivity) hk
-  have hf₀ : Measurable f₀ := _hutm.comp measurable_subtype_coe
+  have hf₀ : Measurable f₀ := _hutm.comp measurable_subtypeVal
   have hA : MeasurableSet A := measurableSet_lt measurable_const hf₀
   have hsplit : mA = mstar.restrict B + (m k).restrict C :=
     split_upper_restriction hf₀ (by positivity) hk (m k) mstar (_hmstar k hk₀)
@@ -415,7 +415,7 @@ theorem lem_level.step2 {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fi
     let : IsFiniteMeasure σ.variation := σ.totalVariation_eq_variation ▸
       inferInstanceAs (IsFiniteMeasure σ.totalVariation)
     exact Integrable.mono' (integrable_const D)
-      (hm.comp measurable_subtype_coe).aestronglyMeasurable (ae_of_all _ hD)
+      (hm.comp measurable_subtypeVal).aestronglyMeasurable (ae_of_all _ hD)
   have hEq : ∀ φ : (Fin n → ℝ) → ℝ, P.IsSmoothTest Ω φ →
       (∫ x in (Ω : Set (Fin n → ℝ)), dot (a x (WithLp.ofLp (Y.grad x)))
         (fun i => fderiv ℝ φ x (Pi.single i 1))) = ∫ᵛ x, φ (x : Fin n → ℝ) ∂<•σ := by
@@ -449,7 +449,7 @@ theorem lem_level.step2 {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fi
       rw [← SignedMeasure.totalVariation_eq_variation]
       exact hSigmapolar E hE hpol
     exact le_antisymm ((hVars E).trans (by
-      rw [Measure.add_apply, hSigmaZ, add_zero]
+      rw [_root_.add_apply, hSigmaZ, add_zero]
       exact (hRest E).trans_eq hmZ)) bot_le
   have hWT (w : ↥(P.testSubmodule Ω p)) (hw : MemLp (w : SobolevSpace Ω p).value ⊤ μ)
       (f : (Fin n → ℝ) → ℝ) (hf : IsQuasiRepOn p P Ω hΩb hΩL w f) :
@@ -499,7 +499,7 @@ theorem lem_level.step2 {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fi
         exact hy
       · simp [G]
     obtain ⟨φ, hφ, hφc, hφs, hφr, U, _, hKU, _, hφone⟩ :=
-      exists_smooth_cutoff_eq_one hG (hK.image continuous_subtype_val) hKG
+      exists_smooth_cutoff_eq_one hG (hK.image continuous_subtypeVal) hKG
     let g (t : ℝ) := DL1_cut (-(ℓ : ℝ)) (-(ℓ : ℝ) + δ) (-t)
     have hδ' : -(ℓ : ℝ) < -(ℓ : ℝ) + δ := by linarith
     have hNeg : LipschitzWith 1 (fun t : ℝ => -t) := LipschitzWith.id.neg

@@ -69,12 +69,14 @@ theorem lem_zero_limits.strong_values {n : ℕ} (Ω : TopologicalSpace.Opens (Fi
     rw [ENNReal.toReal_ofReal (by positivity : 0 ≤ s),
       ENNReal.toReal_ofReal (by linarith : 0 ≤ r)]
     exact sub_nonneg.2 (inv_anti₀ (by linarith) hsr.le)
+  have hDtop : (C : ENNReal) * μ Set.univ ^ ((ENNReal.ofReal s).toReal⁻¹ -
+      (ENNReal.ofReal r).toReal⁻¹) < ⊤ := lt_top_iff_ne_top.mpr hDfin
+  have hUI' : UniformIntegrable (fun j x => V j x) (ENNReal.ofReal s) μ := by
+    refine ⟨hUI, ?_⟩
+    exact (iSup_le fun j => hD j).trans_lt hDtop
   have hW : MemLp W (ENNReal.ofReal s) μ :=
-    UniformIntegrable.memLp_of_tendstoInMeasure
-      ⟨hUI, ((C : ENNReal) * μ Set.univ ^ ((ENNReal.ofReal s).toReal⁻¹ -
-        (ENNReal.ofReal r).toReal⁻¹)).toNNReal, fun j => by
-          rw [ENNReal.coe_toNNReal hDfin]
-          exact hD j⟩ hc
+    hUI'.memLp_of_tendstoInMeasure hc
+      (ENNReal.ofReal_ne_zero_iff.mpr (lt_of_lt_of_le zero_lt_one hs))
   refine ⟨hW, (tendsto_Lp_finite_of_tendstoInMeasure
     (by simpa using ENNReal.ofReal_le_ofReal hs) ENNReal.ofReal_ne_top
     (fun j => (hVs j).aestronglyMeasurable) hW hUI hc).congr fun j => ?_⟩

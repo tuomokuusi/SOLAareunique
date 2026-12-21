@@ -54,7 +54,7 @@ theorem W6_exists_dual_ne_zero_of_mem_closure {X : Type*} [NormedAddCommGroup X]
 theorem W6_continuous_eval {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (f : StrongDual ℝ X) :
     Continuous fun w : WeakSpace ℝ X => f ((toWeakSpace ℝ X).symm w) :=
-  WeakBilin.eval_continuous (topDualPairing ℝ X).flip f
+  LinearMap.IsWeak.continuous_eval (WeakSpace.pairing ℝ X) f
 
 /-- A norm-bounded sequence in a reflexive real Banach space has a weakly convergent subsequence. -/
 theorem exists_weakly_convergent_subseq {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -104,7 +104,7 @@ theorem exists_weakly_convergent_subseq {X : Type*} [NormedAddCommGroup X] [Norm
   have : CompactSpace K := isCompact_iff_compactSpace.mp hK
   let Φ : K → ℕ → ℝ := fun w n => g n ((toWeakSpace ℝ X).symm w)
   have hΦc : Continuous Φ :=
-    continuous_pi fun n => (W6_continuous_eval (g n)).comp continuous_subtype_val
+    continuous_pi fun n => (W6_continuous_eval (g n)).comp continuous_subtypeVal
   have hΦi : Function.Injective Φ := by
     intro a b hab
     apply Subtype.ext
@@ -123,7 +123,7 @@ theorem exists_weakly_convergent_subseq {X : Type*} [NormedAddCommGroup X] [Norm
     (fun j => (⟨toWeakSpace ℝ X (z j), subset_closure ⟨j, rfl⟩⟩ : K))
   refine ⟨(toWeakSpace ℝ X).symm a, k, hk, fun ℓ => ?_⟩
   exact (W6_continuous_eval ℓ).continuousAt.tendsto.comp
-    ((continuous_subtype_val.tendsto a).comp hlim)
+    ((continuous_subtypeVal.tendsto a).comp hlim)
 
 end PLaplace
 

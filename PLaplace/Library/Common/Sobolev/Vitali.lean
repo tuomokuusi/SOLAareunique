@@ -88,15 +88,15 @@ theorem uniformIntegrable_of_tails {α E : Type*} [MeasurableSpace α] {μ : Mea
   have hCs : (C : ℝ) ^ s = A + 1 := Real.rpow_inv_rpow (by positivity) hs0.ne'
   refine ⟨C, fun i => ?_⟩
   have hS : NullMeasurableSet {x | C ≤ ‖g i x‖₊} μ :=
-    nullMeasurableSet_le aemeasurable_const (hg i).nnnorm.aemeasurable
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.2 hs0).ne' ENNReal.ofReal_ne_top
+    nullMeasurableSet_le aemeasurable_const (hg i).nnNorm.aemeasurable
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.2 hs0).ne' ENNReal.ofReal_ne_top
     ((hg i).indicator₀ hS), ENNReal.toReal_ofReal hs0.le, one_div, ENNReal.rpow_inv_le_iff hs0]
   calc ∫⁻ x, ‖{x | C ≤ ‖g i x‖₊}.indicator (g i) x‖ₑ ^ s ∂μ
       ≤ ∫⁻ x, {x | A < ‖g i x‖ ^ s}.indicator (fun x => ENNReal.ofReal (‖g i x‖ ^ s)) x ∂μ := by
         refine lintegral_mono fun x => ?_
         by_cases hx : C ≤ ‖g i x‖₊
         · have hx' : (C : ℝ) ≤ ‖g i x‖ := by
-            rw [← coe_nnnorm]
+            rw [← coe_nnNorm]
             exact_mod_cast hx
           have hmem : x ∈ {x | A < ‖g i x‖ ^ s} := by
             show A < ‖g i x‖ ^ s
@@ -106,7 +106,7 @@ theorem uniformIntegrable_of_tails {α E : Type*} [MeasurableSpace α] {μ : Mea
           rw [Set.indicator_of_mem (show x ∈ {x | C ≤ ‖g i x‖₊} from hx),
             Set.indicator_of_mem hmem, ← ofReal_norm,
             ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hs0.le]
-        · rw [Set.indicator_of_notMem (show x ∉ {x | C ≤ ‖g i x‖₊} from hx), enorm_zero,
+        · rw [Set.indicator_of_notMem (show x ∉ {x | C ≤ ‖g i x‖₊} from hx), eNorm_zero,
             ENNReal.zero_rpow_of_pos hs0]
           exact zero_le
     _ ≤ ∫⁻ x in {x | A < ‖g i x‖ ^ s}, ENNReal.ofReal (‖g i x‖ ^ s) ∂μ :=

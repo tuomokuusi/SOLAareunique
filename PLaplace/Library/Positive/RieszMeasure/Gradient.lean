@@ -155,17 +155,18 @@ theorem SR3_tendsto_eLpNorm {α E : Type*} [MeasurableSpace α] [NormedAddCommGr
     rw [Ne, ENNReal.ofReal_eq_zero, not_le]
     exact hs
   have hfin : ∫⁻ x, ‖g x‖ₑ ^ s ∂μ ≠ ⊤ := by
-    have h := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hs' ENNReal.ofReal_ne_top hg
+    have h := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hs' ENNReal.ofReal_ne_top
+      hg.eLpNorm_lt_top
     rw [ENNReal.toReal_ofReal hs.le] at h
     exact h.ne
   have key : Tendsto (fun k => ∫⁻ x, ‖F k x‖ₑ ^ s ∂μ) atTop (𝓝 (∫⁻ _x, (0 : ℝ≥0∞) ∂μ)) := by
     refine tendsto_lintegral_filter_of_dominated_convergence' (fun x => ‖g x‖ₑ ^ s)
-      (hF.mono fun k hk => hk.enorm.pow_const s) (hb.mono fun k hk => hk.mono fun x hx => ?_)
+      (hF.mono fun k hk => hk.eNorm.pow_const s) (hb.mono fun k hk => hk.mono fun x hx => ?_)
       hfin (hlim.mono fun x hx => ?_)
-    · exact ENNReal.rpow_le_rpow (enorm_le_iff_norm_le.2 (hx.trans (Real.le_norm_self _))) hs.le
+    · exact ENNReal.rpow_le_rpow (eNorm_le_iff_norm_le.2 (hx.trans (Real.le_norm_self _))) hs.le
     · have h1 : Tendsto (fun k => ‖F k x‖ₑ) atTop (𝓝 0) := by
-        have h0 := (continuous_enorm.tendsto (0 : E)).comp hx
-        rw [enorm_zero] at h0
+        have h0 := (continuous_eNorm.tendsto (0 : E)).comp hx
+        rw [eNorm_zero] at h0
         exact h0
       have h2 := ((ENNReal.continuous_rpow_const (y := s)).tendsto 0).comp h1
       rwa [ENNReal.zero_rpow_of_pos hs] at h2
@@ -174,7 +175,7 @@ theorem SR3_tendsto_eLpNorm {α E : Type*} [MeasurableSpace α] [NormedAddCommGr
   rw [ENNReal.zero_rpow_of_pos (one_div_pos.2 hs)] at h3
   refine h3.congr' ?_
   filter_upwards [hF] with k hk
-  rw [Function.comp_apply, eLpNorm_eq_lintegral_rpow_enorm_toReal hs' ENNReal.ofReal_ne_top hk,
+  rw [Function.comp_apply, eLpNorm_eq_lintegral_rpow_eNorm_toReal hs' ENNReal.ofReal_ne_top hk,
     ENNReal.toReal_ofReal hs.le]
 
 /-! ### The local `Lˢ` bound -/
@@ -455,7 +456,7 @@ theorem SR3_ball {n : ℕ} {Q : TopologicalSpace.Opens (Fin n → ℝ)} {p ν Λ
     split_ifs with h1 h2
     · exact le_rfl
     · exact absurd (h1.trans_le (EReal.coe_le_coe_iff.2 (Nat.cast_le.2 (by omega)))) h2
-    · rw [enorm_zero, ENNReal.zero_rpow_of_pos hs0]
+    · rw [eNorm_zero, ENNReal.zero_rpow_of_pos hs0]
       exact zero_le
     · exact le_rfl
   have hsupeq : ∀ᵐ x ∂(volume.restrict (B : Set (Fin n → ℝ))), ‖G x‖ₑ ^ s =
@@ -465,23 +466,23 @@ theorem SR3_ball {n : ℕ} {Q : TopologicalSpace.Opens (Fin n → ℝ)} {p ν Λ
     refine le_antisymm (le_iSup_of_le K (by rw [ite_eq_left hK])) (iSup_le fun K' => ?_)
     split_ifs
     · exact le_rfl
-    · rw [enorm_zero, ENNReal.zero_rpow_of_pos hs0]
+    · rw [eNorm_zero, ENNReal.zero_rpow_of_pos hs0]
       exact zero_le
   have hint : ∫⁻ x in (B : Set (Fin n → ℝ)), ‖G x‖ₑ ^ s ≤
       ENNReal.ofReal (C0 * R) + ∫⁻ x in (B : Set (Fin n → ℝ)),
         ENNReal.ofReal ((‖(u x).toReal - m‖ + 1) ^ ((1 + a) * s / (p - s))) := by
     rw [lintegral_congr_ae hsupeq, lintegral_iSup'
-      (fun K => (hgB K).aestronglyMeasurable.enorm.pow_const s)
+      (fun K => (hgB K).aestronglyMeasurable.eNorm.pow_const s)
       (ae_of_all _ fun x => hmonoK x)]
     exact iSup_le hbound
   have hs' : ENNReal.ofReal s ≠ 0 := by
     rw [Ne, ENNReal.ofReal_eq_zero, not_le]
     exact hs0
   have hfinal : eLpNorm G (ENNReal.ofReal s) (volume.restrict (B : Set (Fin n → ℝ))) < ⊤ := by
-    rw [eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top hs' ENNReal.ofReal_ne_top hGmeas,
+    rw [eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hs' ENNReal.ofReal_ne_top hGmeas,
       ENNReal.toReal_ofReal hs0.le]
     exact hint.trans_lt hMfin
-  exact ⟨r, hr, hfinal⟩
+  exact ⟨r, hr, (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.2 hs0)).2 hfinal⟩
 
 end SR3_helpers
 

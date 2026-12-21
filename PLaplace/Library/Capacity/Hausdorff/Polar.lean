@@ -180,13 +180,13 @@ theorem PH2_mean_sub_le {S T : Set (Fin n → ℝ)} (hST : S ⊆ T) (hS0 : volum
       (volume.real S)⁻¹ * ∫ y in S, (u y - c) := by
     rw [integral_sub hu (integrable_const c), setIntegral_const, smul_eq_mul, mul_sub,
       ← mul_assoc, inv_mul_cancel₀ hSr, one_mul]
-  rw [e, enorm_mul]
+  rw [e, eNorm_mul]
   have hinv : ‖(volume.real S)⁻¹‖ₑ = (volume S)⁻¹ := by
-    rw [measureReal_def, ← ENNReal.toReal_inv, Real.enorm_eq_ofReal ENNReal.toReal_nonneg,
+    rw [measureReal_def, ← ENNReal.toReal_inv, Real.eNorm_eq_ofReal ENNReal.toReal_nonneg,
       ENNReal.ofReal_toReal (ENNReal.inv_ne_top.2 hS0)]
   rw [hinv]
   gcongr
-  exact (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono_set hST)
+  exact (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono_set hST)
 
 theorem PH2_lintegral_le_eLpNorm {p : ℝ} (hp : 1 ≤ p) {T : Set (Fin n → ℝ)}
     {f : (Fin n → ℝ) → ℝ} (hf : AEStronglyMeasurable f (volume.restrict T)) :
@@ -195,13 +195,13 @@ theorem PH2_lintegral_le_eLpNorm {p : ℝ} (hp : 1 ≤ p) {T : Set (Fin n → �
   have hp0 : 0 < p := by linarith
   have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (ENNReal.one_le_ofReal.2 hp) hf
   rwa [Measure.restrict_apply_univ, ENNReal.toReal_one, ENNReal.toReal_ofReal hp0.le,
-    one_div_one, eLpNorm_one_eq_lintegral_enorm] at h
+    one_div_one, eLpNorm_one_eq_lintegral_eNorm] at h
 
 theorem PH2_eLpNorm_le_of_lintegral {p : ℝ} (hp : 0 < p) {T : Set (Fin n → ℝ)}
     {G : (Fin n → ℝ) → EuclideanSpace ℝ (Fin n)} (hG : AEStronglyMeasurable G (volume.restrict T))
     {A : ℝ≥0∞} (h : ∫⁻ y in T, ‖G y‖ₑ ^ p ≤ A) :
     eLpNorm G (ENNReal.ofReal p) (volume.restrict T) ≤ A ^ (1 / p) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp) ENNReal.ofReal_ne_top hG,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp) ENNReal.ofReal_ne_top hG,
     ENNReal.toReal_ofReal hp.le]
   exact ENNReal.rpow_le_rpow h (one_div_nonneg.2 hp.le)
 
@@ -281,7 +281,7 @@ theorem PH2_avg_half_sub {p : ℝ} (hp : 1 ≤ p) {u : (Fin n → ℝ) → ℝ}
       ENNReal.ofReal_inv_of_pos hpos',
       ← ENNReal.ofReal_rpow_of_nonneg hMr (one_div_nonneg.2 hp0.le),
       ← ENNReal.ofReal_rpow_of_nonneg hpos.le hq]
-  rw [← hE, PH2_real_identity hr hω hM C, Real.enorm_eq_ofReal_abs] at key
+  rw [← hE, PH2_real_identity hr hω hM C, Real.eNorm_eq_ofReal_abs] at key
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 key
 
 theorem PH2_one_le_avg {u : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} {r : ℝ} (hr : 0 < r)
@@ -329,7 +329,7 @@ theorem PH2_abs_avg_le {p : ℝ} (hp : 1 ≤ p) {u : (Fin n → ℝ) → ℝ} {x
   have hq : 0 ≤ 1 - 1 / p := by rw [sub_nonneg, div_le_one hp0]; exact hp
   rw [ENNReal.ofReal_rpow_of_nonneg hpos.le hq, ← ENNReal.ofReal_mul hs,
     ← ENNReal.ofReal_inv_of_pos hpos, ← ENNReal.ofReal_mul (inv_nonneg.2 hpos.le),
-    Real.enorm_eq_ofReal_abs] at key
+    Real.eNorm_eq_ofReal_abs] at key
   rw [mul_assoc]
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 key
 
@@ -436,7 +436,7 @@ theorem PH2_eLpNorm_value_le {p : ℝ} [Fact (1 ≤ p)]
       volume.restrict ((⊤ : TopologicalSpace.Opens (Fin n → ℝ)) : Set (Fin n → ℝ)) :=
     Measure.restrict_mono (by simp) le_rfl
   refine (eLpNorm_mono_measure _ hle).trans ?_
-  rw [← Lp.enorm_def, ← ofReal_norm]
+  rw [← Lp.eNorm_def, ← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal (WithLp.norm_fst_le _ _)
 
 theorem PH2_lintegral_grad_le {p : ℝ} [Fact (1 ≤ p)]
@@ -448,9 +448,9 @@ theorem PH2_lintegral_grad_le {p : ℝ} [Fact (1 ≤ p)]
     Measure.restrict_mono (by simp) le_rfl
   have h1 : eLpNorm (⇑w.grad) (ENNReal.ofReal p) (volume.restrict S) ≤ ENNReal.ofReal ‖w‖ := by
     refine (eLpNorm_mono_measure _ hle).trans ?_
-    rw [← Lp.enorm_def, ← ofReal_norm]
+    rw [← Lp.eNorm_def, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (WithLp.norm_snd_le _ _)
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp0) ENNReal.ofReal_ne_top
     ((Lp.aestronglyMeasurable w.grad).mono_measure hle), ENNReal.toReal_ofReal hp0.le] at h1
   calc ∫⁻ y in S, ‖w.grad y‖ₑ ^ p = ((∫⁻ y in S, ‖w.grad y‖ₑ ^ p) ^ (1 / p)) ^ p := by
         rw [← ENNReal.rpow_mul, one_div_mul_cancel hp0.ne', ENNReal.rpow_one]
@@ -493,7 +493,7 @@ theorem PH2_hausdorff_eq_zero {X : Type*} [MetricSpace X] [MeasurableSpace X] [B
     intro m
     calc ∑' i : u m, Metric.ediam (Metric.ball (i : X) (ρ m i)) ^ d
         ≤ ∑' i : u m, ENNReal.ofReal (2 ^ d) * ENNReal.ofReal (ρ m i ^ d) := by
-          refine ENNReal.tsum_le_tsum fun i => ?_
+          refine tsum_le_tsum fun i => ?_
           have hρi := (hρ m i i.2).1
           calc Metric.ediam (Metric.ball (i : X) (ρ m i)) ^ d
               ≤ ENNReal.ofReal (2 * ρ m i) ^ d := ENNReal.rpow_le_rpow (PH2_ediam_ball_le _ _) hd
@@ -619,7 +619,7 @@ theorem PH2_hausdorff_zero {p : ℝ} [Fact (1 ≤ p)] (hp : 1 < p)
       calc ∑' b : u, ENNReal.ofReal M * ENNReal.ofReal (ρ b ^ ((n : ℝ) - 1))
           ≤ ∑' b : u, ∫⁻ z in WithLp.toLp 2 ⁻¹' Metric.ball (b : EuclideanSpace ℝ (Fin n)) (ρ b),
               ‖w.grad z‖ₑ ^ p := by
-            refine ENNReal.tsum_le_tsum fun b => ?_
+            refine tsum_le_tsum fun b => ?_
             rw [← ENNReal.ofReal_mul hM.le]
             exact (hρbad b (huE b.2)).le
         _ = ∫⁻ z in ⋃ b : u, WithLp.toLp 2 ⁻¹' Metric.ball (b : EuclideanSpace ℝ (Fin n)) (ρ b),

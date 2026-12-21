@@ -115,7 +115,7 @@ theorem exists_lipschitzWith_clipped_add_rpow {e δ : ℝ} (he : e ≤ 1) (hδ :
   have hC : 0 ≤ |e| * (δ / 2) ^ (e - 1) := by positivity
   have hL : LipschitzOnWith (Real.toNNReal (|e| * (δ / 2) ^ (e - 1)))
       (fun u : ℝ => (u + δ) ^ e) (Set.Ici (-(δ / 2))) := by
-    refine (convex_Ici _).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
+    refine (convex_Ici _).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
       (f' := fun u => 1 * e * (u + δ) ^ (e - 1)) (fun u hu => ?_) (fun u hu => ?_)
     · have hu' : 0 < u + δ := by
         have : -(δ / 2) ≤ u := hu
@@ -124,7 +124,7 @@ theorem exists_lipschitzWith_clipped_add_rpow {e δ : ℝ} (he : e ≤ 1) (hδ :
     · have hu' : δ / 2 ≤ u + δ := by
         have : -(δ / 2) ≤ u := hu
         linarith
-      rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ hC, Real.norm_eq_abs, one_mul,
+      rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ hC, Real.norm_eq_abs, one_mul,
         abs_mul, abs_of_pos (Real.rpow_pos_of_pos (by linarith : (0 : ℝ) < u + δ) _)]
       exact mul_le_mul_of_nonneg_left
         (Real.rpow_le_rpow_of_nonpos (by positivity) hu' (by linarith)) (abs_nonneg _)
@@ -391,12 +391,12 @@ theorem deriv_eq_zero_of_constOutside {h : ℝ → ℝ} {M : ℝ} (hhM : ∀ t :
       have heq : Set.EqOn h (fun _ => h (-M)) (Set.Iic t) := fun s hs =>
         hhm s ((Set.mem_Iic.1 hs).trans ht')
       rw [derivWithin_congr heq (heq (Set.mem_Iic.2 le_rfl))]
-      rw [derivWithin_fun_const, Pi.zero_apply]
+      rw [derivWithin_fun_const]
     · rw [← hd.derivWithin (uniqueDiffWithinAt_Ici t)]
       have heq : Set.EqOn h (fun _ => h M) (Set.Ici t) := fun s hs =>
         hhM s (ht'.trans (Set.mem_Ici.1 hs))
       rw [derivWithin_congr heq (heq (Set.mem_Ici.2 le_rfl))]
-      rw [derivWithin_fun_const, Pi.zero_apply]
+      rw [derivWithin_fun_const]
   · exact deriv_zero_of_not_differentiableAt hd
 
 end

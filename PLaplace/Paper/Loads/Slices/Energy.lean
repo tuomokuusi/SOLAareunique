@@ -170,7 +170,7 @@ private theorem trace_on_slice {m : ℕ} (Ω : TopologicalSpace.Opens (Fin (m + 
         (∫ y in K, ∫ s in Icc a b, g (Fin.cons s y)) ≤
           ∫ x in (Ω : Set (Fin (m + 1) → ℝ)), g x := by
     obtain ⟨hi, hI⟩ := tube_integral (a := a) (b := b) hK hg
-    refine ⟨hi, hI.le.trans (setIntegral_mono_set ?_ (ae_of_all _ hg₀) htube.eventuallyLE)⟩
+    refine ⟨hi, hI.le.trans (setIntegral_mono_set ?_ (ae_of_all _ hg₀) (ae_of_all _ htube))⟩
     exact (hg.continuousOn.integrableOn_compact hΩb.isCompact_closure).mono_set subset_closure
   refine ⟨(b - a)⁻¹, inv_pos.mpr (sub_pos.mpr hab), fun φ hφ => ?_⟩
   let d := fun x => fderiv ℝ φ x (Pi.single 0 1)
@@ -258,7 +258,7 @@ private theorem integrable_smooth_carrier {n : ℕ} (P : Problem)
     · exact Subset.rfl
   obtain ⟨C, hC⟩ := hΩb.isCompact_closure.bddAbove_image hφ.norm.continuousOn
   exact (integrable_const (1 : ℝ)).bdd_mul
-    (c := C) (hφ.comp continuous_subtype_val).aestronglyMeasurable
+    (c := C) (hφ.comp continuous_subtypeVal).aestronglyMeasurable
     (ae_of_all _ fun x => hC (mem_image_of_mem _ (hsub x.property))) |>.congr
       (ae_of_all _ fun _ => mul_one _)
 
@@ -323,10 +323,10 @@ private theorem slice_energy_bound {n : ℕ} [NeZero n] (P : Problem)
   have hweight :
       (∫ x : P.carrier Ω, ‖φ (x : Fin (m + 1) → ℝ)‖ ∂γ.variation) =
         ∫ y in K, G (e y) := by
-    have hF : Continuous F := hφ₀.continuous.comp continuous_subtype_val
-    rw [hvar, integral_withDensity_eq_integral_toReal_smul hF.enorm.measurable
+    have hF : Continuous F := hφ₀.continuous.comp continuous_subtypeVal
+    rw [hvar, integral_withDensity_eq_integral_toReal_smul hF.eNorm.measurable
       (ae_of_all _ fun _ => by simp)]
-    simp only [enorm_eq_nnnorm, ENNReal.coe_toReal, coe_nnnorm, smul_eq_mul, Real.norm_eq_abs]
+    simp only [eNorm_eq_nnNorm, ENNReal.coe_toReal, coe_nnNorm, smul_eq_mul, Real.norm_eq_abs]
     change (∫ x : P.carrier Ω, G x ∂ν) = _
     rw [show ν = μ.comap Subtype.val from rfl, integral_subtype_comap (carrier_measurable P Ω),
       hausdorffSlice_restrict_carrier P Ω, hausdorffSlice_map Ω t, he.measurableEmbedding.integral_map]
@@ -366,14 +366,14 @@ private theorem slice_mutuallySingular {n : ℕ} [NeZero n] (P : Problem)
   let ν := (hausdorffSlice Ω t).comap (Subtype.val : P.carrier Ω → Fin n → ℝ)
   let H : Set ↥(P.carrier Ω) := {x | (x : Fin n → ℝ) 0 = t}
   have hp : Measurable fun x : P.carrier Ω => (x : Fin n → ℝ) 0 :=
-    (measurable_pi_apply 0).comp measurable_subtype_coe
+    (measurable_pi_apply 0).comp measurable_subtypeVal
   have hH : MeasurableSet H := hp (measurableSet_singleton t)
   have hac : γ.totalVariation ≪ ν := by
     simpa only [VectorMeasure.ennrealToMeasure_toENNRealVectorMeasure] using
       (γ.absolutelyContinuous_ennreal_iff ν.toENNRealVectorMeasure).1
         (ν.withDensityᵥ_absolutelyContinuous (fun x : P.carrier Ω => φ₀ x))
   have hz : ν Hᶜ = 0 := by
-    let e := MeasurableEmbedding.subtype_coe (carrier_measurable P Ω)
+    let e := MeasurableEmbedding.subtypeVal (carrier_measurable P Ω)
     rw [show ν = (hausdorffSlice Ω t).comap Subtype.val from rfl, e.comap_apply,
       hausdorffSlice, Measure.restrict_apply (e.measurableSet_image.mpr hH.compl)]
     have hempty : Subtype.val '' Hᶜ ∩ ((Ω : Set (Fin n → ℝ)) ∩ {x | x 0 = t}) = ∅ := by

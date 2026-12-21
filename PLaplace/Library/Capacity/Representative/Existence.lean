@@ -366,7 +366,7 @@ theorem PR3_preciseRep {n : ℕ} (hn : 0 < n) {p : ℝ} [Fact (1 ≤ p)] (hp : 1
   have hUcap : ∀ m, capacity p (⋃ i, E (i + m)) ≤ (2⁻¹ : ENNReal) ^ m := by
     intro m
     calc capacity p (⋃ i, E (i + m)) ≤ ∑' i, capacity p (E (i + m)) := wholeCap_iUnion_le hp _
-      _ ≤ ∑' i, (2⁻¹ : ENNReal) ^ (i + m + 1) := ENNReal.tsum_le_tsum fun i => hEcap _
+      _ ≤ ∑' i, (2⁻¹ : ENNReal) ^ (i + m + 1) := tsum_le_tsum fun i => hEcap _
       _ = (2⁻¹ : ENNReal) ^ m := PR3_tsum_geom m
   have hXpolar : IsPolar p (⋂ m, ⋃ i, E (i + m)) := by
     show capacity p _ = 0

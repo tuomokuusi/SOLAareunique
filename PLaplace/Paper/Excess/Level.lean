@@ -121,7 +121,7 @@ private theorem smooth_test_bounds {n : ℕ} {φ : (Fin n → ℝ) → ℝ}
   obtain ⟨C, hC⟩ := hφ.continuous.bounded_above_of_compact_support hφc
   obtain ⟨D, hD⟩ := (hφ.continuous_fderiv (by simp)).bounded_above_of_compact_support
     (hφc.fderiv (𝕜 := ℝ))
-  refine ⟨D.toNNReal, C, lipschitzWith_of_nnnorm_fderiv_le (hφ.differentiable (by simp))
+  refine ⟨D.toNNReal, C, lipschitzWith_of_nnNorm_fderiv_le (hφ.differentiable (by simp))
     (fun x => ?_), fun x => by simpa [Real.norm_eq_abs] using hC x⟩
   exact_mod_cast (hD x).trans (Real.le_coe_toNNReal _)
 
@@ -241,7 +241,7 @@ theorem lem_level {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin n �
     have hfi (σ : SignedMeasure X) : σ.Integrable (fun x : X => φ x) := by
       rw [VectorMeasure.Integrable, ← SignedMeasure.totalVariation_eq_variation]
       exact Integrable.mono' (integrable_const C)
-        (hφs.continuous.measurable.comp measurable_subtype_coe).aestronglyMeasurable
+        (hφs.continuous.measurable.comp measurable_subtypeVal).aestronglyMeasurable
         (ae_of_all _ fun x => by rw [Real.norm_eq_abs]; exact hC x)
     have hEq := hTestEnergy φ hφ
     rw [VectorMeasure.integral_sub_vectorMeasure (hfi _) (hfi _),

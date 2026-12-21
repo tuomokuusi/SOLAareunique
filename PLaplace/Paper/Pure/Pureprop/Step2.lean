@@ -96,7 +96,7 @@ private theorem tendsto_wdist_of_tendsto_norm {n : ℕ}
     rw [ENNReal.toReal_ofReal (zero_le_one.trans hs),
       ENNReal.toReal_ofReal (zero_le_one.trans (Fact.out : 1 ≤ p))] at h
     have hz' : eLpNorm (⇑z) (ENNReal.ofReal p) m[Ω] ≤ ENNReal.ofReal ‖w‖ := by
-      rw [← Lp.enorm_def, ofReal_norm]
+      rw [← Lp.eNorm_def, ofReal_norm]
       simpa only [ofReal_norm] using ENNReal.ofReal_le_ofReal hz
     exact h.trans (mul_le_mul' hz' le_rfl)
   exact add_le_add (bound w.value (sobolev_norm_value_le _))
@@ -132,7 +132,7 @@ private theorem carrier_map_eq {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n →
     cases P
     · exact Ω.isOpen.measurableSet
     · exact isClosed_closure.measurableSet
-  refine ⟨MeasurableEmbedding.subtype_coe hm, (map_comap_subtype_coe hm _).trans ?_⟩
+  refine ⟨MeasurableEmbedding.subtypeVal hm, (map_comap_subtypeVal hm _).trans ?_⟩
   cases P with
   | dirichlet => rfl
   | neumann =>
@@ -150,7 +150,6 @@ private theorem carrier_map_eq {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n →
     have hae : ∀ᵐ x ∂(volume : Measure (Fin n → ℝ)), x ∉ frontier (Ω : Set (Fin n → ℝ)) :=
       ae_iff.2 (by simpa only [not_not, Set.ofPred_mem_eq] using hfr)
     filter_upwards [hae] with x hx
-    apply propext
     exact ⟨fun h => by
       by_contra hn
       exact hx ⟨h, by rwa [Ω.isOpen.interior_eq]⟩, fun h => subset_closure h⟩
@@ -179,7 +178,7 @@ private theorem density_diff_tv {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n �
   dsimp only
   rw [← withDensityᵥ_sub hfi hgi, SignedMeasure.totalVariation_eq_variation,
     Measure.variation_withDensityᵥ (hfi.sub hgi), withDensity_apply _ MeasurableSet.univ,
-    Measure.restrict_univ, eLpNorm_one_eq_lintegral_enorm (hf.sub hg).aestronglyMeasurable,
+    Measure.restrict_univ, eLpNorm_one_eq_lintegral_eNorm (hf.sub hg).aestronglyMeasurable,
     ← hmap, he.lintegral_map]
   rfl
 

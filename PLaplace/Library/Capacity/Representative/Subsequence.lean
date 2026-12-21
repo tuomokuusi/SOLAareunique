@@ -179,7 +179,7 @@ theorem exists_subseq_qe_tendsto {n : ℕ} (hn : 0 < n) {p : ℝ} [Fact (1 ≤ p
   calc capacity p {x | x ∈ Set.univ ∧ ¬ Tendsto (fun j => a (k j) x) atTop (𝓝 (f x))}
       ≤ capacity p (⋃ i, A (i + m)) := wholeCap_mono hp (htail m)
     _ ≤ ∑' i, capacity p (A (i + m)) := wholeCap_iUnion_le hp _
-    _ ≤ ∑' i : ℕ, (2⁻¹ : ENNReal) ^ (i + m) := ENNReal.tsum_le_tsum fun i => hA (i + m)
+    _ ≤ ∑' i : ℕ, (2⁻¹ : ENNReal) ^ (i + m) := tsum_le_tsum fun i => hA (i + m)
     _ = 2 * (2⁻¹ : ENNReal) ^ m := PR4_tail_sum_eq m
 
 end PLaplace.Capacity

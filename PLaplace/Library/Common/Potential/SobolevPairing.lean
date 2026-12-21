@@ -29,7 +29,7 @@ theorem exists_pairing {α : Type*} [MeasurableSpace α] {μ : Measure α} {p q 
     ∃ ℓ : StrongDual ℝ (Lp ℝ p μ), ∀ f : Lp ℝ p μ, ℓ f = ∫ x, f x * g x ∂μ := by
   have hint : ∀ f : Lp ℝ p μ, Integrable (fun x => f x * g x) μ := fun f =>
     memLp_one_iff_integrable.1 (MemLp.of_bilin (fun a c : ℝ => a * c) 1 (Lp.memLp f) hg
-      continuous_mul (Eventually.of_forall fun x => by rw [nnnorm_mul, one_mul]))
+      continuous_mul (Eventually.of_forall fun x => by rw [nnNorm_mul, one_mul]))
   let ℓ0 : Lp ℝ p μ →ₗ[ℝ] ℝ :=
     { toFun := fun f => ∫ x, f x * g x ∂μ
       map_add' := fun f1 f2 => by
@@ -45,7 +45,7 @@ theorem exists_pairing {α : Type*} [MeasurableSpace α] {μ : Measure α} {p q 
   refine ⟨ℓ0.mkContinuous (eLpNorm g q μ).toReal fun f => ?_, fun f => rfl⟩
   have h1 : ‖ℓ0 f‖ ≤ (eLpNorm (fun x => f x * g x) 1 μ).toReal := by
     refine (norm_integral_le_lintegral_norm _).trans (le_of_eq ?_)
-    rw [eLpNorm_one_eq_lintegral_enorm (hint f).aestronglyMeasurable]
+    rw [eLpNorm_one_eq_lintegral_eNorm (hint f).aestronglyMeasurable]
     congr 1
     exact lintegral_congr fun x => ofReal_norm _
   have h2 : eLpNorm (fun x => f x * g x) 1 μ ≤ eLpNorm f p μ * eLpNorm g q μ := by
@@ -375,7 +375,7 @@ theorem exists_flux_functional {n : ℕ} {B : TopologicalSpace.Opens (Fin n → 
       (volume.restrict (B : Set (Fin n → ℝ))) := fun i =>
     memLp_one_iff_integrable.1 (MemLp.of_bilin (fun a c : ℝ => a * c) 1
       (memLp_gradCoord (z : SobolevSpace B p) i) (hFi i) continuous_mul
-      (ae_of_all _ fun x => by rw [nnnorm_mul, one_mul]))
+      (ae_of_all _ fun x => by rw [nnNorm_mul, one_mul]))
   have e1 : (((∑ i, ℓ i) + ℓv).comp (zeroTraceSubspace B p).subtypeL) z =
       (∑ i, ∫ x in (B : Set (Fin n → ℝ)), (z : SobolevSpace B p).grad x i * F x i) +
         ∫ x in (B : Set (Fin n → ℝ)), (z : SobolevSpace B p).value x * g x := by

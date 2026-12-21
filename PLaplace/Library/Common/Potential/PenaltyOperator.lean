@@ -145,7 +145,8 @@ theorem continuous_flux_integral {n : ℕ} {B : TopologicalSpace.Opens (Fin n �
     ((PLaplace.memLp_len hF0).add (PLaplace.memLp_len mDu)).add ((PLaplace.memLp_len mDv).const_mul T)
   have hΨq : MemLp (fun x => Ψ x ^ (p - 1)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (B : Set (Fin n → ℝ))) := by
-    have h := hΨm.norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := hΨm.norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (Or.inr (ENNReal.ofReal_ne_zero_iff.mpr (by linarith : 0 < p - 1))) ENNReal.ofReal_ne_top
     rw [(ENNReal.ofReal_div_of_pos (by linarith)).symm, ENNReal.toReal_ofReal (by linarith)] at h
     exact h.ae_eq (ae_of_all _ fun x => by simp only [Real.norm_of_nonneg (hΨ0 x)])
   have : ENNReal.HolderTriple (ENNReal.ofReal (p / (p - 1))) (ENNReal.ofReal p) 1 :=
@@ -154,7 +155,7 @@ theorem continuous_flux_integral {n : ℕ} {B : TopologicalSpace.Opens (Fin n �
       (volume.restrict (B : Set (Fin n → ℝ))) :=
     memLp_one_iff_integrable.1 (MemLp.of_bilin (fun a d : ℝ => a * d) 1
       (hΨq.const_mul ((n : ℝ) * Λ)) mDz.norm continuous_mul
-      (ae_of_all _ fun x => by rw [nnnorm_mul, one_mul]))
+      (ae_of_all _ fun x => by rw [nnNorm_mul, one_mul]))
   refine continuousAt_of_dominated (F := fun t x => dot (b x (F0 x + (Du x + t • Dv x))) (Dz x))
     (bound := fun x => ((n : ℝ) * Λ * Ψ x ^ (p - 1)) * ‖Dz x‖) ?_ ?_ hbound ?_
   · exact Eventually.of_forall fun t => PLaplace.continuous_dot.comp_aestronglyMeasurable
@@ -214,7 +215,7 @@ theorem continuous_pen_integral {n : ℕ} {B : TopologicalSpace.Opens (Fin n →
   have hbound : Integrable (fun x => c * (‖a x‖ + T * ‖d x‖) * ‖e x‖)
       (volume.restrict (B : Set (Fin n → ℝ))) :=
     memLp_one_iff_integrable.1 (MemLp.of_bilin (fun a d : ℝ => a * d) 1 hS me.norm
-      continuous_mul (ae_of_all _ fun x => by rw [nnnorm_mul, one_mul]))
+      continuous_mul (ae_of_all _ fun x => by rw [nnNorm_mul, one_mul]))
   have hm1 : ∀ t : ℝ, AEStronglyMeasurable (fun x => a x + t * d x)
       (volume.restrict (B : Set (Fin n → ℝ))) := fun t =>
     ma.aestronglyMeasurable.add (aestronglyMeasurable_const.mul md.aestronglyMeasurable)
@@ -390,7 +391,7 @@ theorem penalized_monotone {n : ℕ} {B : TopologicalSpace.Opens (Fin n → ℝ)
       (volume.restrict (B : Set (Fin n → ℝ))) := fun w =>
     memLp_one_iff_integrable.1 (MemLp.of_bilin (fun a d : ℝ => a * d) 1
       (memLp_pen hp2 c (w : SobolevSpace B p)) (Lp.memLp _) continuous_mul
-      (ae_of_all _ fun x => by rw [nnnorm_mul, one_mul]))
+      (ae_of_all _ fun x => by rw [nnNorm_mul, one_mul]))
   rw [sub_apply, hA u (u - v), hA v (u - v)]
   have e : ∀ a1 a2 b1 b2 : ℝ, (a1 + b1) - (a2 + b2) = (a1 - a2) + (b1 - b2) := fun _ _ _ _ => by
     ring
@@ -493,7 +494,7 @@ theorem penalized_bounds {n : ℕ} {B : TopologicalSpace.Opens (Fin n → ℝ)} 
       (volume.restrict (B : Set (Fin n → ℝ))) := by
     have h := memLp_one_iff_integrable.1 (MemLp.of_bilin (fun a d : ℝ => a * d) 1
       (memLp_pen hp2 (-1) (w : SobolevSpace B p)) hm continuous_mul
-      (ae_of_all _ fun x => by rw [nnnorm_mul, one_mul]))
+      (ae_of_all _ fun x => by rw [nnNorm_mul, one_mul]))
     refine h.congr (ae_of_all _ fun x => ?_)
     simp only
     ring

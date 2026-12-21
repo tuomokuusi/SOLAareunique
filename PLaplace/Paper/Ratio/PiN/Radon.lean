@@ -93,7 +93,7 @@ theorem eq_PiN.radon {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ)) (p :
     (x, Set.projIcc 0 1 zero_le_one (ratioT v₁ v₂ cStar x))
   let graphMeasure := σ.map graph
   have hΩ : MeasurableSet Ω := Q'.isOpen.measurableSet
-  have hj : MeasurableEmbedding j := MeasurableEmbedding.subtype_coe hΩ
+  have hj : MeasurableEmbedding j := MeasurableEmbedding.subtypeVal hΩ
   have hDΩ : D ⊆ Ω := fun _ hx => hx.1
   have hΩQ : Ω ⊆ (Q : Set X) := subset_closure.trans hset.closure_subset
   have hμΩ : μ ≤ volume.restrict Ω := Measure.restrict_mono hDΩ le_rfl
@@ -128,7 +128,7 @@ theorem eq_PiN.radon {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ)) (p :
     constructor
     intro L hL
     let K := (j ∘ Prod.fst) '' L
-    have hK : IsCompact K := hL.image (continuous_subtype_val.comp continuous_fst)
+    have hK : IsCompact K := hL.image (continuous_subtypeVal.comp continuous_fst)
     have hKΩ : K ⊆ Ω := by
       rintro _ ⟨z, _, rfl⟩
       exact z.1.property
@@ -150,7 +150,9 @@ theorem eq_PiN.radon {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ)) (p :
         gcongr
         rw [Measure.restrict_restrict hK.measurableSet]
         exact (lintegral_mono' (Measure.restrict_mono
-          (inter_subset_inter_right K (fun x hx => hx.2.2)) le_rfl) le_rfl).trans (hC N hN)
+          (inter_subset_inter_right K
+            (fun x (hx : x ∈ ratioBand Q' v₁ v₂ cStar N hN) => hx.2.2)) le_rfl) le_rfl).trans
+          (hC N hN)
       _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top
   have hgraphMeasure : IsLocallyFiniteMeasure graphMeasure := inferInstance
   let a := ENNReal.ofReal (1 / N)

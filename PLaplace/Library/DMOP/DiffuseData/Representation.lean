@@ -230,9 +230,9 @@ theorem DD3_hasDerivAt_pen (s : ℝ) : HasDerivAt DD3_pen (-DD3_sig s) s := by
 
 /-- The penalty is `1`-Lipschitz. -/
 theorem DD3_abs_pen_sub_le (a b : ℝ) : |DD3_pen a - DD3_pen b| ≤ |a - b| := by
-  have hL : LipschitzWith 1 DD3_pen := lipschitzWith_of_nnnorm_deriv_le
+  have hL : LipschitzWith 1 DD3_pen := lipschitzWith_of_nnNorm_deriv_le
     (fun s => (DD3_hasDerivAt_pen s).differentiableAt) (fun s => by
-      rw [(DD3_hasDerivAt_pen s).deriv, nnnorm_neg, ← NNReal.coe_le_coe, coe_nnnorm,
+      rw [(DD3_hasDerivAt_pen s).deriv, nnNorm_neg, ← NNReal.coe_le_coe, coe_nnNorm,
         Real.norm_eq_abs, abs_of_pos (DD3_sig_pos s), NNReal.coe_one]
       exact DD3_sig_le_one s)
   have h := hL.dist_le_mul a b
@@ -362,7 +362,7 @@ theorem DD3_lsc {n : ℕ} (hn : 0 < n) {p : ℝ} [Fact (1 ≤ p)] (hp : 1 < p)
   have hae := DD3_ae_of_qe hp Ω hμ hqe
   have hmeas : ∀ w, Measurable fun x : Ω => ENNReal.ofReal (DD3_pen (r w (x : Fin n → ℝ))) :=
     fun w => ENNReal.measurable_ofReal.comp
-      (DD3_continuous_pen.measurable.comp ((hrm w).comp measurable_subtype_coe))
+      (DD3_continuous_pen.measurable.comp ((hrm w).comp measurable_subtypeVal))
   have hfat : ∫⁻ x : Ω, ENNReal.ofReal (DD3_pen (r v (x : Fin n → ℝ))) ∂μ ≤
       liminf (fun j => ∫⁻ x : Ω, ENNReal.ofReal (DD3_pen (r (u (k j)) (x : Fin n → ℝ))) ∂μ)
         atTop := by
@@ -465,8 +465,8 @@ theorem DD3_integral_sig_le {n : ℕ} {p : ℝ} [Fact (1 ≤ p)] (hp : 1 < p)
     ∫ x : Ω, DD3_sig (r v x) * φ x ∂μ ≤ 2 * ‖w‖ := by
   obtain ⟨M, hM⟩ := hφc.exists_bound_of_continuous hφ.continuous
   have hM' : ∀ x : Ω, |φ x| ≤ M := fun x => by simpa [Real.norm_eq_abs] using hM x
-  have ham : Measurable fun x : Ω => r v x := (hrm v).comp measurable_subtype_coe
-  have hφm : Measurable fun x : Ω => φ x := hφ.continuous.measurable.comp measurable_subtype_coe
+  have ham : Measurable fun x : Ω => r v x := (hrm v).comp measurable_subtypeVal
+  have hφm : Measurable fun x : Ω => φ x := hφ.continuous.measurable.comp measurable_subtypeVal
   have hpen0 : Integrable (fun x : Ω => DD3_pen (r v x)) μ := by
     refine ⟨(DD3_continuous_pen.measurable.comp ham).aestronglyMeasurable, ?_⟩
     rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun x => DD3_pen_nonneg _)]
@@ -527,7 +527,7 @@ theorem DD3_exists_density {n : ℕ} (hn : 0 < n) {p : ℝ} [Fact (1 ≤ p)] (hp
   have hfin : ∫⁻ x : Ω, ENNReal.ofReal (DD3_pen (r v x)) ∂μ ≠ ⊤ :=
     ne_top_of_le_ne_top hJ0 (le_add_self.trans hvJ)
   refine ⟨fun x => DD3_sig (r v x),
-    DD3_continuous_sig.measurable.comp ((hrm v).comp measurable_subtype_coe),
+    DD3_continuous_sig.measurable.comp ((hrm v).comp measurable_subtypeVal),
     fun x => ⟨DD3_sig_pos _, DD3_sig_le_one _⟩, fun φ w hφ hφc hφs hwv => ?_⟩
   have h1 := DD3_integral_sig_le hp hμ Z hZv r hrm hrq v hfin hv hφ hφc hφs hwv
   have hnegv : ((-w : zeroTraceSubspace Ω p) : SobolevSpace Ω p).value
@@ -653,9 +653,9 @@ theorem DD3_exhaustion {n : ℕ} (hn : 0 < n) {p : ℝ} [Fact (1 ≤ p)] (hp : 1
     have h1 : g k x = 1 - ∑ j ∈ Finset.range k, E (g j) x := by
       rw [← hsum k x, ENNReal.add_sub_cancel_right hfin]
     rw [h1]
-    exact tsub_le_tsub_left (ENNReal.sum_le_tsum _) 1
+    exact tsub_le_tsub_left (sum_le_tsum _) 1
   have hSm : Measurable fun x => ∑' j, E (g j) x := by
-    simp_rw [ENNReal.tsum_eq_iSup_sum]
+    simp_rw [tsum_eq_iSup_sum]
     exact .iSup fun s => s.measurable_fun_sum fun i _ => hem i
   have hRm : Measurable fun x => 1 - ∑' j, E (g j) x := measurable_const.sub hSm
   -- the chosen masses tend to zero
@@ -764,17 +764,17 @@ theorem DD3_norm_grad_le {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
 theorem DD3_integrable_tsum {α : Type*} [MeasurableSpace α] {μ : Measure α} {F : ℕ → α → ℝ}
     (hF : ∀ k, AEStronglyMeasurable (F k) μ) (hsum : ∑' k, ∫⁻ x, ‖F k x‖ₑ ∂μ ≠ ⊤) :
     Integrable (fun x => ∑' k, F k x) μ := by
-  have hm : ∀ k, AEMeasurable (fun x => ‖F k x‖ₑ) μ := fun k => (hF k).enorm
+  have hm : ∀ k, AEMeasurable (fun x => ‖F k x‖ₑ) μ := fun k => (hF k).eNorm
   have hlt : ∫⁻ x, ∑' k, ‖F k x‖ₑ ∂μ < ⊤ := by
     rw [lintegral_tsum hm]
     exact lt_top_iff_ne_top.2 hsum
   have hs : ∀ᵐ x ∂μ, Summable fun k => F k x := by
     refine (ae_lt_top' (AEMeasurable.tsum hm) hlt.ne).mono fun x hx => ?_
-    exact Summable.of_nnnorm (tsum_enorm_ne_top_iff_summable_nnnorm.1 hx.ne)
+    exact Summable.of_nnNorm (tsum_eNorm_ne_top_iff_summable_nnNorm.1 hx.ne)
   refine ⟨aestronglyMeasurable_of_tendsto_ae atTop (fun N =>
     (Finset.range N).aestronglyMeasurable_fun_sum fun k _ => hF k)
     (hs.mono fun x hx => hx.hasSum.tendsto_sum_nat), ?_⟩
-  exact (lintegral_mono fun x => enorm_tsum_le_tsum_enorm).trans_lt hlt
+  exact (lintegral_mono fun x => eNorm_tsum_le_tsum_eNorm).trans_lt hlt
 
 /-- Continuous functionals `T_k` with `|T_k w| ≤ 2^{-k} ‖w‖` sum pointwise to a continuous
 functional. -/
@@ -822,10 +822,10 @@ theorem DD3_integrable_sum {α β : Type*} [MeasurableSpace α] [MeasurableSpace
     Integrable (fun x => ∑' k, fs k x) ν := by
   have hne := DD3_mass_ne_top hsum
   refine DD3_integrable_tsum (fun k => (hfs_int k).1) (ne_top_of_le_ne_top hne
-    (ENNReal.tsum_le_tsum fun k => ?_))
+    (tsum_le_tsum fun k => ?_))
   have hk : γ k Set.univ ≠ ⊤ :=
-    ne_top_of_le_ne_top hne (ENNReal.le_tsum (f := fun k => γ k Set.univ) k)
-  rw [← ofReal_integral_norm_eq_lintegral_enorm (hfs_int k)]
+    ne_top_of_le_ne_top hne (le_tsum (f := fun k => γ k Set.univ) k)
+  rw [← ofReal_integral_norm_eq_lintegral_eNorm (hfs_int k)]
   calc ENNReal.ofReal (∫ x, ‖fs k x‖ ∂ν) ≤ ENNReal.ofReal ((γ k).real Set.univ) :=
         ENNReal.ofReal_le_ofReal (by simpa [Real.norm_eq_abs] using hfs1 k)
     _ = γ k Set.univ := ENNReal.ofReal_toReal hk
@@ -953,7 +953,7 @@ theorem DD3_positive {n : ℕ} [NeZero n] (Ω : TopologicalSpace.Opens (Fin n �
     ring
   have hid := DD3_tsum_identity (ψ := fun y : Ω => φ y) hsum hfs_int hfs1
     hφ.continuous.aestronglyMeasurable
-    (hφ.continuous.comp continuous_subtype_val).aestronglyMeasurable
+    (hφ.continuous.comp continuous_subtypeVal).aestronglyMeasurable
     ((norm_nonneg _).trans (hM 0)) hM (fun y => hM y) (hsEw w) hpiece
   rw [hid, ← hS w, hG w]
 
@@ -1061,12 +1061,12 @@ theorem exists_representsLoad_of_diffuse {n : ℕ} (hn : 2 ≤ n)
   have hP : ∀ E : Set ↥(Problem.dirichlet.carrier Ω), MeasurableSet E →
       IsPolar p (Subtype.val '' E) → ν.toJordanDecomposition.posPart E = 0 := fun E hE hpol => by
     have h := hν E hE hpol
-    simp only [SignedMeasure.totalVariation, Measure.coe_add, Pi.add_apply] at h
+    simp only [SignedMeasure.totalVariation, FunLike.coe_add, Pi.add_apply] at h
     exact (add_eq_zero.1 h).1
   have hN : ∀ E : Set ↥(Problem.dirichlet.carrier Ω), MeasurableSet E →
       IsPolar p (Subtype.val '' E) → ν.toJordanDecomposition.negPart E = 0 := fun E hE hpol => by
     have h := hν E hE hpol
-    simp only [SignedMeasure.totalVariation, Measure.coe_add, Pi.add_apply] at h
+    simp only [SignedMeasure.totalVariation, FunLike.coe_add, Pi.add_apply] at h
     exact (add_eq_zero.1 h).2
   have hfP : IsFiniteMeasure ν.toJordanDecomposition.posPart := inferInstance
   have hfN : IsFiniteMeasure ν.toJordanDecomposition.negPart := inferInstance
@@ -1092,7 +1092,7 @@ theorem exists_representsLoad_of_diffuse {n : ℕ} (hn : 2 ≤ n)
     exact congrArg (dot _) hx
   have hTV : Integrable (fun x : ↥(Problem.dirichlet.carrier Ω) => φ (x : Fin n → ℝ))
       ν.totalVariation :=
-    Integrable.of_bound (hφ.continuous.comp continuous_subtype_val).aestronglyMeasurable M
+    Integrable.of_bound (hφ.continuous.comp continuous_subtypeVal).aestronglyMeasurable M
       (Eventually.of_forall fun x => hM x)
   have hi₁ := DD3_integrable_dot hΩfin hp (DD3_memLp_ofLp G₁) hφ hφc
   have hi₂ := DD3_integrable_dot hΩfin hp (DD3_memLp_ofLp G₂) hφ hφc

@@ -71,7 +71,7 @@ private theorem collar_geometry {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n �
       exact hmem.elim
     · have hcont : Continuous fun yz : ↥(Problem.dirichlet.carrier Ω) × (Fin n → ℝ) =>
           len ((yz.1 : Fin n → ℝ) - yz.2) :=
-        A17_continuous_len_sub (continuous_subtype_val.comp continuous_fst) continuous_snd
+        A17_continuous_len_sub (continuous_subtypeVal.comp continuous_fst) continuous_snd
       obtain ⟨yz, hyz, hmin⟩ := ((hK i).prod hf).exists_isMinOn hne hcont.continuousOn
       have hy : (yz.1 : Fin n → ℝ) ∈ (Ω : Set (Fin n → ℝ)) := yz.1.property
       have hz : yz.2 ∉ (Ω : Set (Fin n → ℝ)) := by
@@ -163,9 +163,9 @@ private theorem density_variation {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n 
   dsimp only
   let μ := volume.comap (Subtype.val : ↥(Problem.dirichlet.carrier Ω) → (Fin n → ℝ))
   have he : MeasurableEmbedding (Subtype.val : ↥(Problem.dirichlet.carrier Ω) → (Fin n → ℝ)) :=
-    MeasurableEmbedding.subtype_coe Ω.isOpen.measurableSet
+    MeasurableEmbedding.subtypeVal Ω.isOpen.measurableSet
   have hp : MeasurePreserving (Subtype.val : ↥(Problem.dirichlet.carrier Ω) → (Fin n → ℝ))
-      μ (volume.restrict (Ω : Set (Fin n → ℝ))) := ⟨he.measurable, map_comap_subtype_coe Ω.isOpen.measurableSet _⟩
+      μ (volume.restrict (Ω : Set (Fin n → ℝ))) := ⟨he.measurable, map_comap_subtypeVal Ω.isOpen.measurableSet _⟩
   have : IsFiniteMeasure (volume.restrict (Ω : Set (Fin n → ℝ))) := isFiniteMeasure_restrict.2 hΩb.measure_lt_top.ne
   have hin : Integrable f (volume.restrict (Ω : Set (Fin n → ℝ))) :=
     (hf.mono_exponent le_top).integrable (q := 1) le_rfl
@@ -174,7 +174,7 @@ private theorem density_variation {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n 
   rw [SignedMeasure.totalVariation_eq_variation, Measure.variation_withDensityᵥ hint]
   refine ⟨?_, fun C hC hvan => ?_⟩
   · rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-      eLpNorm_one_eq_lintegral_enorm hf.aestronglyMeasurable]
+      eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
     exact hp.lintegral_comp_emb he (fun x => ‖f x‖ₑ)
   · have hae : ∀ᵐ (x : ↥(Problem.dirichlet.carrier Ω)) ∂μ, (x : Fin n → ℝ) ∉ C → f (x : Fin n → ℝ) = 0 := by
       rw [← hp.map_eq, he.ae_map_iff] at hvan
@@ -212,7 +212,8 @@ private theorem integrable_flux {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n �
   obtain ⟨_, Λ, hcar, _, _, _, hstr⟩ := hb
   have hnorm := ((EuclideanSpace.equiv (Fin n) ℝ).symm.toContinuousLinearMap.comp_memLp' hG).norm
   have hp₁ : 0 < p - 1 := by linarith
-  have hLp := hnorm.norm_rpow_div (ENNReal.ofReal (p - 1))
+  have hLp := hnorm.norm_rpow_div (q := ENNReal.ofReal (p - 1))
+    (Or.inr (ENNReal.ofReal_ne_zero_iff.mpr hp₁)) ENNReal.ofReal_ne_top
   rw [ENNReal.div_self (ENNReal.ofReal_ne_zero_iff.mpr hp₁) ENNReal.ofReal_ne_top,
     ENNReal.toReal_ofReal hp₁.le] at hLp
   have hdom : Integrable (fun x => Λ * len (G x) ^ (p - 1)) (volume.restrict (Ω : Set (Fin n → ℝ))) := by
@@ -359,7 +360,9 @@ theorem step3 {d : ℕ} (Ω : TopologicalSpace.Opens (Fin (d + 1) → ℝ))
   let Ω₂ := {x ∈ (Ω : Set (Fin (d + 1) → ℝ)) | ENNReal.ofReal (δ / 2) ≤ distanceTo x (frontier (Ω : Set (Fin (d + 1) → ℝ)))}
   let η := fun x => 1 - ∑ β, cover.cutoff β x
   obtain ⟨hδ, hK₀, hKV, hVo, hV₂⟩ := collar_geometry Ω hΩb K hsep.compact hsep.disjoint
-  have hVΩ : closure V ⊆ (Ω : Set (Fin (d + 1) → ℝ)) := hV₂.trans (interior_subset.trans Set.inter_subset_left)
+  have hVΩ : closure V ⊆ (Ω : Set (Fin (d + 1) → ℝ)) := by
+    have hΩ₂ : Ω₂ ⊆ (Ω : Set (Fin (d + 1) → ℝ)) := fun _ hx => hx.1
+    exact hV₂.trans (interior_subset.trans hΩ₂)
   have hKΩ : K₀ ⊆ (Ω : Set (Fin (d + 1) → ℝ)) := hKV.trans (subset_closure.trans hVΩ)
   refine ⟨hK₀, hKΩ, hVo, hV₂, ?_⟩
   obtain ⟨ψ, hψ, hψc, hψs, hψ01, W, hWo, hKW, _, hWon⟩ := exists_smooth_cutoff_eq_one hVo hK₀ hKV

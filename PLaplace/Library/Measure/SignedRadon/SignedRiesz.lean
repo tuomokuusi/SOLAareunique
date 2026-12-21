@@ -104,10 +104,10 @@ omit [LocallyCompactSpace X] [SecondCountableTopology X]
   LinearMap.mkContinuous
     { toFun f := ∫ x, f x ∂μ
       map_add' f g := by
-        simp only [ZeroAtInftyContinuousMap.coe_add, Pi.add_apply]
+        simp only [FunLike.coe_add, Pi.add_apply]
         exact integral_add (f.toBCF.integrable μ) (g.toBCF.integrable μ)
       map_smul' c f := by
-        simp only [ZeroAtInftyContinuousMap.coe_smul, Pi.smul_apply, smul_eq_mul,
+        simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
           RingHom.id_apply]
         exact integral_const_mul c _ }
     (μ.real Set.univ)

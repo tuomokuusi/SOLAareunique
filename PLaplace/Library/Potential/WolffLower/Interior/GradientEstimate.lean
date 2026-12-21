@@ -263,7 +263,7 @@ theorem WI2_super_grad_le_ball (n : ℕ) (p κ : ℝ) (hp : 2 < p ∧ p < (n : �
             setIntegral_congr_fun hBm43 fun y hy => by simp only [hη1 y hy, Real.one_rpow, one_mul]
         _ ≤ ∫ y in (euclidBall x (2 * r) : Set (Fin n → ℝ)),
               η y ^ p * (len (H y) ^ p * (v y + δ) ^ (-(1 + a))) :=
-            setIntegral_mono_set hIc hnn hB43_2.eventuallyLE
+            setIntegral_mono_set hIc hnn (ae_of_all _ fun y hy => hB43_2 hy)
         _ ≤ Cc * ∫ y in (euclidBall x (2 * r) : Set (Fin n → ℝ)),
               (v y + δ) ^ (p - 1 - a) * len (fun i => fderiv ℝ η y (Pi.single i 1)) ^ p := hJc
         _ ≤ Cc * ((M' / r) ^ p * ∫ y in (euclidBall x (17 / 12 * r) : Set (Fin n → ℝ)),
@@ -272,7 +272,7 @@ theorem WI2_super_grad_le_ball (n : ℕ) (p κ : ℝ) (hp : 2 < p ∧ p < (n : �
             mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hJ1 (by positivity)) hCc0.le
     have hJ2' : ∫ y in (euclidBall x (4 / 3 * r) : Set (Fin n → ℝ)),
         (v y + δ) ^ ((1 + a) * (p - 1)) ≤ K₂ * r ^ n * (m + δ) ^ ((1 + a) * (p - 1)) := by
-      refine (setIntegral_mono_set hI2 ?_ hB43_17.eventuallyLE).trans hJ2
+      refine (setIntegral_mono_set hI2 ?_ (ae_of_all _ fun y hy => hB43_17 hy)).trans hJ2
       filter_upwards [ae_restrict_of_ae_restrict_of_subset hB17_2 hVpos] with y hy
       exact (Real.rpow_pos_of_pos hy _).le
     -- the algebra of the exponents

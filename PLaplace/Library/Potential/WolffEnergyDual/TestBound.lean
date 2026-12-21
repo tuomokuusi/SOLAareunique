@@ -441,7 +441,7 @@ theorem F3a_tsum_rpow_le (a : ℕ → ℝ≥0∞) {q : ℝ} (hq : 1 ≤ q) :
             rw [← Finset.sum_range_succ, mul_assoc]
             exact add_le_add ih le_rfl
   have hR : ∀ K, (∑ j ∈ Finset.range K, a j) ^ q ≤ R := fun K =>
-    (key K).trans (mul_le_mul_right (ENNReal.sum_le_tsum _) _)
+    (key K).trans (mul_le_mul_right (sum_le_tsum _) _)
   have : ∑' k, a k ≤ R ^ q⁻¹ :=
     ENNReal.tsum_le_of_sum_range_le fun K => (ENNReal.le_rpow_inv_iff hq0).2 (hR K)
   calc (∑' k, a k) ^ q ≤ (R ^ q⁻¹) ^ q := ENNReal.rpow_le_rpow this hq0.le
@@ -459,10 +459,10 @@ theorem F3a_tsum_sum_range (f : ℕ → ℕ → ℝ≥0∞) :
       have : ¬ j ≤ k := fun h => hj (Finset.mem_range.2 (Nat.lt_succ_of_le h))
       simp [this]
   simp_rw [h1]
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   refine tsum_congr fun j => ?_
   have hsplit := Summable.sum_add_tsum_nat_add' (f := fun k => if j ≤ k then f j k else 0)
-    (k := j) ENNReal.summable
+    (k := j) CompleteLattice.summable
   rw [← hsplit]
   have h2 : ∑ i ∈ Finset.range j, (if j ≤ i then f j i else 0) = 0 := by
     refine Finset.sum_eq_zero fun i hi => ?_
@@ -528,7 +528,7 @@ theorem F3a_hardy {s : ℝ} (hs : 0 < s) :
             have := Finset.mem_range.1 hj
             congr 1
             omega
-        _ ≤ M * L := by rw [hL]; gcongr; exact ENNReal.sum_le_tsum _
+        _ ≤ M * L := by rw [hL]; gcongr; exact sum_le_tsum _
     calc (∑ j ∈ Finset.range (k + 1), b j) ^ s ≤ (M * L) ^ s :=
           ENNReal.rpow_le_rpow hsum hs.le
       _ = L ^ s * ∑ i ∈ Finset.range (k + 1), (b i * lam ^ (k - i)) ^ s := by
@@ -542,7 +542,7 @@ theorem F3a_hardy {s : ℝ} (hs : 0 < s) :
             ← ENNReal.rpow_mul, mul_comm]
   calc ∑' k, (2:ℝ≥0∞)⁻¹ ^ k * (∑ j ∈ Finset.range (k + 1), b j) ^ s
       ≤ ∑' k, (2:ℝ≥0∞)⁻¹ ^ k * (L ^ s * ∑ j ∈ Finset.range (k + 1), b j ^ s * ρ ^ (k - j)) :=
-        ENNReal.tsum_le_tsum fun k => by gcongr; exact hk k
+        tsum_le_tsum fun k => by gcongr; exact hk k
     _ = L ^ s * ∑' k, ∑ j ∈ Finset.range (k + 1), (2:ℝ≥0∞)⁻¹ ^ k * (b j ^ s * ρ ^ (k - j)) := by
         rw [← ENNReal.tsum_mul_left]
         refine tsum_congr fun k => ?_
@@ -675,7 +675,7 @@ theorem F3a_pot_le_tsum (μ : Measure (Fin n → ℝ)) (y : Fin n → ℝ) :
     _ ≤ ∑' k : ℕ, ∫⁻ s in Ioc (F3a_u (k + 3)) (F3a_u (k + 2)),
           (ENNReal.ofReal (s ^ n))⁻¹ * μ {z | len (z - y) < s} :=
         lintegral_iUnion_le _ _
-    _ ≤ ∑' k, F3a_a μ y k := ENNReal.tsum_le_tsum fun k => F3a_piece_le μ y k
+    _ ≤ ∑' k, F3a_a μ y k := tsum_le_tsum fun k => F3a_piece_le μ y k
 
 theorem F3a_lintegral_measure_ball_mul_le (μ : Measure (Fin n → ℝ)) [IsFiniteMeasure μ]
     {r : ℝ} (hr : 0 < r) (h H : (Fin n → ℝ) → ℝ≥0∞) (hh : Measurable h)
@@ -839,7 +839,7 @@ theorem F3a_D5 (p : ℝ) (hp : 1 < p) (hpn : p < (n : ℝ)) (μ : Measure (Fin n
     have h0 : F3a_u 0 = 1 := by simp [F3a_u]
     exact (F3a_u_anti (Nat.zero_le j)).trans_eq h0
   calc ∑' j, (2:ℝ≥0∞)⁻¹ ^ j * F3a_b μ x j ^ s
-      ≤ ∑' j, K * ∫⁻ t in Ioo (F3a_u (j + 1)) (F3a_u j), f t := ENNReal.tsum_le_tsum hA
+      ≤ ∑' j, K * ∫⁻ t in Ioo (F3a_u (j + 1)) (F3a_u j), f t := tsum_le_tsum hA
     _ = K * ∫⁻ t in ⋃ j : ℕ, Ioo (F3a_u (j + 1)) (F3a_u j), f t := by
         rw [ENNReal.tsum_mul_left, lintegral_iUnion (fun j => measurableSet_Ioo) hdisj]
     _ ≤ K * wolff p hp μ x 1 := by
@@ -916,13 +916,13 @@ theorem F3a_lintegral_abs_rpow_le (D : TopologicalSpace.Opens (Fin n → ℝ)) (
     simp [this, ENNReal.zero_rpow_of_pos hp0]
   have e1 : ∫⁻ x, ENNReal.ofReal |φ x| ^ p = eLpNorm' (w : SobolevSpace D p).value p
       (volume.restrict (D : Set (Fin n → ℝ))) ^ p := by
-    rw [← setLIntegral_eq_of_support_subset hsup, ← lintegral_rpow_enorm_eq_rpow_eLpNorm' hp0]
+    rw [← setLIntegral_eq_of_support_subset hsup, ← lintegral_rpow_eNorm_eq_rpow_eLpNorm' hp0]
     refine lintegral_congr_ae ?_
     filter_upwards [hval] with x hx
-    rw [hx, Real.enorm_eq_ofReal_abs]
+    rw [hx, Real.eNorm_eq_ofReal_abs]
   have e2 : eLpNorm' (w : SobolevSpace D p).value p (volume.restrict (D : Set (Fin n → ℝ))) =
       ENNReal.ofReal ‖(w : SobolevSpace D p).value‖ := by
-    rw [ofReal_norm, Lp.enorm_def,
+    rw [ofReal_norm, Lp.eNorm_def,
       eLpNorm_eq_eLpNorm' (by simpa using hp0) ENNReal.ofReal_ne_top,
       ENNReal.toReal_ofReal hp0.le]
     exact Lp.aestronglyMeasurable _
@@ -950,7 +950,7 @@ theorem F3a_lintegral_grad_rpow_le (D : TopologicalSpace.Opens (Fin n → ℝ)) 
     simp [this, len, dot, ENNReal.zero_rpow_of_pos hp0]
   have e1 : ∫⁻ x, ENNReal.ofReal (len (fun i => fderiv ℝ φ x (Pi.single i 1))) ^ p =
       eLpNorm' (w : SobolevSpace D p).grad p (volume.restrict (D : Set (Fin n → ℝ))) ^ p := by
-    rw [← setLIntegral_eq_of_support_subset hsup, ← lintegral_rpow_enorm_eq_rpow_eLpNorm' hp0]
+    rw [← setLIntegral_eq_of_support_subset hsup, ← lintegral_rpow_eNorm_eq_rpow_eLpNorm' hp0]
     refine lintegral_congr_ae ?_
     filter_upwards [hgrad] with x hx
     have : ‖(w : SobolevSpace D p).grad x‖ = len (WithLp.ofLp ((w : SobolevSpace D p).grad x)) := by
@@ -958,7 +958,7 @@ theorem F3a_lintegral_grad_rpow_le (D : TopologicalSpace.Opens (Fin n → ℝ)) 
     rw [← ofReal_norm, this, hx]
   have e2 : eLpNorm' (w : SobolevSpace D p).grad p (volume.restrict (D : Set (Fin n → ℝ))) =
       ENNReal.ofReal ‖(w : SobolevSpace D p).grad‖ := by
-    rw [ofReal_norm, Lp.enorm_def,
+    rw [ofReal_norm, Lp.eNorm_def,
       eLpNorm_eq_eLpNorm' (by simpa using hp0) ENNReal.ofReal_ne_top,
       ENNReal.toReal_ofReal hp0.le]
     exact Lp.aestronglyMeasurable _
@@ -1041,10 +1041,10 @@ theorem abs_integral_le_wolffEnergy_rpow_mul_norm {n : ℕ} (p : ℝ) [Fact (1 �
   have hφm : Measurable (fun x => ENNReal.ofReal |φ x|) :=
     ENNReal.measurable_ofReal.comp (continuous_abs.comp hφ.continuous).measurable
   have h1 : ENNReal.ofReal |∫ y, φ y ∂σ| ≤ ∫⁻ x, ENNReal.ofReal |φ x| ∂μ := by
-    calc ENNReal.ofReal |∫ y, φ y ∂σ| = ‖∫ y, φ y ∂σ‖ₑ := (Real.enorm_eq_ofReal_abs _).symm
-      _ ≤ ∫⁻ y, ‖φ y‖ₑ ∂σ := enorm_integral_le_lintegral_enorm _
-      _ = ∫⁻ y, ENNReal.ofReal |φ y| ∂σ := by simp_rw [Real.enorm_eq_ofReal_abs]
-      _ = ∫⁻ x, ENNReal.ofReal |φ x| ∂μ := (lintegral_map hφm measurable_subtype_coe).symm
+    calc ENNReal.ofReal |∫ y, φ y ∂σ| = ‖∫ y, φ y ∂σ‖ₑ := (Real.eNorm_eq_ofReal_abs _).symm
+      _ ≤ ∫⁻ y, ‖φ y‖ₑ ∂σ := eNorm_integral_le_lintegral_eNorm _
+      _ = ∫⁻ y, ENNReal.ofReal |φ y| ∂σ := by simp_rw [Real.eNorm_eq_ofReal_abs]
+      _ = ∫⁻ x, ENNReal.ofReal |φ x| ∂μ := (lintegral_map hφm measurable_subtypeVal).symm
   have h2 := F3a_rep μ hφ1
   have h3 : ∫⁻ y, ENNReal.ofReal (F3a_G φ y) * F3a_pot μ y ≤
       (∫⁻ y, ENNReal.ofReal (F3a_G φ y) ^ p) ^ (1 / p) *

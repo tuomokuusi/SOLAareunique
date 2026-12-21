@@ -196,7 +196,8 @@ private theorem strong_gradient_convergence (hb : Bornology.IsBounded (Ω : Set 
   have hn (j : ℕ) (x : X) : len (ξ j x - G x) = ‖(U j).grad x - G' x‖ := by
     rw [← norm_toLp_eq_len, WithLp.toLp_sub]
   refine ⟨?_, hStrong.congr fun j => ?_⟩
-  · rw [memLp_iff, ← eLpNorm_norm _ hG'm]
+  · rw [memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.2 (zero_lt_one.trans_le hs)),
+      ← eLpNorm_norm _ hG'm]
     simpa only [G', norm_toLp_eq_len] using hGm.2.eLpNorm_lt_top
   · simp only [hn]
     exact eLpNorm_norm _ ((Lp.aestronglyMeasurable (U j).grad).sub hG'm)

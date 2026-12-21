@@ -249,7 +249,7 @@ theorem Z3_bmo (n : ℕ) (p κ : ℝ) (hp : 2 < p ∧ p < (n : ℝ)) (hκ : 1 �
         (by
           filter_upwards [hv0V] with y hy0
           exact mul_nonneg (Real.rpow_nonneg (hη0 y) p) (Real.rpow_nonneg (hh_nonneg y hy0) p))
-        hWV.eventuallyLE
+        (ae_of_all volume (fun y hy => hWV hy))
     rw [e1]
     calc _ ≤ _ := i1
       _ = _ := e2.symm
@@ -310,10 +310,10 @@ theorem Z3_bmo (n : ℕ) (p κ : ℝ) (hp : 2 < p ∧ p < (n : ℝ)) (hκ : 1 �
       filter_upwards [hwSv] with y hy
       rw [hy])
   rw [hint_eq, hL1, eLpNorm_congr_ae hwSg, ENNReal.ofReal_one,
-    eLpNorm_one_eq_lintegral_enorm hwc.aestronglyMeasurable,
-    eLpNorm_one_eq_lintegral_enorm hGw_int.aestronglyMeasurable,
-    ← ofReal_integral_norm_eq_lintegral_enorm hwc,
-    ← ofReal_integral_norm_eq_lintegral_enorm hGw_int,
+    eLpNorm_one_eq_lintegral_eNorm hwc.aestronglyMeasurable,
+    eLpNorm_one_eq_lintegral_eNorm hGw_int.aestronglyMeasurable,
+    ← ofReal_integral_norm_eq_lintegral_eNorm hwc,
+    ← ofReal_integral_norm_eq_lintegral_eNorm hGw_int,
     ← ENNReal.ofReal_mul (by positivity)] at hE
   have hE' := (ENNReal.ofReal_le_ofReal_iff
     (mul_nonneg (by positivity) (integral_nonneg fun y => norm_nonneg _))).1 hE

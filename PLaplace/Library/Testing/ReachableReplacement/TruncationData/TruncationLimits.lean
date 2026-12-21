@@ -536,7 +536,8 @@ theorem RR4_flux_memLp {Ω : TopologicalSpace.Opens (Fin n → ℝ)} {p : ℝ} [
     exact hc.comp_aestronglyMeasurable hAm
   have hpow : MemLp (fun x => ‖G x‖ ^ (p - 1)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (Ω : Set (Fin n → ℝ))) := by
-    have h := (Lp.memLp G).norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := (Lp.memLp G).norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (Or.inr (ENNReal.ofReal_ne_zero_iff.mpr hp1)) ENNReal.ofReal_ne_top
     rw [ENNReal.toReal_ofReal hp1.le, ← ENNReal.ofReal_div_of_pos hp1] at h
     exact h
   have hbd : MemLp (fun x => c₁ * ‖G x‖ ^ (p - 1) + a₁ x) (ENNReal.ofReal (p / (p - 1)))

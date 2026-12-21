@@ -197,7 +197,7 @@ theorem DE1_limit_trunc_of_null {n : ℕ} (hn : 1 ≤ n) {Ω : TopologicalSpace.
     swap
     · have e : (fun x => len (WithLp.ofLp ((v (ψ j)).grad x))) = fun x => ‖(v (ψ j)).grad x‖ :=
         funext fun x => (norm_ofLp_eq_len _).symm
-      rw [e, eLpNorm_norm, ← Lp.enorm_def, ← ofReal_norm]
+      rw [e, eLpNorm_norm, ← Lp.eNorm_def, ← ofReal_norm]
       all_goals first
         | exact ENNReal.ofReal_le_ofReal (hgb (ψ j))
         | exact Lp.aestronglyMeasurable _
@@ -271,7 +271,7 @@ theorem DE1_limit_trunc_of_null {n : ℕ} (hn : 1 ≤ n) {Ω : TopologicalSpace.
             (((PiLp.continuous_ofLp 2 _).comp_aestronglyMeasurable
               (Lp.aestronglyMeasurable _)).sub
               ((PiLp.continuous_ofLp 2 _).comp_aestronglyMeasurable hGm))
-        rw [ENNReal.ofReal_one, eLpNorm_one_eq_lintegral_enorm hm]
+        rw [ENNReal.ofReal_one, eLpNorm_one_eq_lintegral_eNorm hm]
         refine (lintegral_mono_set (Set.subset_univ s)).trans ?_
         rw [Measure.restrict_univ]
         refine lintegral_mono fun x => ?_

@@ -58,7 +58,7 @@ theorem DT8_finite {k : ℕ} (Ω : TopologicalSpace.Opens (Fin (k + 1) → ℝ))
     obtain ⟨hsrc, hlip, -, hface, -⟩ := hΨ j
     obtain ⟨g', hg'm, -, hle⟩ := surfaceMeasure_restrict_le_map Ω (Ψ j) A hsrc hlip hface
     have h := hle Set.univ
-    rw [Measure.restrict_apply_univ, Measure.smul_apply, Measure.map_apply hg'm MeasurableSet.univ,
+    rw [Measure.restrict_apply_univ, _root_.smul_apply, Measure.map_apply hg'm MeasurableSet.univ,
       Set.preimage_univ, Measure.restrict_apply_univ, smul_eq_mul] at h
     exact lt_of_le_of_lt h (ENNReal.mul_lt_top (ENNReal.pow_lt_top ENNReal.coe_lt_top) hDfin)
   refine ⟨?_⟩
@@ -174,7 +174,7 @@ theorem DT8_smooth {k : ℕ} (hk : 1 ≤ k) (Ω : TopologicalSpace.Opens (Fin (k
     have hLpos : 0 < len (x - y) := lt_of_lt_of_le hδ0 hL
     rw [DT8_ofReal_div hp0 hLpos]
     have hΔ : ‖φ x - φ y‖ₑ ^ p ≤ 2 ^ (p - 1) * (‖φ x‖ₑ ^ p + ‖φ y‖ₑ ^ p) :=
-      calc ‖φ x - φ y‖ₑ ^ p ≤ (‖φ x‖ₑ + ‖φ y‖ₑ) ^ p := by gcongr; exact enorm_sub_le
+      calc ‖φ x - φ y‖ₑ ^ p ≤ (‖φ x‖ₑ + ‖φ y‖ₑ) ^ p := by gcongr; exact eNorm_sub_le
         _ ≤ 2 ^ (p - 1) * (‖φ x‖ₑ ^ p + ‖φ y‖ₑ ^ p) :=
             ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hp.le
     calc ‖φ x - φ y‖ₑ ^ p * ENNReal.ofReal (len (x - y) ^ (-q))
@@ -196,7 +196,7 @@ theorem DT8_smooth {k : ℕ} (hk : 1 ≤ k) (Ω : TopologicalSpace.Opens (Fin (k
   have hIndm : ∀ j, Measurable ((Ψ j).target.indicator
       (fun x => ∫⁻ y in (Ψ j).target, N x y ∂σ)) := fun j =>
     hNm.lintegral_prod_right'.indicator (Ψ j).open_target.measurableSet
-  have hφp : Measurable fun y => ‖φ y‖ₑ ^ p := hφm.enorm.pow_const p
+  have hφp : Measurable fun y => ‖φ y‖ₑ ^ p := hφm.eNorm.pow_const p
   have hfarI : ∫⁻ x, ∫⁻ y, cfar * (‖φ x‖ₑ ^ p + ‖φ y‖ₑ ^ p) ∂σ ∂σ =
       cfar * ((∫⁻ x, ‖φ x‖ₑ ^ p ∂σ) * σ Set.univ + (∫⁻ x, ‖φ x‖ₑ ^ p ∂σ) * σ Set.univ) := by
     have e1 : ∀ x, ∫⁻ y, cfar * (‖φ x‖ₑ ^ p + ‖φ y‖ₑ ^ p) ∂σ =

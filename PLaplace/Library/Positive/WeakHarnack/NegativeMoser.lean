@@ -171,7 +171,8 @@ theorem Z4_cacc {n : ℕ} {p κ q s : ℝ} (hp1 : 1 < p) (hκ0 : 0 < κ) (hq : 0
     PLaplace.memLp_len hGV
   have hgV : MemLp (fun x => κ * ν * len (G x) ^ (p - 1)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (thickening (d₀ / 2) (tsupport η))) := by
-    have h := hlenV.norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := hlenV.norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (Or.inr (ENNReal.ofReal_pos.mpr hpm).ne') ENNReal.ofReal_ne_top
     have e1 : (fun x => ‖len (G x)‖ ^ (ENNReal.ofReal (p - 1)).toReal) =
         fun x => len (G x) ^ (p - 1) := by
       funext x
@@ -628,7 +629,7 @@ theorem Z4_step {n : ℕ} {p κ : ℝ} (hp1 : 1 < p) (hκ0 : 0 < κ) {CS M : ℝ
             exact norm_nonneg _
       _ = ENNReal.ofReal L * eLpNorm (H ∘ v) (ENNReal.ofReal p) (volume.restrict B0) := by
           rw [eLpNorm_const_smul, eLpNorm_indicator_eq_eLpNorm_restrict hB0m.nullMeasurableSet,
-            Real.enorm_eq_ofReal hL0]
+            Real.eNorm_eq_ofReal hL0]
   -- the gradient of `η (H ∘ v)`
   have hgm : AEStronglyMeasurable
       (fun y => len (η y • (deriv H (v y) • G y) + (H ∘ v) y • Dη y))

@@ -118,7 +118,7 @@ private noncomputable def stripMeasure {X : Type*} [MeasurableSpace X] (μ : Mea
     ⟨by
       rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
       by_cases hh : 0 < h
-      · exact (lintegral_ofReal_le_lintegral_enorm _).trans_lt ((hi h hh).div_const h).2
+      · exact (lintegral_ofReal_le_lintegral_eNorm _).trans_lt ((hi h hh).div_const h).2
       · have he : Ioo k (k + h) = ∅ := Ioo_eq_empty (by linarith)
         simp [he]⟩⟩
 
@@ -216,7 +216,7 @@ theorem spatial_recovery {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ))
     rw [← sub_div, ← integral_sub (hφ true) (hφ false), hdiff]
   · rw [SignedMeasure.totalVariation_eq_variation]
     refine (VectorMeasure.variation_sub_le univ).trans ?_
-    simp only [Measure.variation_toSignedMeasure, Measure.add_apply]
+    simp only [Measure.variation_toSignedMeasure, _root_.add_apply]
     have hmass_eq (s : Bool) : (Q s : Measure Ω) univ = ENNReal.ofReal (Θ s) := by
       rw [← (hQ s).1, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
     rw [hmass_eq, hmass_eq, ENNReal.ofReal_add]

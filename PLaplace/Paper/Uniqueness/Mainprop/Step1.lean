@@ -109,7 +109,7 @@ private theorem tendsto_of_len_tendsto {f : ℕ → X → X} {r : ENNReal}
     (h : Tendsto (fun j => eLpNorm (fun x => len (f j x)) r mΩ) atTop (𝓝 0)) :
     Tendsto (fun j => eLpNorm (f j) r mΩ) atTop (𝓝 0) :=
   tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ => bot_le)
-    (fun j => eLpNorm_mono_enorm (hf j) fun x => by
+    (fun j => eLpNorm_mono_eNorm (hf j) fun x => by
       rw [← ofReal_norm, ← ofReal_norm, norm_len]
       exact ENNReal.ofReal_le_ofReal (norm_le_len _))
 
@@ -125,7 +125,8 @@ private theorem flux_memLp [IsFiniteMeasure mΩ] {a : X → X → X}
       (ae_of_all _ fun x => by
         rw [Real.norm_eq_abs, abs_of_nonneg (len_nonneg _)]
         exact (len_le_sqrt_mul_norm _).trans (Real.le_norm_self _))
-  have hpow := hlen.norm_rpow_div (ENNReal.ofReal (p - 1))
+  have hpow := hlen.norm_rpow_div (q := ENNReal.ofReal (p - 1))
+    (Or.inr (ENNReal.ofReal_ne_zero_iff.mpr hs)) ENNReal.ofReal_ne_top
   rw [← ENNReal.ofReal_div_of_pos hs, ENNReal.toReal_ofReal hs.le] at hpow
   refine (((memLp_const (1 : ℝ)).add hpow).const_mul Λ).of_le
     (aestronglyMeasurable_caratheodory_comp ha hG.aestronglyMeasurable) ?_

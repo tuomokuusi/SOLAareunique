@@ -44,13 +44,13 @@ private theorem sum_comparison {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n →
     have he : (fun y => ∑ i, η i y) =ᶠ[𝓝 x] fun _ => (1 : ℝ) :=
       hn.mono (fun _ hy => hsum _ hy)
     have hd : fderiv ℝ (fun y => ∑ i, η i y) x = 0 := by
-      rw [he.fderiv_eq, fderiv_fun_const, Pi.zero_apply]
+      rw [he.fderiv_eq, fderiv_fun_const]
     have hD : ∑ i, WithLp.ofLp (smoothGradient (η i) x) = 0 := by
       rw [fderiv_fun_sum (fun i _ => (hη i).differentiable (by simp) x)] at hd
       funext j
       change (∑ i, WithLp.ofLp (smoothGradient (η i) x)) j = 0
       simp only [Finset.sum_apply, ofLp_smoothGradient]
-      simpa only [sum_apply, zero_apply] using
+      simpa using
         congrArg (fun D : (Fin n → ℝ) →L[ℝ] ℝ => D (Pi.single j 1)) hd
     change ∑ i, trunc k hk (u 0 x - u 1 x) *
       dot (fluxDifference b G x) (WithLp.ofLp (smoothGradient (η i) x)) = 0

@@ -63,13 +63,13 @@ theorem E5_eLpNorm_le_of_hasDerivAt {g g' : ℝ → ℝ} {R r : ℝ} (hr : 1 ≤
         rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hg s)
           (hg'.intervalIntegrable _ _), hga, sub_zero]
       rw [hft, intervalIntegral.integral_of_le hat]
-      exact (enorm_integral_le_lintegral_enorm _).trans
+      exact (eNorm_integral_le_lintegral_eNorm _).trans
         (lintegral_mono_set (Ioc_subset_Ioc_right htb))
   have hM : ∫⁻ s in Ioc (-(R + 1)) (R + 1), ‖g' s‖ₑ ≤
       eLpNorm g' (ENNReal.ofReal r) volume * ENNReal.ofReal (2 * R + 2) ^ (1 - 1 / r) := by
     have h1 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ
       (μ := volume.restrict (Ioc (-(R + 1)) (R + 1))) hp1 hg'.aestronglyMeasurable
-    rw [eLpNorm_one_eq_lintegral_enorm hg'.aestronglyMeasurable, Measure.restrict_apply_univ,
+    rw [eLpNorm_one_eq_lintegral_eNorm hg'.aestronglyMeasurable, Measure.restrict_apply_univ,
       Real.volume_Ioc, ENNReal.toReal_one, hpr, hlen, div_one] at h1
     refine h1.trans ?_
     gcongr
@@ -89,7 +89,7 @@ theorem E5_eLpNorm_le_of_hasDerivAt {g g' : ℝ → ℝ} {R r : ℝ} (hr : 1 ≤
         (eLpNorm_restrict_eq_of_support_subset hgc.aestronglyMeasurable hsupp).symm
     _ ≤ (∫⁻ s in Ioc (-(R + 1)) (R + 1), ‖g' s‖ₑ) •
           (volume.restrict (Icc (-(R + 1)) (R + 1))) univ ^ (ENNReal.ofReal r).toReal⁻¹ :=
-        eLpNorm_le_of_ae_enorm_bound hgc.aestronglyMeasurable.restrict (ae_of_all _ hbound)
+        eLpNorm_le_of_ae_eNorm_bound hgc.aestronglyMeasurable.restrict (ae_of_all _ hbound)
     _ = (∫⁻ s in Ioc (-(R + 1)) (R + 1), ‖g' s‖ₑ) * ENNReal.ofReal (2 * R + 2) ^ (1 / r) := by
         rw [Measure.restrict_apply_univ, Real.volume_Icc, hpr, smul_eq_mul, one_div, hlen]
     _ ≤ eLpNorm g' (ENNReal.ofReal r) volume * ENNReal.ofReal (2 * R + 2) ^ (1 - 1 / r) *
@@ -103,7 +103,7 @@ theorem E5_lintegral_rpow_eq {α E : Type*} [MeasurableSpace α] {μ : Measure �
     [NormedAddCommGroup E] {f : α → E} (hf : AEStronglyMeasurable f μ) {r : ℝ} (hr : 0 < r) :
     ∫⁻ x, ‖f x‖ₑ ^ r ∂μ = eLpNorm f (ENNReal.ofReal r) μ ^ r := by
   rw [eLpNorm_eq_eLpNorm' (ENNReal.ofReal_pos.2 hr).ne' ENNReal.ofReal_ne_top hf,
-    ENNReal.toReal_ofReal hr.le, lintegral_rpow_enorm_eq_rpow_eLpNorm' hr]
+    ENNReal.toReal_ofReal hr.le, lintegral_rpow_eNorm_eq_rpow_eLpNorm' hr]
 
 /-- An integral bound on `r`-th powers gives the corresponding `Lʳ` bound. -/
 theorem E5_eLpNorm_le_of_lintegral {α E F : Type*} [MeasurableSpace α] {μ : Measure α}
@@ -129,10 +129,10 @@ theorem E5_eLpNorm_le_of_coord {n : ℕ} {φ : (Fin n → ℝ) → ℝ} {k : Wit
     (hφ.continuous_fderiv hk).clm_apply continuous_const
   refine E5_eLpNorm_le_of_lintegral hφ.continuous.aestronglyMeasurable
     hc'.aestronglyMeasurable hr0 ?_
-  have hF : Measurable fun x => ‖φ x‖ₑ ^ r := hφ.continuous.measurable.enorm.pow_const r
+  have hF : Measurable fun x => ‖φ x‖ₑ ^ r := hφ.continuous.measurable.eNorm.pow_const r
   have hG : Measurable fun x => ENNReal.ofReal (2 * R + 2) ^ r *
       ‖fderiv ℝ φ x (Pi.single i 1)‖ₑ ^ r :=
-    (hc'.measurable.enorm.pow_const r).const_mul _
+    (hc'.measurable.eNorm.pow_const r).const_mul _
   have key : ∀ x : Fin n → ℝ, ∫⁻ t, ‖φ (update x i t)‖ₑ ^ r ≤
       ∫⁻ t, ENNReal.ofReal (2 * R + 2) ^ r * ‖fderiv ℝ φ (update x i t) (Pi.single i 1)‖ₑ ^ r := by
     intro x
@@ -142,7 +142,7 @@ theorem E5_eLpNorm_le_of_coord {n : ℕ} {φ : (Fin n → ℝ) → ℝ} {k : Wit
       (fun t => (hd _).hasFDerivAt.comp_hasDerivAt t (hasDerivAt_update x i t))
       (hc'.comp hu) (fun t ht => hs _ (by rwa [update_self]))
     have hm : Measurable fun t => ‖fderiv ℝ φ (update x i t) (Pi.single i 1)‖ₑ ^ r :=
-      (hc'.comp hu).measurable.enorm.pow_const r
+      (hc'.comp hu).measurable.eNorm.pow_const r
     rw [lintegral_const_mul _ hm,
       E5_lintegral_rpow_eq (f := fun t => φ (update x i t))
         (hφ.continuous.comp hu).aestronglyMeasurable hr0,
@@ -150,7 +150,7 @@ theorem E5_eLpNorm_le_of_coord {n : ℕ} {φ : (Fin n → ℝ) → ℝ} {k : Wit
         (hc'.comp hu).aestronglyMeasurable hr0,
       ← ENNReal.mul_rpow_of_nonneg _ _ hr0.le]
     exact ENNReal.rpow_le_rpow h1 hr0.le
-  rw [← lintegral_const_mul _ (hc'.measurable.enorm.pow_const r), volume_pi,
+  rw [← lintegral_const_mul _ (hc'.measurable.eNorm.pow_const r), volume_pi,
     lintegral_eq_lmarginal_univ (0 : Fin n → ℝ), lintegral_eq_lmarginal_univ (0 : Fin n → ℝ),
     lmarginal_erase' _ hF (Finset.mem_univ i), lmarginal_erase' _ hG (Finset.mem_univ i)]
   exact lmarginal_mono key 0
@@ -260,21 +260,21 @@ theorem E5_bound {n : ℕ} (i : Fin n) {D : TopologicalSpace.Opens (Fin n → �
       ENNReal.ofReal (2 * R + 2) *
         eLpNorm (⇑w.grad) (ENNReal.ofReal r) (volume.restrict (D : Set (Fin n → ℝ))) := by
   have hv : Continuous fun w : SobolevSpace D r => w.value :=
-    continuous_fst.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtype_val)
+    continuous_fst.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtypeVal)
   have hg : Continuous fun w : SobolevSpace D r => w.grad :=
-    continuous_snd.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtype_val)
+    continuous_snd.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtypeVal)
   have hT : IsClosed {w : SobolevSpace D r | ‖w.value‖ₑ ≤ ENNReal.ofReal (2 * R + 2) * ‖w.grad‖ₑ} :=
-    isClosed_le (continuous_enorm.comp hv)
-      ((ENNReal.continuous_const_mul ENNReal.ofReal_ne_top).comp (continuous_enorm.comp hg))
+    isClosed_le (continuous_eNorm.comp hv)
+      ((ENNReal.continuous_const_mul ENNReal.ofReal_ne_top).comp (continuous_eNorm.comp hg))
   have hsub : (zeroTraceSubspace D r : Set (SobolevSpace D r)) ⊆
       {w : SobolevSpace D r | ‖w.value‖ₑ ≤ ENNReal.ofReal (2 * R + 2) * ‖w.grad‖ₑ} := by
     rw [zeroTraceSubspace, Submodule.topologicalClosure_coe]
     refine closure_minimal (fun v hv => ?_) hT
     have h := E5_test_bound i hR hDR (E5_mem_of_mem_span hv)
     show ‖v.value‖ₑ ≤ ENNReal.ofReal (2 * R + 2) * ‖v.grad‖ₑ
-    rwa [Lp.enorm_def, Lp.enorm_def]
+    rwa [Lp.eNorm_def, Lp.eNorm_def]
   have h : ‖w.value‖ₑ ≤ ENNReal.ofReal (2 * R + 2) * ‖w.grad‖ₑ := hsub hw
-  rwa [Lp.enorm_def, Lp.enorm_def] at h
+  rwa [Lp.eNorm_def, Lp.eNorm_def] at h
 
 end PLaplace
 

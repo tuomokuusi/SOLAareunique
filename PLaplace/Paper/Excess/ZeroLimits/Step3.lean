@@ -188,7 +188,8 @@ private theorem comparison_limsup (P : Problem)
   have hΛ : 0 < Λ := hν.trans hνΛ
   have hb₀ (x : Fin n → ℝ) : 0 ≤ b x := by dsimp [b]; positivity
   have hb : MemLp b (ENNReal.ofReal r) μ := by
-    have h := (Lp.memLp Z.grad).norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := (Lp.memLp Z.grad).norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (by left; exact (ENNReal.ofReal_pos.mpr (by linarith)).ne') (by simp)
     rw [ENNReal.toReal_ofReal (by linarith : 0 ≤ p - 1),
       ← ENNReal.ofReal_div_of_pos (by linarith : 0 < p - 1)] at h
     exact ((memLp_const (1 : ℝ)).add h).const_mul Λ
@@ -637,7 +638,7 @@ theorem lem_zero_limits.step3 {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Ope
         _ ≤ ENNReal.ofReal Λ *
               (eLpNorm (fun _ : Fin n → ℝ => (1 : ℝ)) (ENNReal.ofReal r) μ +
                 eLpNorm (fun x => ‖g x‖ ^ (p - 1)) (ENNReal.ofReal r) μ) := by
-            rw [eLpNorm_const_smul, Real.enorm_of_nonneg hΛ]
+            rw [eLpNorm_const_smul, Real.eNorm_of_nonneg hΛ]
             exact mul_le_mul' le_rfl (eLpNorm_add_le (ENNReal.one_le_ofReal.2 hr.le))
         _ ≤ B := by
             rw [eLpNorm_norm_rpow g hgm hp1, ← ENNReal.ofReal_mul (zero_le_one.trans hr.le)]

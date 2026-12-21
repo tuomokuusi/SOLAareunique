@@ -26,7 +26,7 @@ namespace PLaplace.Paper
 private theorem level_bound {X : Type*} [MeasurableSpace X] {μ : Measure X}
     {f : X → ℝ} {q t : ℝ} (hq : 0 < q) (ht : 0 < t) (hf : MemLp f (ENNReal.ofReal q) μ) :
     μ {x | t ≤ |f x|} ≤ ENNReal.ofReal ((lpNorm f (ENNReal.ofReal q) μ / t) ^ q) := by
-  have h := meas_ge_le_mul_pow_eLpNorm_enorm (f := f) μ
+  have h := meas_ge_le_mul_pow_eLpNorm_eNorm (f := f) μ
     (ENNReal.ofReal_pos.2 hq).ne' ENNReal.ofReal_ne_top
     (ε := ENNReal.ofReal t) (ENNReal.ofReal_pos.2 ht).ne' (fun h => (ENNReal.ofReal_ne_top h).elim)
   have heq : {x | ENNReal.ofReal t ≤ ‖f x‖ₑ} = {x | t ≤ |f x|} := by
@@ -267,7 +267,7 @@ private theorem truncated_level_estimate {ν : ℝ} (hν : 0 < ν) (hp : 0 < p)
         (Real.rpow_nonneg (div_nonneg (mul_nonneg ht.le hM) hν.le) _)
       apply (ENNReal.ofReal_le_ofReal_iff hN).mp
       rw [ofReal_lpNorm hmT, ← eLpNorm_congr_ae he, ENNReal.ofReal_mul hC]
-      rw [← Lp.enorm_def, ← ofReal_norm] at hn
+      rw [← Lp.eNorm_def, ← ofReal_norm] at hn
       exact hn.trans (mul_le_mul_right (ENNReal.ofReal_le_ofReal hzg) _)
     change (lpNorm T (ENNReal.ofReal q) mB / t) ^ q ≤ _
     rw [← truncated_level_power hp hν ht hM hC]
@@ -390,7 +390,7 @@ theorem sosilem.step3 {n : ℕ} (p : ℝ) [Fact (1 ≤ p)] (hp : 2 < p) (hpn : p
   refine ⟨hMp.ae_eq hd, ?_, ?_⟩
   · rw [← eLpNorm_congr_ae hd]
     refine hNorm.trans ?_
-    rw [← MeasureTheory.Lp.enorm_def, ← ofReal_norm, ENNReal.ofReal_mul hC.le]
+    rw [← MeasureTheory.Lp.eNorm_def, ← ofReal_norm, ENNReal.ofReal_mul hC.le]
     exact mul_le_mul_right (ENNReal.ofReal_le_ofReal hmain) _
   · intro m t ht
     have hBr := truncated_level_estimate hb.2.1 hp₀ hmono hC.le hP (hS B) L (Lp m - Lm m)

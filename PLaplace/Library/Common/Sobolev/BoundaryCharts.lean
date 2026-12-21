@@ -104,7 +104,7 @@ theorem hausdorffMeasure_image_le_mul {X Y : Type*} [EMetricSpace X] [Measurable
     (hf : LipschitzOnWith K f S) (d : ℕ) :
     (μHE[d] : Measure Y) (f '' S) ≤ (K : ℝ≥0∞) ^ d * (μHE[d] : Measure X) S := by
   rw [Measure.euclideanHausdorffMeasure_def, Measure.euclideanHausdorffMeasure_def,
-    Measure.smul_apply, Measure.smul_apply, ENNReal.smul_def, ENNReal.smul_def, smul_eq_mul,
+    _root_.smul_apply, _root_.smul_apply, ENNReal.smul_def, ENNReal.smul_def, smul_eq_mul,
     smul_eq_mul, ← mul_assoc, mul_comm ((K : ℝ≥0∞) ^ d), mul_assoc]
   gcongr
   simpa using hf.hausdorffMeasure_image_le (d := (d : ℝ)) (Nat.cast_nonneg d)
@@ -200,7 +200,7 @@ theorem surfaceMeasure_restrict_le_map {k : ℕ} (Ω : TopologicalSpace.Opens (F
       _ = A * len (y - y') := by rw [hι, insertLast_zero_sub, len_insertLast_zero]
   rw [Measure.le_iff]
   intro E hE
-  rw [Measure.restrict_apply hE, Measure.smul_apply, Measure.map_apply hg'm hE,
+  rw [Measure.restrict_apply hE, _root_.smul_apply, Measure.map_apply hg'm hE,
     Measure.restrict_apply' hDm, smul_eq_mul, surfaceMeasure,
     Measure.restrict_apply (hE.inter Ψ.open_target.measurableSet),
     Measure.map_apply (PiLp.continuous_ofLp 2 _).measurable

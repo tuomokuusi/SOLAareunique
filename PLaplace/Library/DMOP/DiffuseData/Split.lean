@@ -106,8 +106,8 @@ theorem DD1_exists_split (Pol : Set X → Prop)
     have h := hmax E hE hEpol
     simp only [SignedMeasure.totalVariation,
       JordanDecomposition.toJordanDecomposition_toSignedMeasure]
-    rw [Measure.add_apply, Measure.restrict_apply hE, Measure.restrict_apply hE,
-      ← Measure.add_apply, ← Set.sdiff_eq]
+    rw [add_apply, Measure.restrict_apply hE, Measure.restrict_apply hE,
+      ← add_apply, ← Set.sdiff_eq]
     exact h
   · exact ((j.mutuallySingular.restrict P).symm.restrict P).symm
   · exact ⟨P, hPm, hPpol, by
@@ -145,8 +145,11 @@ theorem DD1_unique_split (Pol : Set X → Prop)
   have hoff : ∀ (ν : FiniteMeasure X) (E : Set X), (ν : Measure X) Eᶜ = 0 → E ⊆ Q →
       ∀ S, MeasurableSet S → (ν : Measure X).toSignedMeasure (S \ Q) = 0 := by
     intro ν E hν hEQ S hS
+    have hsE : S \ Q ⊆ Eᶜ := by
+      intro x hx hxE
+      exact hx.2 (hEQ hxE)
     rw [Measure.toSignedMeasure_apply_measurable (hS.diff hQm), measureReal_def,
-      measure_mono_null (fun x hx => fun hxE => hx.2 (hEQ hxE)) hν, ENNReal.toReal_zero]
+      measure_mono_null hsE hν, ENNReal.toReal_zero]
   -- diffuse parts vanish on `Q`
   have hon : ∀ ν : SignedMeasure X, (∀ E : Set X, MeasurableSet E → Pol E →
       ν.totalVariation E = 0) → ∀ S, MeasurableSet S → ν (S ∩ Q) = 0 := fun ν hν S hS =>
@@ -196,7 +199,7 @@ theorem existsUnique_capSplit {n : ℕ} (hn : 2 ≤ n) (Ω : TopologicalSpace.Op
       (∀ j, IsPolar p (Subtype.val '' A j)) → IsPolar p (Subtype.val '' ⋃ j, A j) := by
     intro A hA
     rw [Set.image_iUnion]
-    exact le_antisymm ((Capacity.wholeCap_iUnion_le hp _).trans_eq (ENNReal.tsum_eq_zero.2 hA))
+    exact le_antisymm ((Capacity.wholeCap_iUnion_le hp _).trans_eq (tsum_eq_zero_iff.2 hA))
       bot_le
   have hU2 : ∀ E F : Set ↥(Problem.dirichlet.carrier Ω), IsPolar p (Subtype.val '' E) →
       IsPolar p (Subtype.val '' F) → IsPolar p (Subtype.val '' (E ∪ F)) := by

@@ -108,7 +108,7 @@ private theorem signed {α : Type*} [MeasurableSpace α] {μ : Measure α}
       ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     apply lintegral_mono_ae
     filter_upwards [ht N] with x hx
-    rw [Real.enorm_eq_ofReal_abs, abs_mul]
+    rw [Real.eNorm_eq_ofReal_abs, abs_mul]
     by_cases h : x ∈ K
     · rw [Set.indicator_of_mem h] at hx ⊢
       rw [← ENNReal.ofReal_mul hM]
@@ -119,19 +119,19 @@ private theorem signed {α : Type*} [MeasurableSpace α] {μ : Measure α}
   rw [mul_zero] at hl
   constructor
   · filter_upwards [hl.eventually (gt_mem_nhds (show (0 : ℝ≥0∞) < ∞ by simp))] with N hN
-    refine ⟨hm N, hasFiniteIntegral_iff_enorm.mpr ((hb N).trans_lt ?_)⟩
+    refine ⟨hm N, hasFiniteIntegral_iff_eNorm.mpr ((hb N).trans_lt ?_)⟩
     rw [mul_left_comm] at hN
     rcases ENNReal.mul_lt_top_iff.mp hN with h | h | h
     · exact h.2
     · exact ((ENNReal.ofReal_pos.mpr (one_div_pos.mpr (zero_lt_one.trans_le N.2))).ne' h).elim
     · rw [h]; exact ENNReal.zero_lt_top
-  · apply tendsto_zero_iff_enorm_tendsto_zero.mpr
+  · apply tendsto_zero_iff_eNorm_tendsto_zero.mpr
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hl (fun _ => zero_le)
     intro N
     dsimp only
-    rw [enorm_mul, Real.enorm_of_nonneg (one_div_nonneg.mpr (zero_lt_one.trans_le N.2).le),
+    rw [eNorm_mul, Real.eNorm_of_nonneg (one_div_nonneg.mpr (zero_lt_one.trans_le N.2).le),
       mul_left_comm (ENNReal.ofReal M)]
-    exact mul_le_mul_right ((enorm_integral_le_lintegral_enorm _).trans (hb N)) _
+    exact mul_le_mul_right ((eNorm_integral_le_lintegral_eNorm _).trans (hb N)) _
 
 private theorem pointwise (hp : 2 < p) {ν Λ : ℝ} (hν : 0 < ν) (hνΛ : ν < Λ)
     {x : Fin n → ℝ}

@@ -118,7 +118,8 @@ theorem eq_sc_R.bounded {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ))
       (aestronglyMeasurable_caratheodory_comp hcenter.1 hZ.aestronglyMeasurable)
   let M : (Fin n → ℝ) → ℝ := fun x => ‖H x‖ ^ (p - 1)
   have hM : MemLp M (ENNReal.ofReal q) μ := by
-    have h := hHp.norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := hHp.norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (Or.inl (by positivity)) ENNReal.ofReal_ne_top
     rwa [ENNReal.toReal_ofReal hr.le, ← ENNReal.ofReal_div_of_pos hr] at h
   have hC : 0 ≤ C_P := zero_le_one.trans hcenter.2.1
   have hmajorant : ∀ᵐ x ∂μ, ‖F x‖ ≤ C_P * M x := by
@@ -138,7 +139,7 @@ theorem eq_sc_R.bounded {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ))
       (eLpNorm F (ENNReal.ofReal q) μ).toReal ≤ lpNorm (C_P • M) (ENNReal.ofReal q) μ :=
         ENNReal.toReal_mono hCM.eLpNorm_ne_top (eLpNorm_mono_ae_real hFm hmajorant)
       _ = C_P * lpNorm H (ENNReal.ofReal p) μ ^ (p - 1) := by
-        rw [lpNorm_const_smul, coe_nnnorm, Real.norm_of_nonneg hC]
+        rw [lpNorm_const_smul, coe_nnNorm, Real.norm_of_nonneg hC]
         simp only [← toReal_eLpNorm, M]
         rw [eLpNorm_norm_rpow H hHp.aestronglyMeasurable hr, hq_mul, ← ENNReal.toReal_rpow]
   let B : E →L[ℝ] E →L[ℝ] ℝ := innerSL ℝ

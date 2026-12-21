@@ -115,15 +115,16 @@ private theorem fatou_grad {f : X → E₂} (hf : AEStronglyMeasurable f mΩ)
   have h : ∫⁻ x, ‖f x‖ₑ ^ p ∂mΩ ≤ ENNReal.ofReal A := by
     refine le_trans (le_of_eq ?_) ((lintegral_liminf_le' (u := atTop)
       (f := fun i x => ‖z i x‖ₑ ^ p)
-      (fun i => (Lp.aestronglyMeasurable (z i)).enorm.pow_const p)).trans ?_)
+      (fun i => (Lp.aestronglyMeasurable (z i)).eNorm.pow_const p)).trans ?_)
     · refine lintegral_congr_ae ?_
       filter_upwards [ht] with x hx
       exact (((ENNReal.continuous_rpow_const (y := p)).tendsto _).comp
-        ((continuous_enorm.tendsto _).comp hx)).liminf_eq.symm
+        ((continuous_eNorm.tendsto _).comp hx)).liminf_eq.symm
     · refine liminf_le_of_frequently_le' (Frequently.of_forall fun i => ?_)
       rw [← ofReal_Lp_norm_rpow Fact.out]
       exact ENNReal.ofReal_le_ofReal (hb i)
-  rw [memLp_iff, eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hp0).ne'
+  apply (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr hp0)).2
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr hp0).ne'
     ENNReal.ofReal_ne_top hf, ENNReal.toReal_ofReal hp0.le]
   exact (ENNReal.rpow_le_rpow h (by positivity)).trans_lt
     (lt_top_iff_ne_top.mpr (ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top))

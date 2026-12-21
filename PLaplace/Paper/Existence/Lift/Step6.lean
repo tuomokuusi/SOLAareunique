@@ -72,7 +72,7 @@ private theorem tube_estimate (hp : 1 < p)
   rw [← setIntegral_eq_integral_of_ae_compl_eq_zero he, ← Real.norm_eq_abs]
   refine (norm_integral_le_lintegral_norm _).trans ?_
   simp_rw [ofReal_norm]
-  rw [← eLpNorm_one_eq_lintegral_enorm (hi.restrict (s := U)).aestronglyMeasurable]
+  rw [← eLpNorm_one_eq_lintegral_eNorm (hi.restrict (s := U)).aestronglyMeasurable]
   have hle := (eLpNorm_dot_le (p := ENNReal.ofReal (p / (p - 1))) (q := ENNReal.ofReal p)
     (hf.restrict (s := U)) hd.aestronglyMeasurable.restrict).trans
       (mul_le_mul' (mul_le_mul' le_rfl hF) hD)

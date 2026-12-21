@@ -57,10 +57,10 @@ theorem RR1_integrable_mul {ν : Measure X} {g : X → ℝ} (hg : Integrable g �
   LinearMap.mkContinuous
     { toFun := fun ψ => ∫ y, g y * ψ y ∂ν
       map_add' := fun ψ φ => by
-        simp only [ZeroAtInftyContinuousMap.add_apply, mul_add]
+        simp only [add_apply, mul_add]
         exact integral_add (RR1_integrable_mul hg ψ) (RR1_integrable_mul hg φ)
       map_smul' := fun c ψ => by
-        simp only [ZeroAtInftyContinuousMap.smul_apply, smul_eq_mul, RingHom.id_apply]
+        simp only [smul_apply, smul_eq_mul, RingHom.id_apply]
         rw [← integral_const_mul]
         congr 1
         ext y
@@ -159,7 +159,7 @@ theorem uniformMass_of_densityWeakStar {n : ℕ} (Ω : TopologicalSpace.Opens (F
   obtain ⟨-, -⟩ := hμ
   have hmeas : MeasurableSet (Problem.dirichlet.carrier Ω) := Ω.isOpen.measurableSet
   have hcont : ∀ j, Continuous fun y : ↥(Problem.dirichlet.carrier Ω) => g j y := fun j =>
-    (hgt j).1.continuous.comp continuous_subtype_val
+    (hgt j).1.continuous.comp continuous_subtypeVal
   have hsupp : ∀ j, HasCompactSupport fun y : ↥(Problem.dirichlet.carrier Ω) => g j y := by
     intro j
     obtain ⟨-, hcs, hsub⟩ := hgt j

@@ -43,8 +43,8 @@ theorem DE1_capDecomp_of_diffuse {n : ℕ} {p : ℝ} [Fact (1 ≤ p)] (hp : 1 < 
   · simp only [FiniteMeasure.toMeasure_zero, Measure.toSignedMeasure_zero, add_zero, sub_zero]
   · rw [FiniteMeasure.toMeasure_zero]
     exact MeasureTheory.Measure.MutuallySingular.zero_left
-  · rw [FiniteMeasure.toMeasure_zero, Measure.coe_zero, Pi.zero_apply]
-  · rw [FiniteMeasure.toMeasure_zero, Measure.coe_zero, Pi.zero_apply]
+  · rw [FiniteMeasure.toMeasure_zero, FunLike.coe_zero, Pi.zero_apply]
+  · rw [FiniteMeasure.toMeasure_zero, FunLike.coe_zero, Pi.zero_apply]
 
 /-- `T_k t = t` for `|t| ≤ k`. -/
 theorem DE1_trunc_of_abs_le {k : ℝ} (hk : 0 < k) {t : ℝ} (ht : |t| ≤ k) : trunc k hk t = t := by
@@ -109,12 +109,12 @@ theorem DE1_integral_density {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → �
       ∫ x in (Ω : Set (Fin n → ℝ)), (ρ x : ℝ) * φ x := by
   have hm : MeasurableSet (Problem.dirichlet.carrier Ω) := Ω.isOpen.measurableSet
   have hρ' : Measurable fun x : ↥(Problem.dirichlet.carrier Ω) => ρ (x : Fin n → ℝ) :=
-    hρ.comp measurable_subtype_coe
+    hρ.comp measurable_subtypeVal
   rw [integral_withDensity_eq_integral_smul hρ']
   have e : volume.restrict (Ω : Set (Fin n → ℝ)) =
       (volume.comap (Subtype.val : ↥(Problem.dirichlet.carrier Ω) → (Fin n → ℝ))).map
-        Subtype.val := (map_comap_subtype_coe hm volume).symm
-  rw [e, (MeasurableEmbedding.subtype_coe hm).integral_map]
+        Subtype.val := (map_comap_subtypeVal hm volume).symm
+  rw [e, (MeasurableEmbedding.subtypeVal hm).integral_map]
   simp only [NNReal.smul_def, smul_eq_mul]
 
 /-- The density measure `ρ dx` on the carrier is finite when `ρ ∈ L¹(Ω)`. -/
@@ -128,9 +128,9 @@ theorem DE1_isFiniteMeasure_density {n : ℕ} {Ω : TopologicalSpace.Opens (Fin 
   refine isFiniteMeasure_withDensity ?_
   have e : volume.restrict (Ω : Set (Fin n → ℝ)) =
       (volume.comap (Subtype.val : ↥(Problem.dirichlet.carrier Ω) → (Fin n → ℝ))).map
-        Subtype.val := (map_comap_subtype_coe hm volume).symm
+        Subtype.val := (map_comap_subtypeVal hm volume).symm
   have h := hint.hasFiniteIntegral
-  rw [HasFiniteIntegral, e, (MeasurableEmbedding.subtype_coe hm).lintegral_map] at h
+  rw [HasFiniteIntegral, e, (MeasurableEmbedding.subtypeVal hm).lintegral_map] at h
   refine ne_of_lt (lt_of_le_of_lt (le_of_eq ?_) h)
   refine lintegral_congr fun x => ?_
   simp
@@ -219,7 +219,7 @@ theorem DE1_density_action {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ
             (fun x => (ρ (x : Fin n → ℝ) : ENNReal))) =
         ∫ x in (Ω : Set (Fin n → ℝ)), (ρ x : ℝ) * φ x := by
   have := DE1_isFiniteMeasure_density ρ hint
-  refine ⟨Integrable.of_bound ((hφ.comp continuous_subtype_val).aestronglyMeasurable) C
+  refine ⟨Integrable.of_bound ((hφ.comp continuous_subtypeVal).aestronglyMeasurable) C
       (Eventually.of_forall fun x => by
         rw [Real.norm_eq_abs]
         exact hC _), ?_, DE1_integral_density ρ hρ φ⟩
@@ -245,7 +245,7 @@ theorem DE1_volume_eq_zero_of_isPolar {n : ℕ} {p : ℝ} [Fact (1 ≤ p)] {E : 
     rw [hμT, TopologicalSpace.Opens.coe_top, Measure.restrict_univ]
   set I := ∫⁻ x, ‖w.value x‖ₑ ^ p ∂μT with hI
   have hnorm : ENNReal.ofReal (‖w.value‖ ^ p) = I := by
-    have h := eLpNorm_eq_lintegral_rpow_enorm_toReal (f := ⇑w.value) (μ := μT)
+    have h := eLpNorm_eq_lintegral_rpow_eNorm_toReal (f := ⇑w.value) (μ := μT)
       (ENNReal.ofReal_pos.2 hp0).ne' ENNReal.ofReal_ne_top (Lp.aestronglyMeasurable _)
     rw [ENNReal.toReal_ofReal hp0.le] at h
     have hfin : I ≠ ⊤ := by
@@ -359,7 +359,7 @@ theorem DE1_densityMeasure_polar {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n �
       Measure ↥(Problem.dirichlet.carrier Ω)) E = 0 := by
   have hm : MeasurableSet (Problem.dirichlet.carrier Ω) := Ω.isOpen.measurableSet
   have h0 : (volume.comap (Subtype.val : ↥(Problem.dirichlet.carrier Ω) → (Fin n → ℝ))) E = 0 := by
-    rw [(MeasurableEmbedding.subtype_coe hm).comap_apply]
+    rw [(MeasurableEmbedding.subtypeVal hm).comap_apply]
     exact DE1_volume_eq_zero_of_isPolar hpol
   exact withDensity_absolutelyContinuous _ _ h0
 
@@ -399,11 +399,11 @@ theorem DE1_capDecomp_approx {n : ℕ} {p : ℝ} [Fact (1 ≤ p)] (hp : 1 < p)
           Measure ↥(Problem.dirichlet.carrier Ω)).toSignedMeasure).variation +
         (((DE1_densityMeasure ρM hiM : FiniteMeasure ↥(Problem.dirichlet.carrier Ω)) :
           Measure ↥(Problem.dirichlet.carrier Ω)).toSignedMeasure).variation) E := by
-        rw [Measure.add_apply, Measure.add_apply, Measure.add_apply]
+        rw [_root_.add_apply, _root_.add_apply, _root_.add_apply]
         gcongr
         exact VectorMeasure.variation_add_le _
     _ = 0 := by
-        rw [Measure.add_apply, Measure.add_apply, Measure.variation_toSignedMeasure,
+        rw [_root_.add_apply, _root_.add_apply, Measure.variation_toSignedMeasure,
           Measure.variation_toSignedMeasure, hd0, DE1_densityMeasure_polar ρP hiP hpol,
           DE1_densityMeasure_polar ρM hiM hpol]
         simp
@@ -423,11 +423,11 @@ theorem DE1_totalVariation_approx_le {n : ℕ} {Ω : TopologicalSpace.Opens (Fin
         VectorMeasure.variation_sub_le _
     _ ≤ (μd.variation + ((P : Measure ↥(Problem.dirichlet.carrier Ω)).toSignedMeasure).variation +
         ((M : Measure ↥(Problem.dirichlet.carrier Ω)).toSignedMeasure).variation) E := by
-        rw [Measure.add_apply, Measure.add_apply, Measure.add_apply]
+        rw [_root_.add_apply, _root_.add_apply, _root_.add_apply]
         gcongr
         exact VectorMeasure.variation_add_le _
     _ = _ := by
-        rw [Measure.add_apply, Measure.add_apply, Measure.variation_toSignedMeasure,
+        rw [_root_.add_apply, _root_.add_apply, Measure.variation_toSignedMeasure,
           Measure.variation_toSignedMeasure]
 
 /-- The positive density of the `j`-th approximate datum: `ρ + (T_{j+1} f - f)⁺`. -/
@@ -637,10 +637,10 @@ theorem DE1_densityMeasure_univ {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n �
     (fun x => (ρ (x : Fin n → ℝ) : ENNReal))) Set.univ = _
   have e : volume.restrict (Ω : Set (Fin n → ℝ)) =
       (volume.comap (Subtype.val : ↥(Problem.dirichlet.carrier Ω) → (Fin n → ℝ))).map
-        Subtype.val := (map_comap_subtype_coe hm volume).symm
+        Subtype.val := (map_comap_subtypeVal hm volume).symm
   rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     ofReal_integral_eq_lintegral_ofReal hint (Eventually.of_forall fun x => (ρ x).2), e,
-    (MeasurableEmbedding.subtype_coe hm).lintegral_map]
+    (MeasurableEmbedding.subtypeVal hm).lintegral_map]
   simp
 
 /-- Pointwise bound of the approximate densities: `dP_j, dM_j ≤ ρ + 2|f|`. -/

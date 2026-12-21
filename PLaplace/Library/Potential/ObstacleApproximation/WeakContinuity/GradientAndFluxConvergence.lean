@@ -206,7 +206,7 @@ theorem OA3_gradConv {n : ℕ} {D : TopologicalSpace.Opens (Fin n → ℝ)}
     rwa [ENNReal.div_top] at this
   obtain ⟨k, hk, hk0⟩ := ((hlimk.eventually (gt_mem_nhds hτ2)).and (eventually_gt_atTop 0)).exists
   have hcheb : volume.restrict (D : Set (Fin n → ℝ)) {x | (k : ℝ≥0∞) ≤ ‖U x‖ₑ} ≤ τ / 2 :=
-    (meas_ge_le_lintegral_div hUm.enorm (by exact_mod_cast hk0.ne') (ENNReal.natCast_ne_top k)).trans
+    (meas_ge_le_lintegral_div hUm.eNorm (by exact_mod_cast hk0.ne') (ENNReal.natCast_ne_top k)).trans
       hk.le
   filter_upwards [(ENNReal.tendsto_nhds_zero.1 ((tendstoInMeasure_iff_norm.1 (hcap k)) δ hδ))
     (τ / 2) hτ2] with j hj
@@ -221,7 +221,7 @@ theorem OA3_gradConv {n : ℕ} {D : TopologicalSpace.Opens (Fin n → ℝ)}
     · exact Or.inr hc
     · left
       have hlt : |U x| < (k : ℝ) := by
-        rw [not_le, Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_natCast,
+        rw [not_le, Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_natCast,
           ENNReal.ofReal_lt_ofReal_iff (by exact_mod_cast hk0)] at hc
         exact hc
       have hu : u x < ((k : ℝ) : EReal) := by
@@ -309,7 +309,7 @@ theorem OA3_fluxConv {n : ℕ} {Q D : TopologicalSpace.Opens (Fin n → ℝ)}
         _ = c * ‖G j x‖ ^ s0 := by
             rw [Real.mul_rpow (Nat.cast_nonneg n) (norm_nonneg _), hc_def]
             ring
-    rw [ENNReal.toReal_ofReal hr0.le, Real.enorm_of_nonneg hl0,
+    rw [ENNReal.toReal_ofReal hr0.le, Real.eNorm_of_nonneg hl0,
       ENNReal.ofReal_rpow_of_nonneg hl0 hr0.le, ← ofReal_norm,
       ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hs00.le, ← ENNReal.ofReal_mul hc0]
     exact ENNReal.ofReal_le_ofReal hreal
@@ -320,7 +320,7 @@ theorem OA3_fluxConv {n : ℕ} {Q D : TopologicalSpace.Opens (Fin n → ℝ)}
       ((((ENNReal.ofReal c * M) ^ (1 / (ENNReal.ofReal r).toReal)).toNNReal : NNReal) :
         ℝ≥0∞) := by
     intro j
-    rw [ENNReal.coe_toNNReal hfinC, eLpNorm_eq_lintegral_rpow_enorm_toReal
+    rw [ENNReal.coe_toNNReal hfinC, eLpNorm_eq_lintegral_rpow_eNorm_toReal
       (by simpa using hr0) ENNReal.ofReal_ne_top
       (PLaplace.continuous_len.comp_aestronglyMeasurable (hFm j))]
     refine ENNReal.rpow_le_rpow ?_ (by positivity)
@@ -382,14 +382,14 @@ theorem OA3_fluxConv {n : ℕ} {Q D : TopologicalSpace.Opens (Fin n → ℝ)}
     rwa [mul_zero] at this
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hT' (fun _ => zero_le)
     fun j => ?_
-  rw [edist_eq_enorm_sub, ← integral_sub (hintD _ (hFm j) (hFj j).2) (hintD _ hFu.1 hFu.2)]
-  refine (enorm_integral_le_lintegral_enorm _).trans ?_
+  rw [eDist_eq_eNorm_sub, ← integral_sub (hintD _ (hFm j) (hFj j).2) (hintD _ hFu.1 hFu.2)]
+  refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
   have hlm : AEStronglyMeasurable (fun x => len (b x (G j x) - b x (Gu x)))
       (volume.restrict (D : Set (Fin n → ℝ))) :=
     PLaplace.continuous_len.comp_aestronglyMeasurable ((hFm j).sub hFu.1)
-  rw [eLpNorm_one_eq_lintegral_enorm hlm, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  rw [eLpNorm_one_eq_lintegral_eNorm hlm, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine lintegral_mono fun x => ?_
-  rw [OA3_sub_dot, Real.enorm_eq_ofReal_abs, Real.enorm_of_nonneg (PLaplace.len_nonneg _),
+  rw [OA3_sub_dot, Real.eNorm_eq_ofReal_abs, Real.eNorm_of_nonneg (PLaplace.len_nonneg _),
     ← ENNReal.ofReal_mul hcφ0]
   exact ENNReal.ofReal_le_ofReal (hdotb _ x)
 

@@ -97,7 +97,7 @@ theorem A5_measure_lowDensity_eq_zero {n : ℕ} (Ξ : Measure (Fin n → ℝ)) {
     exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) η.2
   calc Ξ S ≤ ∑' j, Ξ (A j ∩ S) := (measure_mono hSA).trans (measure_iUnion_le _)
     _ ≤ ∑' j, (K : ℝ≥0∞) * (⨆ x ∈ A j, ⨆ y ∈ A j, ENNReal.ofReal (len (x - y))) ^ s :=
-        ENNReal.tsum_le_tsum fun j => A5_measure_inter_le_of_diam Ξ hs ENNReal.coe_ne_top
+        tsum_le_tsum fun j => A5_measure_inter_le_of_diam Ξ hs ENNReal.coe_ne_top
           (A j) S (fun _ hx => hx.2) (by rw [ENNReal.ofReal_coe_nnreal]; exact hdiam j)
     _ = (K : ℝ≥0∞) * ∑' j, (⨆ x ∈ A j, ⨆ y ∈ A j, ENNReal.ofReal (len (x - y))) ^ s :=
         ENNReal.tsum_mul_left

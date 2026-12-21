@@ -67,7 +67,7 @@ proof.
 | Proposition 4.1 | `ratiop` | [`PLaplace.Paper.ratiop`](../PLaplace/Paper/Ratio/Ratiop.lean#L48) | |
 | Proposition 4.2 | `localprop` | [`PLaplace.Paper.localprop`](../PLaplace/Paper/Ratio/Localprop.lean#L154) | |
 | (5.1) | `eq:pure-eq` | [`PLaplace.Paper.IsPureEnergySolution`](../PLaplace/Paper/Pure/PureEq.lean#L46) | Deviation 26. |
-| Lemma 5.1 | `stablem` | [`PLaplace.Paper.stablem`](../PLaplace/Paper/Pure/Stablem.lean#L256) | |
+| Lemma 5.1 | `stablem` | [`PLaplace.Paper.stablem`](../PLaplace/Paper/Pure/Stablem.lean#L257) | |
 | Lemma 5.2 | `lem:compact` | [`PLaplace.Paper.lem_compact`](../PLaplace/Paper/Pure/Compact.lean#L46) | Deviation 27. |
 | Lemma 5.3 | `lem:Jh` | [`PLaplace.Paper.lem_Jh`](../PLaplace/Paper/Pure/LemJh.lean#L451) | |
 | Lemma 5.4 | `lem:dual-approx` | [`PLaplace.Paper.lem_dual_approx`](../PLaplace/Paper/Pure/DualApprox.lean#L88) | |

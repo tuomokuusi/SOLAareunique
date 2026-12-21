@@ -106,12 +106,12 @@ private theorem construct
         ∫⁻ x in K ∩ {x | ratioS v₁ v₂ cStar x < 2 * N},
           ENNReal.ofReal (ratioGradSum H₁ H₂ x ^ p) := by
     have hs : MeasurableSet {z : ↥Q' × unitInterval | (z.1 : Fin n → ℝ) ∈ K} :=
-      hK.measurableSet.preimage (measurable_subtype_coe.comp measurable_fst)
+      hK.measurableSet.preimage (measurable_subtypeVal.comp measurable_fst)
     unfold π
     rw [Measure.map_apply_of_aemeasurable hG' hs]
     have he : G ⁻¹' {z | (z.1 : Fin n → ℝ) ∈ K} =ᵐ[μ.withDensity w] K := by
       filter_upwards [(withDensity_absolutelyContinuous μ w).ae_le hmem] with x hx
-      change ((F x : Fin n → ℝ) ∈ K) = (x ∈ K)
+      change (F x : Fin n → ℝ) ∈ K ↔ x ∈ K
       simp only [F, dite_eq_left hx]
     rw [measure_congr he, withDensity_apply _ hK.measurableSet,
       ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
@@ -130,10 +130,11 @@ private theorem construct
     constructor
     intro K hK
     let B := (fun z : ↥Q' × unitInterval => (z.1 : Fin n → ℝ)) '' K
-    have hB : IsCompact B := hK.image (continuous_subtype_val.comp continuous_fst)
+    have hB : IsCompact B := hK.image (continuous_subtypeVal.comp continuous_fst)
     obtain ⟨C, hC⟩ := lem_setup.band_energy Q p hp hpn b I hI mSeq vSeq v₁ v₂ H₁ H₂
       Q' u₁ u₂ cStar hset B hB (by rintro _ ⟨z, _, rfl⟩; exact z.1.2)
-    exact (measure_mono (fun z hz => show (z.1 : Fin n → ℝ) ∈ B from ⟨z, hz, rfl⟩)).trans_lt
+    exact (measure_mono (fun z hz => show (z.1 : Fin n → ℝ) ∈ B from
+      Set.mem_image_of_mem _ hz)).trans_lt
       ((bound B hB).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
         ((hC N N.2).trans_lt ENNReal.ofReal_lt_top)))
   have ht : ∀ᵐ x ∂μ, w x < ∞ := Eventually.of_forall fun _ => ENNReal.ofReal_lt_top
@@ -156,7 +157,7 @@ private theorem construct
       integral_withDensity_eq_integral_toReal_smul₀ hw ht]
     exact congrArg _ (integral_congr_ae (he φ))
   · intro K hK _
-    rw [Measure.smul_apply, smul_eq_mul, show Λ / (N : ℝ) = 1 / (N : ℝ) * Λ by ring,
+    rw [smul_apply, smul_eq_mul, show Λ / (N : ℝ) = 1 / (N : ℝ) * Λ by ring,
       ENNReal.ofReal_mul (by positivity), mul_assoc]
     exact mul_le_mul_right (bound K hK) _
 
@@ -209,13 +210,21 @@ theorem step1
     have hcompact (K : Set (↥Q' × unitInterval)) (hK : IsCompact K) :
         ∃ M : NNReal, ∀ j, π (s j) K ≤ (M : ℝ≥0∞) := by
       let B := (fun z : ↥Q' × unitInterval => (z.1 : Fin n → ℝ)) '' K
-      have hB : IsCompact B := hK.image (continuous_subtype_val.comp continuous_fst)
-      have hq : B ⊆ (Q' : Set (Fin n → ℝ)) := by rintro _ ⟨z, _, rfl⟩; exact z.1.2
+      have hB : IsCompact B := hK.image (continuous_subtypeVal.comp continuous_fst)
+      have hq : B ⊆ (Q' : Set (Fin n → ℝ)) := by
+        intro x hx
+        rcases hx with ⟨z, hz, rfl⟩
+        exact z.1.2
       obtain ⟨C, hC⟩ := lem_setup.band_energy Q p hp hpn b I hI mSeq vSeq v₁ v₂ H₁ H₂
         Q' u₁ u₂ cStar hset B hB hq
       refine ⟨(Λ * C).toNNReal, fun j => ?_⟩
       have hN : 0 < (s j : ℝ) := zero_lt_one.trans_le (s j).2
-      apply (measure_mono (fun z hz => show (z.1 : Fin n → ℝ) ∈ B from ⟨z, hz, rfl⟩)).trans
+      have hsubset : K ⊆ {z : ↥Q' × unitInterval | (z.1 : Fin n → ℝ) ∈ B} := by
+        intro z hz
+        change (z.1 : Fin n → ℝ) ∈ (fun z : ↥Q' × unitInterval =>
+          (z.1 : Fin n → ℝ)) '' K
+        exact Set.mem_image_of_mem _ hz
+      apply (measure_mono hsubset).trans
       apply (hb (s j) B hB hq).trans
       apply (mul_le_mul_right (hC (s j) (s j).2) _).trans
       rw [← ENNReal.ofReal_mul (by positivity), show Λ / (s j : ℝ) * (C * s j) = Λ * C by

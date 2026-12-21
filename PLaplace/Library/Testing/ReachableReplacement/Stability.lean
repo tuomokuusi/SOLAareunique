@@ -211,11 +211,11 @@ theorem RR5_tendsto_grad {n : ℕ} {μ : Measure (Fin n → ℝ)} {p : ℝ} [Fac
       have h1 : (⇑(Z j) - ⇑(0 : Lp ℝ (ENNReal.ofReal 1) μ)) =ᵐ[μ] δ j := by
         filter_upwards [(hδm j).coeFn_toLp, Lp.coeFn_zero ℝ (ENNReal.ofReal 1) μ] with x h1 h2
         rw [Pi.sub_apply, h1, h2, Pi.zero_apply, sub_zero]
-      rw [eLpNorm_congr_ae h1, ENNReal.ofReal_one, eLpNorm_one_eq_lintegral_enorm (hint j).1,
+      rw [eLpNorm_congr_ae h1, ENNReal.ofReal_one, eLpNorm_one_eq_lintegral_eNorm (hint j).1,
         ofReal_integral_eq_lintegral_ofReal (hint j) (hδ0 j)]
       refine lintegral_congr_ae ?_
       filter_upwards [hδ0 j] with x hx
-      exact Real.enorm_eq_ofReal hx
+      exact Real.eNorm_eq_ofReal hx
     have h := ENNReal.tendsto_ofReal hd
     rw [ENNReal.ofReal_zero] at h
     exact h.congr fun j => (e j).symm

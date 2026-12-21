@@ -90,7 +90,7 @@ theorem A13_enorm_mul_rpow_le_eLpNorm_sub {α : Type*} [MeasurableSpace α]
       ext x
       simp only [Pi.neg_apply]
       ring
-    rwa [enorm_neg, hfun, eLpNorm_neg] at h
+    rwa [eNorm_neg, hfun, eLpNorm_neg] at h
 
 end A13Helpers
 
@@ -143,7 +143,7 @@ theorem eq_sobolev.zero_median_of_inputs
   have h := A13_enorm_mul_rpow_le_eLpNorm_sub hfin (Lp.stronglyMeasurable w.value).measurable hq
     h1 h2 ((volume.real (Ω : Set (Fin n → ℝ)))⁻¹ * ∫ y in (Ω : Set (Fin n → ℝ)), w.value y)
   refine le_trans (le_of_eq ?_) h
-  rw [ENNReal.ofReal_mul (abs_nonneg _), ← Real.enorm_eq_ofReal_abs,
+  rw [ENNReal.ofReal_mul (abs_nonneg _), ← Real.eNorm_eq_ofReal_abs,
     ← ENNReal.ofReal_rpow_of_nonneg (by positivity) (one_div_pos.mpr hq).le,
     ENNReal.ofReal_div_of_pos two_pos, ENNReal.ofReal_ofNat, hU, measureReal_def,
     ENNReal.ofReal_toReal (hU ▸ hfin)]

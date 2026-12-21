@@ -248,7 +248,7 @@ theorem RR4_Lp_norm_le_add {α E : Type*} [MeasurableSpace α] {μ : Measure α}
       ENNReal.ofReal c * eLpNorm (⇑h) (ENNReal.ofReal r) μ := by
     have e : (fun x => c * ‖h x‖) = c • fun x => ‖h x‖ := rfl
     rw [e, eLpNorm_const_smul, eLpNorm_norm _ (Lp.aestronglyMeasurable h),
-      Real.enorm_eq_ofReal hc]
+      Real.eNorm_eq_ofReal hc]
   rw [h3, eLpNorm_norm _ (Lp.aestronglyMeasurable g)] at h2
   have h4 := h1.trans h2
   rw [Lp.norm_def, Lp.norm_def, Lp.norm_def]
@@ -293,7 +293,7 @@ theorem RR4_integrable_dot_bdd {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
 @[expose] noncomputable def RR4_testC0 {Ω : TopologicalSpace.Opens (Fin n → ℝ)} (φ : (Fin n → ℝ) → ℝ)
     (hφ : Problem.dirichlet.IsSmoothTest Ω φ) : C₀(↥(Problem.dirichlet.carrier Ω), ℝ) where
   toFun := fun x => φ x
-  continuous_toFun := hφ.1.continuous.comp continuous_subtype_val
+  continuous_toFun := hφ.1.continuous.comp continuous_subtypeVal
   zero_at_infty' := by
     have hψcs : HasCompactSupport (fun x : Problem.dirichlet.carrier Ω => φ x) := by
       have hT : IsCompact (Subtype.val ⁻¹' tsupport φ : Set (Problem.dirichlet.carrier Ω)) := by
@@ -301,7 +301,7 @@ theorem RR4_integrable_dot_bdd {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
         convert hφ.2.1.isCompact using 1
         exact Set.inter_eq_right.2 hφ.2.2
       exact hT.of_isClosed_subset (isClosed_tsupport _)
-        (tsupport_comp_subset_preimage φ continuous_subtype_val)
+        (tsupport_comp_subset_preimage φ continuous_subtypeVal)
     exact hψcs.is_zero_at_infty
 
 theorem RR4_testC0_apply {Ω : TopologicalSpace.Opens (Fin n → ℝ)} (φ : (Fin n → ℝ) → ℝ)
@@ -524,7 +524,7 @@ theorem RR4_flux_tendsto {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
         (volume.restrict (Ω : Set (Fin n → ℝ)))).toReal =
       ∫ x in (Ω : Set (Fin n → ℝ)), len (a x (WithLp.ofLp ((Z j : SobolevSpace Ω p).grad x)) -
         a x (WithLp.ofLp ((W : SobolevSpace Ω p).grad x))) := by
-    rw [eLpNorm_one_eq_lintegral_enorm hlenm, ← integral_norm_eq_lintegral_enorm hlenm]
+    rw [eLpNorm_one_eq_lintegral_eNorm hlenm, ← integral_norm_eq_lintegral_eNorm hlenm]
     simp only [norm_len]
   rw [e, ← integral_const_mul]
   refine norm_integral_le_of_norm_le ?_ ?_

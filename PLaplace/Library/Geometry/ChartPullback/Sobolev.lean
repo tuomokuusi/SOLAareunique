@@ -45,7 +45,7 @@ The proof works on the frozen graph `W^{1,r} ⊆ Lʳ × Lʳ(ℝⁿ)`:
   follow by Meyers–Serrin density (smooth density on open sets) and closedness of the graph in the Sobolev graph norm.
 * `X3_pull_pull_symm`: the pullbacks by `Ψ` and `Ψ.symm` are mutually inverse (inverse identity
   `DΨ⁻¹(Ψ y) DΨ(y) = 1` from the bi-Lipschitz chart estimates, `Ψ.symm (Ψ y) = y` on the source);
-  `ContinuousLinearEquiv.equivOfInverse` assembles the isomorphism.
+  the inverse identities assemble the isomorphism.
 
 The constant is `C = 1 + max ((1 + L₁) (n! L₂ⁿ)^{1/r}) ((1 + L₂) (n! L₁ⁿ)^{1/r})`, symmetric in
 the two directions, as the statement's `∃ C` allows.
@@ -389,8 +389,8 @@ theorem X3_eLpNorm_comp_le {E : Type*} [NormedAddCommGroup E]
       ENNReal.ofReal (n.factorial * (L₂ : ℝ) ^ n) ^ (1 / r) *
         eLpNorm a (ENNReal.ofReal r) (volume.restrict Ψ.target) := by
   have hp0 : ENNReal.ofReal r ≠ 0 := (ENNReal.ofReal_pos.2 hr).ne'
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top hc,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top ha.aestronglyMeasurable,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top hc,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top ha.aestronglyMeasurable,
     ENNReal.toReal_ofReal hr.le,
     ← ENNReal.mul_rpow_of_nonneg _ _ (by positivity : (0 : ℝ) ≤ 1 / r)]
   exact ENNReal.rpow_le_rpow (X3_lintegral_comp_le h hr ha) (by positivity)
@@ -423,9 +423,9 @@ theorem X3_memLp_lpMap {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
       ENNReal.ofReal c * (ENNReal.ofReal (n.factorial * (L₂ : ℝ) ^ n) ^ (1 / r) *
         eLpNorm a (ENNReal.ofReal r) (volume.restrict Ψ.target)) :=
     h1.trans (by gcongr)
-  refine ⟨h3.trans_lt ?_, h3⟩
-  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.mul_lt_top
-    (ENNReal.rpow_lt_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top) (Lp.eLpNorm_lt_top a))
+  refine ⟨(memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr hr)).2 ?_, h3⟩
+  exact h3.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.mul_lt_top
+    (ENNReal.rpow_lt_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top) (Lp.eLpNorm_lt_top a)))
 
 /-- The norm bound for the pulled-back class. -/
 theorem X3_norm_toLp_le {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -675,7 +675,7 @@ theorem X3_pairL_mem {Ψ : OpenPartialHomeomorph (Fin n → ℝ) (Fin n → ℝ)
         (Lp ℝ (ENNReal.ofReal r) (volume.restrict Ψ.target) ×
           Lp (EuclideanSpace ℝ (Fin n)) (ENNReal.ofReal r) (volume.restrict Ψ.target))) ∈
         sobolevSubmodule ⟨Ψ.source, Ψ.open_source⟩ r} :=
-    hclosed.preimage ((X3_pairL h r).continuous.comp continuous_subtype_val)
+    hclosed.preimage ((X3_pairL h r).continuous.comp continuous_subtypeVal)
   obtain ⟨ws, fs, hfs, hlim⟩ := exists_smoothOn_approx ⟨Ψ.target, Ψ.open_target⟩ r w
   exact hS.mem_of_tendsto hlim
     (Eventually.of_forall fun j => X3_mem_of_smooth h (ws j) (hfs j).1 (hfs j).2)
@@ -792,11 +792,16 @@ theorem exists_pullbackEquiv {n : ℕ} (r : ℝ) [Fact (1 ≤ r)] (L₁ L₂ : �
   intro J
   refine ⟨1 + max ((1 + (L₁ : ℝ)) * (n.factorial * (L₂ : ℝ) ^ n) ^ (1 / r))
     ((1 + (L₂ : ℝ)) * (n.factorial * (L₁ : ℝ) ^ n) ^ (1 / r)), by positivity, fun Ψ h => ?_⟩
-  have h' := X3_lipPair_symm h
+  let h' := X3_lipPair_symm h
   let B : SobolevSpace ⟨Ψ.target, Ψ.open_target⟩ r ≃L[ℝ]
       SobolevSpace ⟨Ψ.source, Ψ.open_source⟩ r :=
-    ContinuousLinearEquiv.equivOfInverse (X3_pull h r) (X3_pull h' r)
-      (fun w => X3_pull_pull_symm h' r w) (fun u => X3_pull_pull_symm h r u)
+    ContinuousLinearEquiv.ofContinuousLinearMap (X3_pull h r) (X3_pull h' r)
+      (by
+        ext u
+        exact congrArg Subtype.val (X3_pull_pull_symm h r u))
+      (by
+        ext w
+        exact congrArg Subtype.val (X3_pull_pull_symm h' r w))
   have hB : ∀ w, B w = X3_pull h r w := fun w => rfl
   refine ⟨B, fun w => ⟨?_, ?_⟩, fun u => ⟨?_, ?_⟩, fun w => ?_, fun u => ?_⟩
   · rw [hB, X3_pull_value]

@@ -37,7 +37,7 @@ theorem DE1_lintegral_le_of_ae_supp {n : ℕ} {E : Type*} [NormedAddCommGroup E]
     by_cases hxK : x ∈ K
     · rw [Set.indicator_of_mem hxK]
     · rw [Set.indicator_of_notMem hxK, hx hxK]
-  rw [← eLpNorm_one_eq_lintegral_enorm hf, eLpNorm_congr_ae hae,
+  rw [← eLpNorm_one_eq_lintegral_eNorm hf, eLpNorm_congr_ae hae,
     eLpNorm_indicator_eq_eLpNorm_restrict hK.measurableSet.nullMeasurableSet]
   have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (μ := volume.restrict K)
     (p := 1) (q := ENNReal.ofReal p) (by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hp)
@@ -152,7 +152,7 @@ theorem DE1_exists_subseq_ae {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → �
     rw [eLpNorm_congr_ae (hVae j)]
     exact mul_le_mul_left (DE1_eLpNorm_le _ ((sobolev_norm_value_le _).trans (huM j))) _
   have hA : ∀ j, ∫ x, ‖V j x‖ ≤ (ENNReal.ofReal M * cK).toReal := fun j => by
-    rw [integral_norm_eq_lintegral_enorm (hVm j).aestronglyMeasurable]
+    rw [integral_norm_eq_lintegral_eNorm (hVm j).aestronglyMeasurable]
     exact ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hcK_ne) (hVl j)
   have hGB : ∀ j, ∑ i, ∫⁻ x, ‖G j i x‖ₑ ≤
       (Fintype.card (Fin n) : ℝ≥0∞) * (ENNReal.ofReal M * cK) := fun j => by
@@ -173,7 +173,7 @@ theorem DE1_exists_subseq_ae {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → �
   have hmeas : TendstoInMeasure volume (fun j => V (k j)) atTop ⇑g := by
     refine tendstoInMeasure_of_tendsto_eLpNorm (p := 1) one_ne_zero ?_
     refine hlim.congr fun j => ?_
-    rw [eLpNorm_one_eq_lintegral_enorm ((hVm _).aestronglyMeasurable.sub
+    rw [eLpNorm_one_eq_lintegral_eNorm ((hVm _).aestronglyMeasurable.sub
       (Lp.aestronglyMeasurable g))]
     simp only [Pi.sub_apply]
   obtain ⟨σ, hσ, hae⟩ := hmeas.exists_seq_tendsto_ae

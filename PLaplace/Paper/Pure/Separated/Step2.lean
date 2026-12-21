@@ -294,7 +294,11 @@ private theorem folded_chart_integral {d : ℕ}
   let S' := (H : Set (Fin (d + 1) → ℝ)) ∩ S
   have hS'a : (H : Set (Fin (d + 1) → ℝ)) =ᵐ[volume] S' := by
     filter_upwards [hSa] with x hx
-    exact propext ⟨fun h => ⟨h, (Eq.mp hx) (hHsrc h)⟩, fun h => h.1⟩
+    constructor
+    · intro h
+      exact ⟨h, hx.mp (hHsrc h)⟩
+    · intro h
+      exact h.1
   have hS'd : ∀ y ∈ S', HasFDerivWithinAt Ψ (fderiv ℝ Ψ y) S' y :=
     fun y hy => (hSd y hy.2).hasFDerivAt.hasFDerivWithinAt
   have hS'm := H.isOpen.measurableSet.inter hSm

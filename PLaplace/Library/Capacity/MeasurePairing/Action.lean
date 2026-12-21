@@ -86,7 +86,7 @@ theorem energyExtension_apply {n : ℕ} (hn : 0 < n) {p : ℝ} [Fact (1 ≤ p)] 
   -- step 1: `μ` is diffuse
   have hdiff : ∀ E : Set D, MeasurableSet E → IsPolar p (Subtype.val '' E) → μ E = 0 := by
     refine diffuse_of_testBound hn hp D hD μ ‖L‖₊ fun φ v hφ hφc hφs hφv hφg => ?_
-    rw [← hL φ v hφ hφc hφs hφv hφg, coe_nnnorm, ← Real.norm_eq_abs]
+    rw [← hL φ v hφ hφc hφs hφv hφg, coe_nnNorm, ← Real.norm_eq_abs]
     exact @ContinuousLinearMap.le_opNorm ℝ ℝ _ ℝ _ _ _ _ (zeroTraceSubspace D p).normedSpace _
       (RingHom.id ℝ) _ L v
   -- step 2: bounded smooth approximants
@@ -113,7 +113,7 @@ theorem energyExtension_apply {n : ℕ} (hn : 0 < n) {p : ℝ} [Fact (1 ≤ p)] 
   have hlim : ∀ᵐ x : D ∂μ, Tendsto (fun j => φ (k j) x) atTop (𝓝 (f x)) :=
     ae_of_qe_of_diffuse hp (D : Set (Fin n → ℝ)) D.isOpen.measurableSet hdiff hpol
   have hcont : ∀ j, Continuous fun x : D => φ (k j) x := fun j =>
-    (hφt (k j)).1.continuous.comp continuous_subtype_val
+    (hφt (k j)).1.continuous.comp continuous_subtypeVal
   have hfm : AEStronglyMeasurable (fun x : D => f x) μ :=
     aestronglyMeasurable_of_tendsto_ae atTop (fun j => (hcont j).aestronglyMeasurable) hlim
   have hfb : ∀ᵐ x : D ∂μ, ‖f x‖ ≤ (M : ℝ) := by

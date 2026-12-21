@@ -267,7 +267,7 @@ theorem DT9_J_lt_top {μ : Measure (Fin n → ℝ)} [IsFiniteMeasure μ] {β : (
   calc ∫⁻ z in S, ∫⁻ y in S, ‖β y - β z‖ₑ ∂μ ∂μ
       ≤ ∫⁻ z, ∫⁻ y, (‖β y‖ₑ + ‖β z‖ₑ) ∂μ ∂μ :=
         (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun z =>
-          (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun y => enorm_sub_le))
+          (setLIntegral_le_lintegral _ _).trans (lintegral_mono fun y => eNorm_sub_le))
     _ = ∫⁻ z, ((∫⁻ y, ‖β y‖ₑ ∂μ) + ‖β z‖ₑ * μ univ) ∂μ := by
         refine lintegral_congr fun z => ?_
         rw [lintegral_add_right _ measurable_const, lintegral_const]
@@ -305,7 +305,7 @@ theorem DT9_lineDeriv_le {μ : Measure (Fin n → ℝ)} {B : Set (Fin n → ℝ)
   rw [mem_ball, dist_comm] at hx'
   have h := DT9_lip_pt hA hβ hHm hx hxH hx'.le
   have h2 := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hJt) h
-  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), toReal_enorm] at h2
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity), toReal_eNorm] at h2
   refine h2.trans (le_of_eq ?_)
   rw [dist_eq_norm, norm_sub_rev]
   ring
@@ -367,7 +367,7 @@ theorem DT9_grad_pow {μ : Measure (Fin n → ℝ)} {B : Set (Fin n → ℝ)} {C
   -- `J` as a product integral and Jensen
   set F : (Fin n → ℝ) × (Fin n → ℝ) → ℝ≥0∞ := fun q => ‖β q.2 - β q.1‖ₑ with hF
   have hFm : Measurable F :=
-    ((hβm.measurable.comp measurable_snd).sub (hβm.measurable.comp measurable_fst)).enorm
+    ((hβm.measurable.comp measurable_snd).sub (hβm.measurable.comp measurable_fst)).eNorm
   set ν := (μ.restrict S).prod (μ.restrict S) with hν
   have hJν : J = ∫⁻ q, F q ∂ν := by
     rw [hν, lintegral_prod _ hFm.aemeasurable]
@@ -389,9 +389,15 @@ theorem DT9_grad_pow {μ : Measure (Fin n → ℝ)} {B : Set (Fin n → ℝ)} {C
     · by_cases h2 : q.2 ∈ S
       · rw [indicator_of_mem (Set.mk_mem_prod h1 h2), indicator_of_mem h1, indicator_of_mem h2]
         simp [hF]
-      · rw [indicator_of_notMem (fun h => h2 h.2), indicator_of_notMem h2]
+      · have hq : q ∉ S ×ˢ S := by
+          rintro ⟨_, hq2⟩
+          exact h2 hq2
+        rw [indicator_of_notMem hq, indicator_of_notMem h2]
         simp
-    · rw [indicator_of_notMem (fun h => h1 h.1), indicator_of_notMem h1]
+    · have hq : q ∉ S ×ˢ S := by
+        rintro ⟨hq1, _⟩
+        exact h1 hq1
+      rw [indicator_of_notMem hq, indicator_of_notMem h1]
       simp
   calc ‖(fun i => lineDeriv ℝ (DT9_G μ B β s) x (Pi.single i 1))‖ₑ ^ p
       ≤ (ENNReal.ofReal A * J) ^ p := ENNReal.rpow_le_rpow h1 hp0.le
@@ -471,25 +477,25 @@ theorem DT9_val_pow {μ : Measure (Fin n → ℝ)} {B : Set (Fin n → ℝ)} {C 
   -- the first-power bound
   have h1 : ‖DT9_G μ B β s x‖ₑ ≤ (∫⁻ y in S, ‖β y‖ₑ ∂μ) * ENNReal.ofReal (1 / ℓ) := by
     change ‖(∫ y, β y * w y ∂μ) / m‖ₑ ≤ _
-    rw [enorm_eq_nnnorm, nnnorm_div, ENNReal.coe_div (nnnorm_ne_zero_iff.2 hm0.ne'),
-      ← enorm_eq_nnnorm, ← enorm_eq_nnnorm, Real.enorm_of_nonneg hm0.le, div_eq_mul_inv]
+    rw [eNorm_eq_nnNorm, nnNorm_div, ENNReal.coe_div (nnNorm_ne_zero_iff.2 hm0.ne'),
+      ← eNorm_eq_nnNorm, ← eNorm_eq_nnNorm, Real.eNorm_of_nonneg hm0.le, div_eq_mul_inv]
     gcongr
-    · refine (enorm_integral_le_lintegral_enorm _).trans ?_
+    · refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
       rw [← lintegral_indicator measurableSet_closedBall]
       refine lintegral_mono fun y => ?_
       by_cases hy : y ∈ S
-      · rw [indicator_of_mem hy, enorm_mul]
+      · rw [indicator_of_mem hy, eNorm_mul]
         refine mul_le_of_le_one_right' ?_
-        rw [Real.enorm_of_nonneg (DT9_ψ_nonneg _)]
+        rw [Real.eNorm_of_nonneg (DT9_ψ_nonneg _)]
         exact ENNReal.ofReal_le_one.2 (DT9_ψ_le_one _)
       · rw [indicator_of_notMem hy, hw]
         simp only
-        rw [DT9_ψ_eq_zero_of_notMem hx hy, mul_zero, enorm_zero]
+        rw [DT9_ψ_eq_zero_of_notMem hx hy, mul_zero, eNorm_zero]
     · rw [← ENNReal.ofReal_inv_of_pos hm0, one_div]
       exact ENNReal.ofReal_le_ofReal (inv_anti₀ hℓ0 hmℓ)
   have hμS : μ S ≤ ENNReal.ofReal (C * (2 * h) ^ (n - 1)) := hA.upper x _ (by positivity)
   have hhol := DT9_holder (μ.restrict S) hp
-    (f := fun y => ‖β y‖ₑ) hβ.aestronglyMeasurable.enorm.restrict
+    (f := fun y => ‖β y‖ₑ) hβ.aestronglyMeasurable.eNorm.restrict
   rw [Measure.restrict_apply_univ] at hhol
   have hind : ∫⁻ y in S, ‖β y‖ₑ ^ p ∂μ = ∫⁻ y, (closedBall x (2 * h)).indicator
       (1 : (Fin n → ℝ) → ℝ≥0∞) y * ‖β y‖ₑ ^ p ∂μ := by
@@ -572,7 +578,7 @@ theorem DT9_val_kernel (hn : 1 ≤ n) (R : ℝ) :
     rw [HasFiniteIntegral] at this
     refine lt_of_le_of_lt (le_of_eq ?_) this
     refine lintegral_congr fun u => ?_
-    rw [Real.enorm_of_nonneg (by positivity)]
+    rw [Real.eNorm_of_nonneg (by positivity)]
   refine ⟨2 ^ m * I.toReal, by positivity, fun E h hE hpos hR y => ?_⟩
   have hne : ∀ᵐ x ∂(volume.restrict E), x ≠ y := by
     refine ae_restrict_of_ae (ae_iff.2 ?_)
@@ -663,7 +669,7 @@ theorem DT9_slobo_le (hn : 1 ≤ n) {p : ℝ} (hp : 1 < p) (β : (Fin n → ℝ)
     rw [← dist_eq_norm] at this
     linarith
   have hsn : 0 < Real.sqrt n := Real.sqrt_pos.2 (by exact_mod_cast hn)
-  rw [Real.enorm_eq_ofReal_abs, abs_sub_comm, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp0.le,
+  rw [Real.eNorm_eq_ofReal_abs, abs_sub_comm, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp0.le,
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
   have h1 : dist y z ^ (-a) ≤ (L / Real.sqrt n) ^ (-a) :=

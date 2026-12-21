@@ -54,11 +54,11 @@ private theorem ramp_lip (σ : ℝ) (hN : 0 < N) :
     ∃ K : NNReal, LipschitzWith K (fun t => σ * DMOP.DF3_ramp σ N t) := by
   have ha : LipschitzWith ‖σ / N‖₊ (fun t : ℝ => (σ * t - N) / N) := by
     refine LipschitzWith.of_dist_le_mul fun x y => ?_
-    rw [Real.dist_eq, Real.dist_eq, coe_nnnorm, Real.norm_eq_abs, ← abs_mul]
+    rw [Real.dist_eq, Real.dist_eq, coe_nnNorm, Real.norm_eq_abs, ← abs_mul]
     exact le_of_eq (congrArg abs (by ring))
   have hb : LipschitzWith ‖σ‖₊ (fun t : ℝ => σ * t) := by
     refine LipschitzWith.of_dist_le_mul fun x y => ?_
-    rw [Real.dist_eq, Real.dist_eq, coe_nnnorm, Real.norm_eq_abs, ← abs_mul, mul_sub]
+    rw [Real.dist_eq, Real.dist_eq, coe_nnNorm, Real.norm_eq_abs, ← abs_mul, mul_sub]
   simp_rw [ramp_formula σ hN]
   exact ⟨_, hb.comp ((ha.const_min 1).const_max 0)⟩
 

@@ -90,7 +90,7 @@ theorem lem_integr.step3 {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ)) 
       NullMeasurableSet {x | (N : ℝ) < S x} (volume.restrict K) :=
     nullMeasurableSet_lt aemeasurable_const hS
   have hlim := lintegral_tail_tendsto_zero hS hf.aemeasurable.ennreal_ofReal
-    ((lintegral_ofReal_le_lintegral_enorm f).trans_lt hf.2).ne
+    ((lintegral_ofReal_le_lintegral_eNorm f).trans_lt hf.2).ne
   have hlim' : Tendsto (fun N : Ici (1 : ℝ) =>
       2 * ∫⁻ x in K ∩ {x | (N : ℝ) < S x}, ENNReal.ofReal (f x)) atTop (𝓝 0) := by
     have := ENNReal.Tendsto.const_mul (a := 2) hlim (Or.inr (by simp))

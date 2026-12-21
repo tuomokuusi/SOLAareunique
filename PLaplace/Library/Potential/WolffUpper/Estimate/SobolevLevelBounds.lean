@@ -281,7 +281,7 @@ theorem WU2_sobolev_lower {n : ℕ} {p CS L : ℝ} (hp1 : 1 < p) (hpn : p < (n :
     refine measure_mono fun y hy => ?_
     have h := hE1 y hy
     show (1 : ℝ≥0∞) ≤ ‖η y * V y‖ₑ
-    rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_one]
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_one]
     exact ENNReal.ofReal_le_ofReal (h.trans (le_abs_self _))
   have h3 : volume E ≤ eLpNorm (fun x => η x * V x) (ENNReal.ofReal P) μ ^ P :=
     hEsub.trans h2
@@ -335,14 +335,14 @@ theorem WU2_sobolev_lower {n : ℕ} {p CS L : ℝ} (hp1 : 1 < p) (hpn : p < (n :
     (PLaplace.len_nonneg _) _)
   have h6 : eLpNorm (fun y => η y * len (GV y)) (ENNReal.ofReal p) μ ≤
       ENNReal.ofReal (J ^ (1 / p)) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.2 hp0).ne'
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.2 hp0).ne'
       ENNReal.ofReal_ne_top hA1, ENNReal.toReal_ofReal hp0.le,
       ← ENNReal.ofReal_rpow_of_nonneg hJ0 (by positivity)]
     refine ENNReal.rpow_le_rpow ?_ (by positivity)
     rw [hJdef, ofReal_integral_eq_lintegral_ofReal hJ (Eventually.of_forall fun y =>
       mul_nonneg (hθ0 y) (Real.rpow_nonneg (PLaplace.len_nonneg _) _))]
     refine lintegral_mono fun y => ?_
-    rw [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp0.le]
+    rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp0.le]
     refine ENNReal.ofReal_le_ofReal ?_
     rw [abs_of_nonneg (mul_nonneg (hη0 y) (PLaplace.len_nonneg _)),
       Real.mul_rpow (hη0 y) (PLaplace.len_nonneg _)]
@@ -362,7 +362,7 @@ theorem WU2_sobolev_lower {n : ℕ} {p CS L : ℝ} (hp1 : 1 < p) (hpn : p < (n :
     refine hle.trans ?_
     rw [eLpNorm_indicator_const hF.nullMeasurableSet (ENNReal.ofReal_pos.2 hp0).ne'
       ENNReal.ofReal_ne_top,
-      ENNReal.toReal_ofReal hp0.le, Real.enorm_eq_ofReal_abs, abs_of_nonneg hL]
+      ENNReal.toReal_ofReal hp0.le, Real.eNorm_eq_ofReal_abs, abs_of_nonneg hL]
     gcongr
     exact Measure.restrict_le_self
   -- assemble

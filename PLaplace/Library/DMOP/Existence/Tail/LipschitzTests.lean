@@ -63,8 +63,8 @@ theorem DE1_diffQuot {h : ℝ → ℝ} {L : NNReal} (hL : LipschitzWith L h) {M 
     rw [abs_div, abs_of_pos hε, div_le_iff₀ hε]
     exact this
   refine ⟨hq, ?_, ?_, hderiv, ?_, ?_, ?_⟩
-  · refine lipschitzWith_of_nnnorm_deriv_le (fun t => (hd t).differentiableAt) fun t => ?_
-    rw [← NNReal.coe_le_coe, coe_nnnorm, hderiv, Real.norm_eq_abs]
+  · refine lipschitzWith_of_nnNorm_deriv_le (fun t => (hd t).differentiableAt) fun t => ?_
+    rw [← NNReal.coe_le_coe, coe_nnNorm, hderiv, Real.norm_eq_abs]
     exact hdb t
   · intro t
     have h1 : hq t - h t = ε⁻¹ * ∫ s in t..t + ε, (h s - h t) := by

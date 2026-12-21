@@ -38,25 +38,25 @@ theorem eLpNorm_mollify_le {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedS
     have := ENNReal.toReal_mono hp hp1
     rwa [ENNReal.toReal_one] at this
   have hq0 : 0 < p.toReal := lt_of_lt_of_le zero_lt_one hq1
-  have hρm : Measurable fun t => ‖ρ.normed volume t‖ₑ := ρ.continuous_normed.measurable.enorm
+  have hρm : Measurable fun t => ‖ρ.normed volume t‖ₑ := ρ.continuous_normed.measurable.eNorm
   have hρ1 : ∫⁻ t, ‖ρ.normed volume t‖ₑ = 1 := by
     have h := ofReal_integral_eq_lintegral_ofReal (ρ.integrable_normed (μ := volume))
       (Eventually.of_forall fun t => ρ.nonneg_normed t)
     rw [ρ.integral_normed, ENNReal.ofReal_one] at h
     rw [h]
-    exact lintegral_congr fun t => Real.enorm_of_nonneg (ρ.nonneg_normed t)
+    exact lintegral_congr fun t => Real.eNorm_of_nonneg (ρ.nonneg_normed t)
   have hfs : ∀ x, AEMeasurable (fun t => ‖f (x - t)‖ₑ) volume := fun x =>
     (hf.comp_quasiMeasurePreserving
-      (quasiMeasurePreserving_sub_left_of_right_invariant volume x)).enorm
+      (quasiMeasurePreserving_sub_left_of_right_invariant volume x)).eNorm
   have hpt : ∀ x, ‖(ρ.normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) x‖ₑ ^ p.toReal ≤
       ∫⁻ t, ‖ρ.normed volume t‖ₑ * ‖f (x - t)‖ₑ ^ p.toReal := by
     intro x
     have h1 : ‖(ρ.normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) x‖ₑ ≤
         ∫⁻ t, ‖ρ.normed volume t‖ₑ * ‖f (x - t)‖ₑ := by
       rw [convolution_def]
-      refine (enorm_integral_le_lintegral_enorm _).trans (le_of_eq ?_)
+      refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
       refine lintegral_congr fun t => ?_
-      rw [ContinuousLinearMap.lsmul_apply, enorm_smul]
+      rw [ContinuousLinearMap.lsmul_apply, eNorm_smul]
     have hb : 0 ≤ 1 - 1 / p.toReal := by
       rw [sub_nonneg]
       exact (div_le_one hq0).2 hq1
@@ -83,7 +83,7 @@ theorem eLpNorm_mollify_le {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedS
       ‖ρ.normed volume t‖ₑ * ‖f (x - t)‖ₑ ^ p.toReal) (volume.prod volume) :=
     (hρm.comp measurable_snd).aemeasurable.mul
       ((hf.comp_quasiMeasurePreserving
-        (quasiMeasurePreserving_sub_of_right_invariant volume volume)).enorm.pow_const p.toReal)
+        (quasiMeasurePreserving_sub_of_right_invariant volume volume)).eNorm.pow_const p.toReal)
   have hlin : ∫⁻ x, ‖(ρ.normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) x‖ₑ ^ p.toReal ≤
       ∫⁻ x, ‖f x‖ₑ ^ p.toReal := by
     calc ∫⁻ x, ‖(ρ.normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) x‖ₑ ^ p.toReal
@@ -92,14 +92,14 @@ theorem eLpNorm_mollify_le {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedS
           lintegral_lintegral_swap hmeas
       _ = ∫⁻ t, ‖ρ.normed volume t‖ₑ * ∫⁻ x, ‖f x‖ₑ ^ p.toReal := by
           refine lintegral_congr fun t => ?_
-          rw [lintegral_const_mul' _ _ enorm_ne_top,
+          rw [lintegral_const_mul' _ _ eNorm_ne_top,
             lintegral_sub_right_eq_self (fun x => ‖f x‖ₑ ^ p.toReal) t]
       _ = ∫⁻ x, ‖f x‖ₑ ^ p.toReal := by
           rw [lintegral_mul_const _ hρm, hρ1, one_mul]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp
       (AEStronglyMeasurable.convolution (L := ContinuousLinearMap.lsmul ℝ ℝ)
         ρ.continuous_normed.aestronglyMeasurable hf),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp hf]
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hf]
   exact ENNReal.rpow_le_rpow hlin (by positivity)
 
 /-- Mollifying a continuous compactly supported function converges in `Lᵖ`, `p < ∞`. -/
@@ -440,16 +440,16 @@ theorem lintegral_enorm_convolution_le {n : ℕ} {F : (Fin n → ℝ) → ℝ} (
       ≤ ∫⁻ x, ∫⁻ t, ‖F t‖ₑ * ‖ψ (x - t)‖ₑ := by
         refine lintegral_mono fun x => ?_
         rw [convolution_def]
-        refine (enorm_integral_le_lintegral_enorm _).trans (le_of_eq ?_)
-        simp [enorm_mul]
+        refine (eNorm_integral_le_lintegral_eNorm _).trans (le_of_eq ?_)
+        simp [eNorm_mul]
     _ = ∫⁻ t, ∫⁻ x, ‖F t‖ₑ * ‖ψ (x - t)‖ₑ := by
         refine lintegral_lintegral_swap ?_
-        exact ((hF.comp measurable_snd).enorm.mul
-          (hψ.measurable.comp measurable_sub).enorm).aemeasurable
+        exact ((hF.comp measurable_snd).eNorm.mul
+          (hψ.measurable.comp measurable_sub).eNorm).aemeasurable
     _ = ∫⁻ t, ‖F t‖ₑ := by
         refine lintegral_congr fun t => ?_
         rw [lintegral_const_mul (‖F t‖ₑ) (f := fun x => ‖ψ (x - t)‖ₑ)
-          ((hψ.measurable.comp (measurable_sub_const t)).enorm),
+          ((hψ.measurable.comp (measurable_sub_const t)).eNorm),
           lintegral_sub_right_eq_self (fun x => ‖ψ x‖ₑ) t, hψ1, mul_one]
 
 /-- A normed bump function has total `L¹` mass one. -/
@@ -489,8 +489,8 @@ theorem lintegral_enorm_sub_translate_le_of_smooth_kernel {n : ℕ} {V : (Fin n 
   have hDt : ∀ y, ‖D y t‖ₑ ≤ ‖t‖ₑ * ∑ i, ‖H i y‖ₑ := by
     intro y
     rw [clm_apply_eq_sum, Finset.mul_sum]
-    refine (enorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
-    rw [enorm_mul, hDH]
+    refine (eNorm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+    rw [eNorm_mul, hDH]
     gcongr
     rw [← ofReal_norm, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (norm_le_pi_norm t i)
@@ -510,8 +510,8 @@ theorem lintegral_enorm_sub_translate_le_of_smooth_kernel {n : ℕ} {V : (Fin n 
       (hcont.intervalIntegrable 0 1)
     simp only [one_smul, zero_smul, sub_zero] at hftc
     rw [← hftc, intervalIntegral.integral_of_le zero_le_one]
-    refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun r => ?_)
-    rw [map_neg, enorm_neg]
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun r => ?_)
+    rw [map_neg, eNorm_neg]
     exact hDt _
   calc ∫⁻ x, ‖w (x - t) - w x‖ₑ
       ≤ ∫⁻ x, ∫⁻ r in Ioc (0 : ℝ) 1, ‖t‖ₑ * ∑ i, ‖H i (x - r • t)‖ₑ := lintegral_mono hseg
@@ -520,11 +520,11 @@ theorem lintegral_enorm_sub_translate_le_of_smooth_kernel {n : ℕ} {V : (Fin n 
         refine Measurable.aemeasurable ?_
         refine measurable_const.mul (Finset.measurable_sum _ fun i _ => ?_)
         exact ((hHc i).measurable.comp
-          (measurable_fst.sub (measurable_snd.smul measurable_const))).enorm
+          (measurable_fst.sub (measurable_snd.smul measurable_const))).eNorm
     _ = ∫⁻ r in Ioc (0 : ℝ) 1, ‖t‖ₑ * ∑ i, ∫⁻ x, ‖H i x‖ₑ := by
         refine lintegral_congr fun r => ?_
         have hm : ∀ i, Measurable (fun x => ‖H i (x - r • t)‖ₑ) := fun i =>
-          ((hHc i).measurable.comp (measurable_sub_const _)).enorm
+          ((hHc i).measurable.comp (measurable_sub_const _)).eNorm
         rw [lintegral_const_mul (‖t‖ₑ) (f := fun x => ∑ i, ‖H i (x - r • t)‖ₑ)
           (Finset.measurable_sum _ fun i _ => hm i),
           lintegral_finsetSum (f :=fun i x => ‖H i (x - r • t)‖ₑ) _ fun i _ => hm i]
@@ -595,12 +595,12 @@ theorem lintegral_enorm_sub_translate_le_of_weakGradient {n : ℕ} {V : (Fin n �
   have hmeas : ∀ k, Measurable
       (fun x => ‖((φ k).normed volume ⋆[lsmul ℝ ℝ, volume] h) x‖ₑ) := fun k =>
     ((φ k).hasCompactSupport_normed.continuous_convolution_left _ (φ k).continuous_normed
-      hh.locallyIntegrable).measurable.enorm
+      hh.locallyIntegrable).measurable.eNorm
   calc ∫⁻ x, ‖h x‖ₑ
       = ∫⁻ x, liminf (fun k => ‖((φ k).normed volume ⋆[lsmul ℝ ℝ, volume] h) x‖ₑ) atTop := by
         refine lintegral_congr_ae ?_
         filter_upwards [hae] with x hx
-        exact ((continuous_enorm.tendsto _).comp hx).liminf_eq.symm
+        exact ((continuous_eNorm.tendsto _).comp hx).liminf_eq.symm
     _ ≤ liminf (fun k => ∫⁻ x, ‖((φ k).normed volume ⋆[lsmul ℝ ℝ, volume] h) x‖ₑ) atTop :=
         lintegral_liminf_le hmeas
     _ ≤ ‖t‖ₑ * ∑ i, ∫⁻ x, ‖G i x‖ₑ := by
@@ -638,16 +638,16 @@ theorem lintegral_enorm_sub_mollify_le_of_weakGradient {n : ℕ} {V : (Fin n →
       simp_rw [sub_mul]
       rw [integral_sub i1 i2, integral_const_mul, hψ_def, ρ.integral_normed, mul_one]
     rw [heq]
-    refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun t => ?_)
-    rw [enorm_mul]
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun t => ?_)
+    rw [eNorm_mul]
   calc ∫⁻ x, ‖(V ⋆[lsmul ℝ ℝ, volume] ψ) x - V x‖ₑ
       ≤ ∫⁻ x, ∫⁻ t, ‖V (x - t) - V x‖ₑ * ‖ψ t‖ₑ := lintegral_mono hpt
     _ = ∫⁻ t, ∫⁻ x, ‖V (x - t) - V x‖ₑ * ‖ψ t‖ₑ :=
         lintegral_lintegral_swap (Measurable.aemeasurable
-          (((hVm.comp measurable_sub).sub (hVm.comp measurable_fst)).enorm.mul
-            (hψcont.measurable.comp measurable_snd).enorm))
+          (((hVm.comp measurable_sub).sub (hVm.comp measurable_fst)).eNorm.mul
+            (hψcont.measurable.comp measurable_snd).eNorm))
     _ = ∫⁻ t, (∫⁻ x, ‖V (x - t) - V x‖ₑ) * ‖ψ t‖ₑ := lintegral_congr fun t =>
-        lintegral_mul_const _ (((hVm.comp (measurable_sub_const t)).sub hVm).enorm)
+        lintegral_mul_const _ (((hVm.comp (measurable_sub_const t)).sub hVm).eNorm)
     _ ≤ ∫⁻ t, ENNReal.ofReal ρ.rOut * B * ‖ψ t‖ₑ := by
         refine lintegral_mono fun t => ?_
         by_cases ht : ψ t = 0
@@ -661,7 +661,7 @@ theorem lintegral_enorm_sub_mollify_le_of_weakGradient {n : ℕ} {V : (Fin n →
           rw [← ofReal_norm]
           exact ENNReal.ofReal_le_ofReal (mem_ball_zero_iff.1 htb).le
     _ = ENNReal.ofReal ρ.rOut * B := by
-        rw [lintegral_const_mul _ hψcont.measurable.enorm, lintegral_enorm_normed_bump, mul_one]
+        rw [lintegral_const_mul _ hψcont.measurable.eNorm, lintegral_enorm_normed_bump, mul_one]
 
 end L1Estimate
 

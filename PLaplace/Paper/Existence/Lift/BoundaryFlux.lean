@@ -117,11 +117,11 @@ private theorem cut_measure {X : Type} [MeasurableSpace X] [TopologicalSpace X]
       integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun x => (hb x).1)
         ht.aestronglyMeasurable]
   · refine nonpos_iff_eq_zero.mp ((hγ Sᶜ).trans ?_)
-    rw [Measure.add_apply, hA, hC, weighted_zero hS.compl h0, weighted_zero hS.compl h0, add_zero]
+    rw [_root_.add_apply, hA, hC, weighted_zero hS.compl h0, weighted_zero hS.compl h0, add_zero]
   · have hZ : (α - γ).totalVariation K = 0 := by
       have hh : ∀ x ∈ K, 1 - θ x = 0 := fun x hx => sub_eq_zero.mpr (h1 x hx).symm
       refine nonpos_iff_eq_zero.mp ((hd K).trans ?_)
-      rw [Measure.add_apply, hB, hD, weighted_zero hK hh, weighted_zero hK hh, add_zero]
+      rw [_root_.add_apply, hB, hD, weighted_zero hK hh, weighted_zero hK hh, add_zero]
     rw [← measure_add_measure_compl (μ := (α - γ).totalVariation) hK, hZ, zero_add]
     exact (hd.trans (add_le_add hBP hDQ)) _
   · rintro φ hφ ⟨M, hM⟩
@@ -175,7 +175,7 @@ private theorem energy_cut {α γ : SignedMeasure ↥(Problem.dirichlet.carrier 
     change ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧ tsupport φ ⊆ (Ω : Set (Fin n → ℝ)) at hφ
     obtain ⟨w, hw, hv, -⟩ := exists_zeroTrace_of_smooth_compactSupport Ω p φ hφ.1 hφ.2.1 hφ.2.2
     obtain ⟨C, hC⟩ := hφ.1.continuous.bounded_above_of_compact_support hφ.2.1
-    obtain ⟨hi, hI⟩ := he (fun x => φ x) (hφ.1.continuous.comp continuous_subtype_val)
+    obtain ⟨hi, hI⟩ := he (fun x => φ x) (hφ.1.continuous.comp continuous_subtypeVal)
       ⟨C, fun x => hC x⟩
     obtain ⟨z, hz, -, hLz⟩ := hL (θ * φ) ⟨hθ.mul hφ.1, hφ.2.1.mul_left,
       tsupport_mul_subset_right.trans hφ.2.2⟩
@@ -327,7 +327,7 @@ private theorem local_gradient (hp : 1 < p)
   let m := volume.restrict (Ω : Set (Fin n → ℝ))
   have hp0 : 0 < p := by linarith
   have hw : eLpNorm (⇑W.grad) (ENNReal.ofReal p) (m.restrict U) ≤ A ^ (1 / p) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hp0).ne'
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr hp0).ne'
       ENNReal.ofReal_ne_top (Lp.aestronglyMeasurable W.grad).restrict, ENNReal.toReal_ofReal hp0.le]
     refine ENNReal.rpow_le_rpow (le_trans ?_ hA) (by positivity)
     refine le_trans ?_ (setLIntegral_le_lintegral U _)
@@ -364,7 +364,7 @@ private theorem local_flux
   have hq : 1 ≤ q := ENNReal.one_le_ofReal.mpr (by rw [le_div_iff₀ hp0]; linarith)
   have hc : MemLp (fun _ => (1 : ℝ)) q m := memLp_const _
   refine ⟨‖Λ‖ₑ * (eLpNorm (fun _ => (1 : ℝ)) q m + C ^ (p - 1)) + eLpNorm G q m,
-    ENNReal.add_lt_top.mpr ⟨ENNReal.mul_lt_top (enorm_lt_top)
+    ENNReal.add_lt_top.mpr ⟨ENNReal.mul_lt_top (eNorm_lt_top)
       (ENNReal.add_lt_top.mpr ⟨hc.eLpNorm_lt_top,
         ENNReal.rpow_lt_top_of_nonneg hp0.le hC.ne⟩),
       (hG.restrict U).eLpNorm_lt_top⟩, ?_⟩
@@ -501,13 +501,13 @@ theorem boundary_flux
   intro ε hε
   obtain ⟨K, hK, htail⟩ := htight ε hε
   obtain ⟨θ, hθ, hc, hs, hb, T, -, hKT, -, hθT⟩ := exists_smooth_cutoff_eq_one Ω.isOpen
-    (hK.image continuous_subtype_val) (by rintro x ⟨y, -, rfl⟩; exact y.2)
+    (hK.image continuous_subtypeVal) (by rintro x ⟨y, -, rfl⟩; exact y.2)
   have he (x : ↥(Problem.dirichlet.carrier Ω)) (hx : x ∈ K) : θ x = 1 :=
     hθT x (hKT (Set.mem_image_of_mem _ hx))
   let S := {x : ↥(Problem.dirichlet.carrier Ω) | (x : Fin n → ℝ) ∈ tsupport θ}
-  have hS : MeasurableSet S := (isClosed_tsupport θ).measurableSet.preimage measurable_subtype_coe
+  have hS : MeasurableSet S := (isClosed_tsupport θ).measurableSet.preimage measurable_subtypeVal
   choose γ hγ using fun j : ℕ => cut_measure (α (j+1)) (fun x => θ x)
-    (hθ.continuous.comp continuous_subtype_val) (fun x => hb x) hK.measurableSet hS he
+    (hθ.continuous.comp continuous_subtypeVal) (fun x => hb x) hK.measurableSet hS he
     (fun x hx => image_eq_zero_of_notMem_tsupport hx)
   have hP (j : ℕ) : IsEnergyMeasure .dirichlet Ω hΩb p (γ j) ∧
       ∃ L, IsEnergyPairing .dirichlet Ω hΩb hΩL p (γ j) L := by

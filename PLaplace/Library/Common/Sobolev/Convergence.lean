@@ -40,18 +40,18 @@ theorem tendsto_Lp_of_dominated {α E : Type*} [MeasurableSpace α] {μ : Measur
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
   have heq : ∀ m, eLpNorm (⇑(f m) - ⇑g) (ENNReal.ofReal r) μ =
       (∫⁻ x, ‖(⇑(f m) - ⇑g) x‖ₑ ^ r ∂μ) ^ (1 / r) := fun m => by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hptop
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hptop
       ((Lp.aestronglyMeasurable (f m)).sub (Lp.aestronglyMeasurable g)), hpr]
   simp_rw [heq]
   have hfin : ∫⁻ x, ‖H x‖ₑ ^ r ∂μ ≠ ⊤ := by
-    have := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 hptop (Lp.eLpNorm_lt_top H)
+    have := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hptop (Lp.eLpNorm_lt_top H)
     rw [hpr] at this
     exact this.ne
   have hlim : Tendsto (fun m => ∫⁻ x, ‖(⇑(f m) - ⇑g) x‖ₑ ^ r ∂μ) atTop
       (𝓝 (∫⁻ _, (0 : ENNReal) ∂μ)) := by
     refine tendsto_lintegral_of_dominated_convergence' (fun x => (2 * ‖H x‖ₑ) ^ r)
       (fun m => ((Lp.aestronglyMeasurable (f m)).sub
-        (Lp.aestronglyMeasurable g)).enorm.pow_const r) (fun m => ?_) ?_ ?_
+        (Lp.aestronglyMeasurable g)).eNorm.pow_const r) (fun m => ?_) ?_ ?_
     · filter_upwards [hb] with x hx
       refine ENNReal.rpow_le_rpow ?_ hr0.le
       rw [Pi.sub_apply, ← ofReal_norm, ← ofReal_norm,
@@ -67,9 +67,9 @@ theorem tendsto_Lp_of_dominated {α E : Type*} [MeasurableSpace α] {μ : Measur
     · filter_upwards [hl] with x hx
       have h0 : Tendsto (fun m => f m x - g x) atTop (𝓝 0) := by
         simpa using hx.sub_const (g x)
-      have h1 := (continuous_enorm.tendsto (0 : E)).comp h0
+      have h1 := (continuous_eNorm.tendsto (0 : E)).comp h0
       have h2 := (ENNReal.continuous_rpow_const (y := r)).tendsto _ |>.comp h1
-      simp only [enorm_zero, ENNReal.zero_rpow_of_pos hr0] at h2
+      simp only [eNorm_zero, ENNReal.zero_rpow_of_pos hr0] at h2
       exact h2
   rw [lintegral_zero] at hlim
   have := (ENNReal.continuous_rpow_const (y := 1 / r)).tendsto _ |>.comp hlim
@@ -88,12 +88,12 @@ theorem tendsto_of_sobolev_components {Ω : TopologicalSpace.Opens (Fin n → �
 /-- The gradient map of the graph is continuous. -/
 theorem continuous_sobolev_grad {Ω : TopologicalSpace.Opens (Fin n → ℝ)} {r : ℝ} [Fact (1 ≤ r)] :
     Continuous fun w : SobolevSpace Ω r => w.grad :=
-  continuous_snd.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtype_val)
+  continuous_snd.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtypeVal)
 
 /-- The value map of the graph is continuous. -/
 theorem continuous_sobolev_value {Ω : TopologicalSpace.Opens (Fin n → ℝ)} {r : ℝ} [Fact (1 ≤ r)] :
     Continuous fun w : SobolevSpace Ω r => w.value :=
-  continuous_fst.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtype_val)
+  continuous_fst.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtypeVal)
 
 end
 

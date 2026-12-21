@@ -31,7 +31,7 @@ theorem UT2_norm_integral_dot_le {n : ℕ} {μ : Measure (Fin n → ℝ)} {p q :
     ‖∫ x, dot (B x) (D x) ∂μ‖ ≤ (((n : NNReal) : ENNReal) * eLpNorm B q μ * eLpNorm D p μ).toReal := by
   refine (norm_integral_le_lintegral_norm _).trans ?_
   have e : ∫⁻ x, ENNReal.ofReal ‖dot (B x) (D x)‖ ∂μ = eLpNorm (fun x => dot (B x) (D x)) 1 μ := by
-    rw [eLpNorm_one_eq_lintegral_enorm (PLaplace.integrable_dot hB hD).aestronglyMeasurable]
+    rw [eLpNorm_one_eq_lintegral_eNorm (PLaplace.integrable_dot hB hD).aestronglyMeasurable]
     exact lintegral_congr fun x => ofReal_norm _
   rw [e]
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top
@@ -204,7 +204,7 @@ theorem UT2_ball_energy (n : ℕ) (p κ : ℝ) (hp : 2 < p ∧ p < (n : ℝ))
         _ ≤ ∫ x in (D : Set (Fin n → ℝ)), η x ^ p * len (H j x) ^ p :=
             setIntegral_mono_set hint1 (ae_of_all _ fun x =>
               mul_nonneg (Real.rpow_nonneg η.nonneg _) (Real.rpow_nonneg (PLaplace.len_nonneg _) _))
-              hWD.eventuallyLE
+              (Eventually.of_forall hWD)
     have hup : ∫ x in (D : Set (Fin n → ℝ)),
           (M + 1 - h j x) ^ p * len (fun i => fderiv ℝ η x (Pi.single i 1)) ^ p ≤
         (M + 1 - m) ^ p *

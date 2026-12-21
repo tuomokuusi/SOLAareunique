@@ -194,7 +194,7 @@ theorem exhaustion (p : ℝ) [Fact (1 ≤ p)] (hp : 2 < p) (hpn : p < n)
   rw [Measure.restrict_congr_set heq] at hest
   have hsubset : E m ⊆ F m := fun _ hx => mem_iInter₂.1 hx m (mem_Ici.mpr le_rfl)
   exact ⟨IntegrableOn.mono_set hint hsubset, (setIntegral_mono_set hint
-    (Eventually.of_forall fun x => abs_nonneg (φ x)) hsubset.eventuallyLE).trans hest⟩
+    (Eventually.of_forall fun x => abs_nonneg (φ x)) (ae_of_all _ hsubset)).trans hest⟩
 
 end PLaplace.Paper.energylem_pieces
 

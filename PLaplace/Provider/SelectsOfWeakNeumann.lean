@@ -536,6 +536,7 @@ theorem selects_of_weak_neumann {n : ℕ}
   · intro q hq hqn
     refine ⟨?_, (hflux q hq hqn).2.1, ?_⟩
     · intro j
+      refine (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr (by linarith))).2 ?_
       exact (eLpNorm_mono_real (hUflux j) (fun x => norm_le_len _)).trans_lt
         ((le_iSup (fun j => eLpNorm (fun x => len (a x (WithLp.ofLp ((U j).grad x))))
           (ENNReal.ofReal q) mΩ) j).trans_lt (hfluxBd q hq hqn))

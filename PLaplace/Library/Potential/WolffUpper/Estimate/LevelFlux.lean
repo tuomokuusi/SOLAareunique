@@ -462,7 +462,7 @@ theorem WU2_level_sup {n : ℕ} {p κ q Cq CZ ν : ℝ} (hq0 : 0 < q) (hq1 : q <
       have h1 : ∫ z in (euclidBall y (2 * (ρ / 30)) : Set (Fin n → ℝ)), w z ^ q ≤
           ∫ z in (B2 : Set (Fin n → ℝ)), w z ^ q :=
         setIntegral_mono_set hwq (Eventually.of_forall fun z => Real.rpow_nonneg (hw0 z) _)
-          hsmallB.eventuallyLE
+          (Eventually.of_forall fun z hz => hsmallB hz)
       have hpos : 0 < volume.real (euclidBall y (2 * (ρ / 30)) : Set (Fin n → ℝ)) := by
         rw [hVy]
         positivity
@@ -790,7 +790,8 @@ theorem WU2_level_shell {n : ℕ} {p κ ν Ac Mc : ℝ} (hp1 : 1 < p) (hν : 0 <
     PLaplace.memLp_of_vanish _ hK3m hG1K fun y hy => by simp only [hG1def, hηK y hy, zero_mul]
   have hf : MemLp (fun y => G1 y ^ (p - 1)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (B4 : Set (Fin n → ℝ))) := by
-    have h := hG1.norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := hG1.norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (Or.inr (ENNReal.ofReal_pos.mpr (by linarith)).ne') ENNReal.ofReal_ne_top
     rw [(ENNReal.ofReal_div_of_pos (by linarith)).symm, ENNReal.toReal_ofReal (by linarith)] at h
     exact h.ae_eq (Eventually.of_forall fun y => by simp only [Real.norm_of_nonneg (hG10 y)])
   have hgm : Measurable fun y => (if a' < v y then (1 : ℝ) else 0) :=

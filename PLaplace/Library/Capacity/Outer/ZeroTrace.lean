@@ -81,7 +81,7 @@ theorem Q4_ofReal_norm_grad_rpow {n : ℕ} {D : TopologicalSpace.Opens (Fin n �
       ∫⁻ x in (D : Set (Fin n → ℝ)),
         ENNReal.ofReal (len (fun i => fderiv ℝ φ x (Pi.single i 1)) ^ p) := by
   have hp0 : 0 < p := lt_of_lt_of_le one_pos Fact.out
-  rw [Q4_ofReal_norm_rpow _ hp0.le, Lp.enorm_def,
+  rw [Q4_ofReal_norm_rpow _ hp0.le, Lp.eNorm_def,
     ← lintegral_ofReal_norm_rpow_eq hp0 (Lp.aestronglyMeasurable _)]
   refine lintegral_congr_ae ?_
   filter_upwards [hg] with x hx
@@ -298,7 +298,7 @@ theorem Q4_smoothCost_le {n : ℕ} {D : TopologicalSpace.Opens (Fin n → ℝ)} 
       refine lintegral_congr fun x => ?_
       rw [norm_ofLp_eq_len, WithLp.ofLp_toLp]
     have hd : ‖v - T w‖ₑ < ENNReal.ofReal δ := by
-      rw [← edist_eq_enorm_sub, edist_lt_ofReal, dist_comm]
+      rw [← eDist_eq_eNorm_sub, edist_lt_ofReal, dist_comm]
       exact hvd
     -- the pointwise bound
     have hpt : ∀ᵐ x ∂(volume.restrict (D : Set (Fin n → ℝ))),
@@ -371,12 +371,12 @@ theorem Q4_smoothCost_le {n : ℕ} {D : TopologicalSpace.Opens (Fin n → ℝ)} 
             rw [eLpNorm_norm _ (Lp.aestronglyMeasurable _),
               eLpNorm_norm _ (Lp.aestronglyMeasurable _),
               show (fun x => C * ‖(v - T w).value x‖) = C • fun x => ‖(v - T w).value x‖ from rfl,
-              eLpNorm_const_smul, eLpNorm_norm _ (Lp.aestronglyMeasurable _), Lp.enorm_def,
-              Lp.enorm_def, Lp.enorm_def, Real.enorm_of_nonneg hC0]
+              eLpNorm_const_smul, eLpNorm_norm _ (Lp.aestronglyMeasurable _), Lp.eNorm_def,
+              Lp.eNorm_def, Lp.eNorm_def, Real.eNorm_of_nonneg hC0]
         _ ≤ ‖(T w).grad‖ₑ + ‖v - T w‖ₑ + ENNReal.ofReal C * ‖v - T w‖ₑ := by
             gcongr
-            · exact WithLp.enorm_snd_le (x := (v - T w).1)
-            · exact WithLp.enorm_fst_le (x := (v - T w).1)
+            · exact WithLp.eNorm_snd_le (x := (v - T w).1)
+            · exact WithLp.eNorm_fst_le (x := (v - T w).1)
         _ = ‖(T w).grad‖ₑ + (1 + ENNReal.ofReal C) * ‖v - T w‖ₑ := by ring
         _ ≤ ‖(T w).grad‖ₑ + (1 + ENNReal.ofReal C) * ENNReal.ofReal δ := by
             gcongr

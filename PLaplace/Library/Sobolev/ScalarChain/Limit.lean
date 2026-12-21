@@ -83,24 +83,24 @@ theorem T6_tendsto_Lp_of_dominated {α E : Type*} [MeasurableSpace α] {μ : Mea
     (Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)
   have heq : (fun i => eLpNorm (⇑(F i) - ⇑f) p μ) =
       fun i => (∫⁻ x, ‖(⇑(F i) - ⇑f) x‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal) :=
-    funext fun i => eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp (hmeas i)
+    funext fun i => eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp (hmeas i)
   rw [heq]
   have hlim : Tendsto (fun i => ∫⁻ x, ‖(⇑(F i) - ⇑f) x‖ₑ ^ p.toReal ∂μ) l (𝓝 0) := by
     have key := tendsto_lintegral_filter_of_dominated_convergence' (μ := μ) (l := l)
       (F := fun i x => ‖(⇑(F i) - ⇑f) x‖ₑ ^ p.toReal) (f := fun _ => 0)
       (fun x => ‖f x‖ₑ ^ p.toReal)
-      (Eventually.of_forall fun i => (hmeas i).enorm.pow_const _)
+      (Eventually.of_forall fun i => (hmeas i).eNorm.pow_const _)
       (by
         filter_upwards [h_bound] with i hi
         filter_upwards [hi] with x hx
-        exact ENNReal.rpow_le_rpow (enorm_le_iff_norm_le.2 hx) hpr.le)
-      (lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 hp (Lp.eLpNorm_lt_top f)).ne
+        exact ENNReal.rpow_le_rpow (eNorm_le_iff_norm_le.2 hx) hpr.le)
+      (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp (Lp.eLpNorm_lt_top f)).ne
       (by
         filter_upwards [h_lim] with x hx
         have h1 : Tendsto (fun i => F i x - f x) l (𝓝 0) := by
           simpa using hx.sub_const (f x)
         have h2 : Tendsto (fun i => ‖F i x - f x‖ₑ) l (𝓝 0) := by
-          simpa [Function.comp_def] using (continuous_enorm.tendsto (0 : E)).comp h1
+          simpa [Function.comp_def] using (continuous_eNorm.tendsto (0 : E)).comp h1
         have h3 := ((ENNReal.continuous_rpow_const (y := p.toReal)).tendsto 0).comp h2
         simpa [Function.comp_def, ENNReal.zero_rpow_of_pos hpr] using h3)
     simpa using key

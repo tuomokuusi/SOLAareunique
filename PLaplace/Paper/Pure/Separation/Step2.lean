@@ -316,7 +316,7 @@ theorem step2 {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin n → �
   have hmNeg : mNeg = (pieces 1 : Measure X).real (K 1) + (pieces 3 : Measure X).real (K 3) :=
     real_union_retained jm _ _ (hKm 3) (hKd (by decide : (1 : Fin 4) ≠ 3)) (hrest 1) (hrest 3)
   have ha (i : Fin 4) : (A i : Measure X).real univ = w i * (pieces i : Measure X).real (K i) := by
-    rw [hA, measureReal_def, Measure.smul_apply, smul_eq_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal
+    rw [hA, measureReal_def, _root_.smul_apply, smul_eq_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal
       (hw i).1, Measure.restrict_apply MeasurableSet.univ, univ_inter, measureReal_def]
   have hJpos : jpD.real univ = w 0 * mPos := by
     rw [hposD, measureReal_add_apply, ha, ha, hmPos, mul_add]
@@ -340,13 +340,13 @@ theorem step2 {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin n → �
     rw [hs, _root_.sub_apply, Measure.toSignedMeasure_apply_measurable MeasurableSet.univ,
       Measure.toSignedMeasure_apply_measurable MeasurableSet.univ, (hmass hP).1, (hmass hP).2, sub_self]
   have hAsupp (i : Fin 4) : (A i : Measure X) (K i)ᶜ = 0 := by
-    rw [hA, Measure.smul_apply, Measure.restrict_apply (hKm i).compl, compl_inter_self,
+    rw [hA, _root_.smul_apply, Measure.restrict_apply (hKm i).compl, compl_inter_self,
       measure_empty, smul_zero]
   have hsep : IsSeparatedMeasure p hp P Ω hΩb K A := by
     refine ⟨hK, hKd, hAsupp, ?_, ?_, fun hP => by rw [hCom]; exact hzero hP⟩
     · intro i hi E hE hEpol
       have hh := hdec.2.1 E hE hEpol
-      rw [SignedMeasure.totalVariation, Measure.add_apply, add_eq_zero] at hh
+      rw [SignedMeasure.totalVariation, _root_.add_apply, add_eq_zero] at hh
       have hle := cap_dec.withDensity_unitInterval_le (pieces i : Measure X) D
       apply hle.absolutelyContinuous
       rcases hi with rfl | rfl

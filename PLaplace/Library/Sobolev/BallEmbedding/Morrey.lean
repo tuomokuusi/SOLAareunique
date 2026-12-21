@@ -127,10 +127,10 @@ theorem E4_enorm_sub_le {U : Set (Fin n → ℝ)} (hU : IsOpen U) {u : (Fin n �
     exact hseg t ht
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hcont.intervalIntegrable
   simp only [one_smul, zero_smul, add_zero, add_sub_cancel] at hftc
-  rw [enorm_sub_rev, ← hftc, intervalIntegral.integral_of_le zero_le_one,
-    ← lintegral_mul_const' _ _ enorm_ne_top]
-  refine (enorm_integral_le_lintegral_enorm _).trans (lintegral_mono fun t => ?_)
-  rw [← enorm_mul, Real.enorm_eq_ofReal_abs, Real.enorm_eq_ofReal_abs]
+  rw [eNorm_sub_rev, ← hftc, intervalIntegral.integral_of_le zero_le_one,
+    ← lintegral_mul_const' _ _ eNorm_ne_top]
+  refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun t => ?_)
+  rw [← eNorm_mul, Real.eNorm_eq_ofReal_abs, Real.eNorm_eq_ofReal_abs]
   refine ENNReal.ofReal_le_ofReal ?_
   unfold E4_gradLen
   rw [abs_of_nonneg (mul_nonneg (PLaplace.len_nonneg _) (PLaplace.len_nonneg _))]
@@ -156,7 +156,7 @@ theorem E4_setLIntegral_le {r : ℝ} (hr : 1 ≤ r) {U A : Set (Fin n → ℝ)} 
       eLpNorm g (ENNReal.ofReal r) (volume.restrict U) * volume A ^ (1 - 1 / r) := by
   have hgA : AEStronglyMeasurable g (volume.restrict A) :=
     hg.mono_measure (Measure.restrict_mono hAU le_rfl)
-  rw [← eLpNorm_one_eq_lintegral_enorm hgA]
+  rw [← eLpNorm_one_eq_lintegral_eNorm hgA]
   refine (eLpNorm_le_eLpNorm_mul_rpow_measure_univ (ENNReal.one_le_ofReal.2 hr) hgA).trans ?_
   rw [Measure.restrict_apply_univ, ENNReal.toReal_ofReal (by linarith), ENNReal.toReal_one,
     div_one]
@@ -206,11 +206,11 @@ theorem E4_core {r : ℝ} (hr1 : 1 < r) (hnr : (n : ℝ) < r) {κ : ℝ≥0∞}
     rw [← lintegral_mul_const' _ _ ENNReal.ofReal_ne_top]
     refine setLIntegral_mono' hS fun z hz => (E4_enorm_sub_le hU hu (hseg z hz)).trans ?_
     gcongr
-    rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg (PLaplace.len_nonneg _)]
+    rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (PLaplace.len_nonneg _)]
     exact ENNReal.ofReal_le_ofReal (hSd z hz)
   have hmeas : Measurable (fun p : (Fin n → ℝ) × ℝ => ‖E4_gradLen u (x + p.2 • (p.1 - x))‖ₑ) :=
     (hg.comp (by fun_prop : Continuous fun p : (Fin n → ℝ) × ℝ =>
-      x + p.2 • (p.1 - x)).measurable).enorm
+      x + p.2 • (p.1 - x)).measurable).eNorm
   have step2 : ∫⁻ z in S, ∫⁻ t in Ioc (0 : ℝ) 1, ‖E4_gradLen u (x + t • (z - x))‖ₑ =
       ∫⁻ t in Ioc (0 : ℝ) 1, ∫⁻ z in S, ‖E4_gradLen u (x + t • (z - x))‖ₑ :=
     lintegral_lintegral_swap hmeas.aemeasurable
@@ -236,7 +236,7 @@ theorem E4_core {r : ℝ} (hr1 : 1 < r) (hnr : (n : ℝ) < r) {κ : ℝ≥0∞}
       _ ≤ ∫⁻ z, A.indicator (fun w => ‖E4_gradLen u w‖ₑ) (x + t • (z - x)) :=
           setLIntegral_le_lintegral _ _
       _ = ENNReal.ofReal ((t ^ n)⁻¹) * ∫⁻ w in A, ‖E4_gradLen u w‖ₑ := by
-          rw [E4_lintegral_comp_homothety x ht.1 (hg.enorm.indicator hAm),
+          rw [E4_lintegral_comp_homothety x ht.1 (hg.eNorm.indicator hAm),
             lintegral_indicator hAm]
       _ ≤ ENNReal.ofReal ((t ^ n)⁻¹) *
             (eLpNorm (E4_gradLen u) (ENNReal.ofReal r) (volume.restrict U) *
@@ -371,13 +371,13 @@ theorem E4_osc {r : ℝ} (hr1 : 1 < r) (hnr : (n : ℝ) < r) {κ : ℝ≥0∞}
   have core_x := E4_core hr1 hnr hκ hUo hu hSm hρ0 hSx (hseg x hx)
   have core_y := E4_core hr1 hnr hκ hUo hu hSm hρ0 hSy (hseg y hy)
   have hmeas : AEMeasurable (fun z => ‖u x - u z‖ₑ) (volume.restrict S) :=
-    ((continuousOn_const.sub hcont).aemeasurable hSm).enorm
+    ((continuousOn_const.sub hcont).aemeasurable hSm).eNorm
   rw [← hκ c (ρ / 4), ← setLIntegral_const, two_mul]
   calc ∫⁻ _ in S, ‖u x - u y‖ₑ ≤ ∫⁻ z in S, (‖u x - u z‖ₑ + ‖u y - u z‖ₑ) :=
         setLIntegral_mono' hSm fun z _ => by
           calc ‖u x - u y‖ₑ = ‖(u x - u z) + (u z - u y)‖ₑ := by rw [sub_add_sub_cancel]
-            _ ≤ ‖u x - u z‖ₑ + ‖u z - u y‖ₑ := enorm_add_le _ _
-            _ = _ := by rw [enorm_sub_rev (u z)]
+            _ ≤ ‖u x - u z‖ₑ + ‖u z - u y‖ₑ := eNorm_add_le _ _
+            _ = _ := by rw [eNorm_sub_rev (u z)]
     _ = (∫⁻ z in S, ‖u x - u z‖ₑ) + ∫⁻ z in S, ‖u y - u z‖ₑ := lintegral_add_left' hmeas _
     _ ≤ _ := add_le_add core_x core_y
 
@@ -415,12 +415,12 @@ theorem E4_sup {r : ℝ} (hr1 : 1 < r) (hnr : (n : ℝ) < r) {κ : ℝ≥0∞}
   have core := E4_core hr1 hnr hκ hUo hu hSm (by linarith) hSx hseg
   have hol := E4_setLIntegral_le hr1.le hSU (hu.continuousOn.aestronglyMeasurable hUo.measurableSet)
   have hmeas : AEMeasurable (fun z => ‖u x - u z‖ₑ) (volume.restrict S) :=
-    ((continuousOn_const.sub hcont).aemeasurable hSm).enorm
+    ((continuousOn_const.sub hcont).aemeasurable hSm).eNorm
   rw [← hκ x₀ (R / 2), ← setLIntegral_const]
   calc ∫⁻ _ in S, ‖u x‖ₑ ≤ ∫⁻ z in S, (‖u x - u z‖ₑ + ‖u z‖ₑ) :=
         setLIntegral_mono' hSm fun z _ => by
           calc ‖u x‖ₑ = ‖(u x - u z) + u z‖ₑ := by rw [sub_add_cancel]
-            _ ≤ _ := enorm_add_le _ _
+            _ ≤ _ := eNorm_add_le _ _
     _ = (∫⁻ z in S, ‖u x - u z‖ₑ) + ∫⁻ z in S, ‖u z‖ₑ := lintegral_add_left' hmeas _
     _ ≤ _ := add_le_add core hol
 
@@ -462,7 +462,7 @@ theorem E4_osc_real {r : ℝ} (hr1 : 1 < r) (hnr : (n : ℝ) < r) {κ : ℝ≥0�
       ENNReal.mul_ne_top (by simp) (ENNReal.mul_ne_top (ENNReal.mul_ne_top
         (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hκq) ENNReal.ofReal_ne_top) hM)
     have h' := ENNReal.toReal_mono hfin h
-    simp only [ENNReal.toReal_mul, toReal_enorm, ENNReal.toReal_pow,
+    simp only [ENNReal.toReal_mul, toReal_eNorm, ENNReal.toReal_pow,
       ENNReal.toReal_ofReal (div_nonneg hρ.le (by norm_num : (0 : ℝ) ≤ 4)),
       ENNReal.toReal_ofReal (Real.rpow_nonneg hρ.le _), ENNReal.toReal_ofReal hc.le,
       ENNReal.toReal_ofNat, Real.norm_eq_abs] at h'
@@ -513,7 +513,7 @@ theorem E4_sup_real {r : ℝ} (hr1 : 1 < r) (hnr : (n : ℝ) < r) {κ : ℝ≥0�
   have hf1 := ENNReal.mul_ne_top hXtop hM
   have hf2 := ENNReal.mul_ne_top hN hYtop
   have h' := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hf1, hf2⟩) h
-  rw [ENNReal.toReal_mul, toReal_enorm, Real.norm_eq_abs, ENNReal.toReal_add hf1 hf2,
+  rw [ENNReal.toReal_mul, toReal_eNorm, Real.norm_eq_abs, ENNReal.toReal_add hf1 hf2,
     ENNReal.toReal_mul, ENNReal.toReal_mul] at h'
   rw [div_mul_eq_mul_div, le_div_iff₀ hV0]
   have h1 := mul_nonneg (ENNReal.toReal_nonneg (a := X))

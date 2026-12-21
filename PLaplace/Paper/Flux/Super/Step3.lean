@@ -70,7 +70,7 @@ private theorem local_flux_convergence {n : ℕ} {Q : TopologicalSpace.Opens (Fi
   have he : (fun x => b x (G j x) - b x (Dv x)) =ᵐ[μ]
       fun x => b x (G' j x) - b x (Dv x) := (hD j).symm.mono fun x hx => by simp only [hx]
   rw [eLpNorm_congr_ae he]
-  exact eLpNorm_mono_enorm ((hBj' j).sub (E'.comp_memLp' hB)).aestronglyMeasurable fun x => by
+  exact eLpNorm_mono_eNorm ((hBj' j).sub (E'.comp_memLp' hB)).aestronglyMeasurable fun x => by
     change ‖b x (G' j x) - b x (Dv x)‖ₑ ≤ ‖E (b x (G' j x)) - E (b x (Dv x))‖ₑ
     rw [← map_sub, ← ofReal_norm, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal ((norm_le_len _).trans_eq (norm_symm_eq_len _).symm)
@@ -109,7 +109,7 @@ private theorem flux_pairing_limit {n : ℕ} {Q V : TopologicalSpace.Opens (Fin 
     have hdiff x : gj j x - g x = dot (Fj j x - F x) (Dφ x) :=
       (dot_sub_left _ _ _).symm
     simp_rw [hdiff]
-    exact lintegral_enorm_le_eLpNorm_one.trans
+    exact lintegral_eNorm_le_eLpNorm_one.trans
       (eLpNorm_dot_le (p := 1) (q := ⊤) ((hFj j).sub hF).aestronglyMeasurable hψ.aestronglyMeasurable)
   have ht := ENNReal.Tendsto.mul_const
     (b := eLpNorm Dφ ⊤ μ)
@@ -162,7 +162,7 @@ theorem lem_super.step3 {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ)) (
     obtain ⟨V, hφV, hVc, hVQ⟩ := exists_open_between_compact_and_open hφc hφQ
     obtain ⟨hFj, hF, ht⟩ := hflux V hVc hVQ
     have hP := flux_pairing_limit (subset_closure.trans hVQ) hFj hF ht hφ hφc hφV
-    let ψ : C_c(Q, ℝ) := ⟨⟨fun x => φ x, hφ.continuous.comp continuous_subtype_val⟩,
+    let ψ : C_c(Q, ℝ) := ⟨⟨fun x => φ x, hφ.continuous.comp continuous_subtypeVal⟩,
       hasCompactSupport_comp_val hφc hφQ⟩
     have hvague := hm i ψ
     refine tendsto_nhds_unique hP (hvague.congr fun j => ?_)
@@ -186,13 +186,13 @@ theorem lem_super.step3 {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ)) (
   let : IsLocallyFiniteMeasure m.pos := m.pos_lf
   let : IsLocallyFiniteMeasure m.neg := m.neg_lf
   let : IsFiniteMeasureOnCompacts (ν + m.neg) := ⟨fun K hK => by
-    rw [Measure.add_apply]
+    rw [_root_.add_apply]
     exact ENNReal.add_lt_top.mpr ⟨hK.measure_lt_top, hK.measure_lt_top⟩⟩
   have hpos : m.pos = ν + m.neg := by
     refine Positive.measure_ext_of_smoothTests Q m.pos (ν + m.neg) inferInstance inferInstance
       (fun φ hφ hφc hφQ => ?_)
     have hi (ρ : Measure Q) [IsLocallyFiniteMeasure ρ] : Integrable (fun x : Q => φ x) ρ :=
-      (hφ.continuous.comp continuous_subtype_val).integrable_of_hasCompactSupport
+      (hφ.continuous.comp continuous_subtypeVal).integrable_of_hasCompactSupport
         (hasCompactSupport_comp_val hφc hφQ)
     have h1 := (hEquation φ hφ hφc hφQ).2
     have h2 := hνeq φ hφ hφc hφQ
@@ -203,7 +203,7 @@ theorem lem_super.step3 {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ)) (
     linarith
   have hle : m.neg ≤ m.pos := by
     rw [hpos]
-    exact Measure.le_iff'.mpr fun K => by rw [Measure.add_apply]; exact le_add_self
+    exact Measure.le_iff'.mpr fun K => by rw [_root_.add_apply]; exact le_add_self
   have hneg : m.neg = 0 := (Measure.MutuallySingular.self_iff m.neg).mp
     (m.singular.mono hle le_rfl)
   have hRiesz : Positive.IsRieszMeasure Q b u m.pos := by

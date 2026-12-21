@@ -182,7 +182,7 @@ theorem Y2_exists_smooth_gt {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → �
       rw [Measure.restrict_apply (hVm.diff hKm)]
       exact (measure_mono Set.inter_subset_left).trans_lt (hVKδ.trans_le (min_le_left _ _))
     have h1 := hδ₀' (V \ K) hμVK
-    rw [← ofReal_integral_norm_eq_lintegral_enorm hwi.restrict] at h1
+    rw [← ofReal_integral_norm_eq_lintegral_eNorm hwi.restrict] at h1
     simp only [Real.norm_eq_abs] at h1
     exact (ENNReal.ofReal_lt_ofReal_iff hε).1 h1
   -- the test
@@ -212,7 +212,8 @@ theorem Y2_exists_smooth_gt {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → �
         χ x * w x := by
       intro x
       by_cases hxK : x ∈ K
-      · rw [Set.indicator_of_mem hxK, Set.indicator_of_notMem (fun h => h.2 hxK), hχK x hxK]
+      · rw [Set.indicator_of_mem hxK,
+          Set.indicator_of_notMem (show x ∉ V \ K from fun h => h.2 hxK), hχK x hxK]
         have : t < w x := (hKA hxK).1
         linarith
       · rw [Set.indicator_of_notMem hxK]
@@ -223,7 +224,7 @@ theorem Y2_exists_smooth_gt {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → �
             mul_nonneg (hχ0 x) (by linarith [neg_abs_le (w x)])
           have hb := mul_nonneg (sub_nonneg.2 (hχle x)) (abs_nonneg (w x))
           nlinarith
-        · rw [Set.indicator_of_notMem (fun h => hxV h.1), hχV x hxV]
+        · rw [Set.indicator_of_notMem (show x ∉ V \ K from fun h => hxV h.1), hχV x hxV]
           simp
     have hlow : κ * t - η ≤ ∫ x in (Ω : Set (Fin n → ℝ)), χ x * w x := by
       have hi1 : Integrable (K.indicator (fun _ => t))

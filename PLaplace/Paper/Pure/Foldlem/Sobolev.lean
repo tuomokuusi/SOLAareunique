@@ -111,7 +111,7 @@ private theorem unweighted_sobolev_norm {n : ℕ} {D : TopologicalSpace.Opens (F
     (ENNReal.ofReal r)
   calc
     _ ≤ ‖v.value‖ₑ + ‖v.grad‖ₑ := by
-      rw [Lp.enorm_def, Lp.enorm_def]
+      rw [Lp.eNorm_def, Lp.eNorm_def]
       exact add_le_add le_rfl (by simpa using he)
     _ = ENNReal.ofReal (‖v.value‖ + ‖v.grad‖) := by
       rw [ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _), ofReal_norm, ofReal_norm]
@@ -136,7 +136,7 @@ private theorem sobolev_norm_le_unweighted {n : ℕ} {D : TopologicalSpace.Opens
     _ = ‖v.value‖ₑ + ‖v.grad‖ₑ := by
       rw [ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _), ofReal_norm, ofReal_norm]
     _ ≤ _ := by
-      rw [mul_add, Lp.enorm_def, Lp.enorm_def]
+      rw [mul_add, Lp.eNorm_def, Lp.eNorm_def]
       apply add_le_add
       · exact le_mul_of_one_le_left' (by exact_mod_cast ENNReal.ofReal_le_ofReal (le_max_left 1 (n : ℝ)))
       · exact hg.trans (by gcongr; exact le_max_right 1 _)

@@ -107,7 +107,8 @@ theorem OA3_sign_jet {n : ℕ} {V : TopologicalSpace.Opens (Fin n → ℝ)} {p �
       (volume.restrict (thickening (d₀ / 2) (tsupport η))) := PLaplace.memLp_len hGV
   have hgV : MemLp (fun x => Λ * len (H x) ^ (p - 1)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (thickening (d₀ / 2) (tsupport η))) := by
-    have h := hlenV.norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := hlenV.norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (Or.inr (ENNReal.ofReal_ne_zero_iff.mpr (by linarith : 0 < p - 1))) ENNReal.ofReal_ne_top
     have e1 : (fun x => ‖len (H x)‖ ^ (ENNReal.ofReal (p - 1)).toReal) =
         fun x => len (H x) ^ (p - 1) := by
       funext x

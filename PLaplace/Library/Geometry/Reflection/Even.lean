@@ -309,9 +309,9 @@ theorem X4_eLpNorm_ext (H : TopologicalSpace.Opens (Fin (k + 1) → ℝ))
     rw [Ne, ENNReal.ofReal_eq_zero, not_le]
     linarith
   have hrr : (ENNReal.ofReal r).toReal = r := ENNReal.toReal_ofReal (by linarith)
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top
       (X4_stronglyMeasurable_ext hgc hf).aestronglyMeasurable,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top hf.aestronglyMeasurable, hrr,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top hf.aestronglyMeasurable, hrr,
     X4_lintegral_ext H hH hg, ENNReal.mul_rpow_of_nonneg _ _ (by positivity)]
 
 theorem X4_memLp_ext (H : TopologicalSpace.Opens (Fin (k + 1) → ℝ))
@@ -321,8 +321,12 @@ theorem X4_memLp_ext (H : TopologicalSpace.Opens (Fin (k + 1) → ℝ))
     (hf : MemLp f (ENNReal.ofReal r) (volume.restrict ((H ⊓ upperHalfSpace k :
       TopologicalSpace.Opens _) : Set (Fin (k + 1) → ℝ)))) :
     MemLp (X4_ext g f) (ENNReal.ofReal r) (volume.restrict (H : Set (Fin (k + 1) → ℝ))) := by
-  rw [memLp_iff, X4_eLpNorm_ext H hH hgc hg hfs hr]
-  exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg (by positivity) (by simp)) hf
+  have hr0 : ENNReal.ofReal r ≠ 0 := by
+    rw [Ne, ENNReal.ofReal_eq_zero, not_le]
+    linarith
+  rw [memLp_iff_eLpNorm_of_ne_zero hr0, X4_eLpNorm_ext H hH hgc hg hfs hr]
+  exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg (by positivity) (by simp))
+    ((memLp_iff_eLpNorm_of_ne_zero hr0).mp hf)
 
 /-- The reflection of a gradient vector: its normal component reversed. -/
 noncomputable def X4_reflE (k : ℕ) (v : EuclideanSpace ℝ (Fin (k + 1))) :

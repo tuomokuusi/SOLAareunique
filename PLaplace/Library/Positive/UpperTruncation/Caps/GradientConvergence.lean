@@ -71,6 +71,7 @@ theorem UT2_ball_aeConv (n : ℕ) (p κ : ℝ) (hp1 : 1 < p)
     (Real.HolderConjugate.conjExponent hp1).symm.ennrealOfReal
   have hq'1 : 1 < ENNReal.ofReal (p / (p - 1)) :=
     ENNReal.one_lt_ofReal.2 (by rw [one_lt_div (by linarith)]; linarith)
+  have hpq0 : 0 < ENNReal.ofReal (p / (p - 1)) := zero_lt_one.trans hq'1
   have hμWD : volume.restrict (W : Set (Fin n → ℝ)) ≤ volume.restrict (D : Set (Fin n → ℝ)) :=
     Measure.restrict_mono hWD le_rfl
   have hfluxm : ∀ F : (Fin n → ℝ) → (Fin n → ℝ),
@@ -88,12 +89,13 @@ theorem UT2_ball_aeConv (n : ℕ) (p κ : ℝ) (hp1 : 1 < p)
       (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow (hHWn j) (by linarith)))
   have hfluxWm : ∀ j, MemLp (fun x => b x (H j x)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (W : Set (Fin n → ℝ))) := fun j =>
-    (hfluxW j).trans_lt hCbt.lt_top
+    (memLp_iff_eLpNorm_of_pos hpq0).2 ((hfluxW j).trans_lt hCbt.lt_top)
   have hfluxG : MemLp (fun x => b x (G x)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (W : Set (Fin n → ℝ))) :=
-    (PLaplace.eLpNorm_flux_le hS hΛ hWD hGW.aestronglyMeasurable).trans_lt
-      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-        (ENNReal.rpow_lt_top_of_nonneg (by linarith) hGW.eLpNorm_ne_top))
+    (memLp_iff_eLpNorm_of_pos hpq0).2
+      ((PLaplace.eLpNorm_flux_le hS hΛ hWD hGW.aestronglyMeasurable).trans_lt
+        (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+          (ENNReal.rpow_lt_top_of_nonneg (by linarith) hGW.eLpNorm_ne_top)))
   -- the cutoff `θ`
   let θ : ContDiffBump x0 := ⟨r, 3 * r / 2, hr, by linarith⟩
   have hθK : IsCompact (tsupport (θ : (Fin n → ℝ) → ℝ)) := θ.hasCompactSupport
@@ -289,7 +291,7 @@ theorem UT2_ball_aeConv (n : ℕ) (p κ : ℝ) (hp1 : 1 < p)
       MemLp g (ENNReal.ofReal (p / (p - 1))) (volume.restrict (W : Set (Fin n → ℝ))) →
       Integrable (fun x => f x * g x) (volume.restrict (W : Set (Fin n → ℝ))) := fun f g hf hg =>
     memLp_one_iff_integrable.1 (MemLp.of_bilin (fun a c : ℝ => a * c) 1 hf hg continuous_mul
-      (ae_of_all _ fun x => by rw [nnnorm_mul, one_mul]))
+      (ae_of_all _ fun x => by rw [nnNorm_mul, one_mul]))
   have hgi : ∀ i : Fin n, MemLp (fun x => θ x * b x (G x) i) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (W : Set (Fin n → ℝ))) := fun i =>
     hfluxG.norm.mono' (θ.continuous.aestronglyMeasurable.mul
@@ -372,9 +374,9 @@ theorem UT2_ball_aeConv (n : ℕ) (p κ : ℝ) (hp1 : 1 < p)
       atTop (𝓝 0) := by
     have e : ∀ j, eLpNorm (Fj (k j)) 1 (volume.restrict (W : Set (Fin n → ℝ))) =
         ENNReal.ofReal (∫ x in (W : Set (Fin n → ℝ)), Fj (k j) x) := fun j => by
-      rw [eLpNorm_one_eq_lintegral_enorm (hFint (k j)).aestronglyMeasurable,
+      rw [eLpNorm_one_eq_lintegral_eNorm (hFint (k j)).aestronglyMeasurable,
         ofReal_integral_eq_lintegral_ofReal (hFint (k j)) (hFnn (k j))]
-      exact lintegral_congr_ae ((hFnn (k j)).mono fun x hx => Real.enorm_of_nonneg hx)
+      exact lintegral_congr_ae ((hFnn (k j)).mono fun x hx => Real.eNorm_of_nonneg hx)
     simp only [e]
     simpa using ENNReal.tendsto_ofReal hFlim
   -- a further subsequence converges a.e., hence the gradients converge a.e. on `V`
@@ -419,6 +421,7 @@ theorem UT2_ball_limit (n : ℕ) (p κ : ℝ) (hp1 : 1 < p)
     (Real.HolderConjugate.conjExponent hp1).symm.ennrealOfReal
   have hq'1 : 1 < ENNReal.ofReal (p / (p - 1)) :=
     ENNReal.one_lt_ofReal.2 (by rw [one_lt_div (by linarith)]; linarith)
+  have hpq0 : 0 < ENNReal.ofReal (p / (p - 1)) := zero_lt_one.trans hq'1
   have hμWD : volume.restrict (W : Set (Fin n → ℝ)) ≤ volume.restrict (D : Set (Fin n → ℝ)) :=
     Measure.restrict_mono hWD le_rfl
   have hfluxm : ∀ F : (Fin n → ℝ) → (Fin n → ℝ),
@@ -436,12 +439,13 @@ theorem UT2_ball_limit (n : ℕ) (p κ : ℝ) (hp1 : 1 < p)
       (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow (hHWn j) (by linarith)))
   have hfluxWm : ∀ j, MemLp (fun x => b x (H j x)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (W : Set (Fin n → ℝ))) := fun j =>
-    (hfluxW j).trans_lt hCbt.lt_top
+    (memLp_iff_eLpNorm_of_pos hpq0).2 ((hfluxW j).trans_lt hCbt.lt_top)
   have hfluxG : MemLp (fun x => b x (G x)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (W : Set (Fin n → ℝ))) :=
-    (PLaplace.eLpNorm_flux_le hS hΛ hWD hGW.aestronglyMeasurable).trans_lt
-      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-        (ENNReal.rpow_lt_top_of_nonneg (by linarith) hGW.eLpNorm_ne_top))
+    (memLp_iff_eLpNorm_of_pos hpq0).2
+      ((PLaplace.eLpNorm_flux_le hS hΛ hWD hGW.aestronglyMeasurable).trans_lt
+        (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+          (ENNReal.rpow_lt_top_of_nonneg (by linarith) hGW.eLpNorm_ne_top)))
   -- Step F: the supersolution inequality passes to the limit on `V`
   have hμVW : volume.restrict (V : Set (Fin n → ℝ)) ≤ volume.restrict (W : Set (Fin n → ℝ)) :=
     Measure.restrict_mono hVW le_rfl
@@ -479,7 +483,7 @@ theorem UT2_ball_limit (n : ℕ) (p κ : ℝ) (hp1 : 1 < p)
     tendsto_Lp_finite_of_tendsto_ae le_rfl ENNReal.one_ne_top
       (fun i => (hfV i).aestronglyMeasurable) (hgV.mono_exponent hq'1.le) hui hfg
   have hDφinf : eLpNorm Dφ ⊤ (volume.restrict (V : Set (Fin n → ℝ))) ≠ ⊤ :=
-    (hDφc.memLp_top_of_hasCompactSupport hDφs _).ne
+    (hDφc.memLp_top_of_hasCompactSupport hDφs _).eLpNorm_ne_top
   have hlimI : Tendsto (fun i => ∫ x in (V : Set (Fin n → ℝ)), dot (b x (H (k (ns i)) x)) (Dφ x))
       atTop (𝓝 (∫ x in (V : Set (Fin n → ℝ)), dot (b x (G x)) (Dφ x))) := by
     refine tendsto_integral_of_L1 _ (PLaplace.integrable_dot hgV hDφp).aestronglyMeasurable
@@ -496,7 +500,7 @@ theorem UT2_ball_limit (n : ℕ) (p κ : ℝ) (hp1 : 1 < p)
       have hm : AEStronglyMeasurable (fun x => b x (H (k (ns i)) x) - b x (G x))
           (volume.restrict (V : Set (Fin n → ℝ))) :=
         (hfV i).aestronglyMeasurable.sub hgV.aestronglyMeasurable
-      rw [← eLpNorm_one_eq_lintegral_enorm (by
+      rw [← eLpNorm_one_eq_lintegral_eNorm (by
         rw [e]
         exact PLaplace.continuous_dot.comp_aestronglyMeasurable
           (hm.prodMk hDφc.aestronglyMeasurable)), e]

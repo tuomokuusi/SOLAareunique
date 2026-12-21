@@ -134,7 +134,8 @@ theorem Z3_average_le_of_subset {n : ℕ} {S B : Set (Fin n → ℝ)} {g : (Fin 
     field_simp
   rw [e]
   exact mul_le_mul_of_nonneg_left
-    (setIntegral_mono_set hg (ae_of_all _ fun y => hg0 y) hSB.eventuallyLE) (inv_nonneg.2 hVS.le)
+    (setIntegral_mono_set hg (ae_of_all _ fun y => hg0 y) (ae_of_all volume hSB))
+    (inv_nonneg.2 hVS.le)
 
 /-- The overlap estimate in single-ball form: the mean over a subset `S` of `B` lies within
 `(|B| / |S|) M` of the mean over `B` when the mean oscillation over `B` is at most `M`. Applied
@@ -431,7 +432,7 @@ theorem Z3_chain {n : ℕ} {V W : TopologicalSpace.Opens (Fin n → ℝ)} {f : (
         ENNReal.ofReal (C1 / δ) * eLpNorm ((ρ k).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ,
           volume] f - f) 1 volume := by
       intro k
-      rw [eLpNorm_one_eq_lintegral_enorm
+      rw [eLpNorm_one_eq_lintegral_eNorm
           ((hu_smooth k).continuous.aestronglyMeasurable.sub hf.aestronglyMeasurable),
         ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
       refine lintegral_mono fun y => ?_
@@ -467,9 +468,9 @@ theorem Z3_chain {n : ℕ} {V W : TopologicalSpace.Opens (Fin n → ℝ)} {f : (
           volume] f) y + δ)⁻¹ - (f y + δ)⁻¹) * g y i * φ y‖ₑ) (f := fun _ => 0)
         (fun k => ((((((hu_smooth (ns k)).continuous.measurable.add_const δ).inv.aemeasurable.sub
           (hf.aemeasurable.add_const δ).inv).mul hgi).mul
-            hφ.continuous.measurable.aemeasurable)).enorm)
+            hφ.continuous.measurable.aemeasurable)).eNorm)
         (fun k => ae_of_all _ fun y => by
-          rw [enorm_le_iff_norm_le, Real.norm_eq_abs, Real.norm_of_nonneg (by positivity),
+          rw [eNorm_le_iff_norm_le, Real.norm_eq_abs, Real.norm_of_nonneg (by positivity),
             abs_mul, abs_mul]
           have h2 : |g y i| ≤ ‖g y‖ := by
             rw [← Real.norm_eq_abs]
@@ -487,8 +488,8 @@ theorem Z3_chain {n : ℕ} {V W : TopologicalSpace.Opens (Fin n → ℝ)} {f : (
             (hy.add_const δ).inv₀ (hpos y).ne'
           have h2 := ((h1.sub_const ((f y + δ)⁻¹)).mul_const (g y i)).mul_const (φ y)
           rw [sub_self, zero_mul, zero_mul] at h2
-          have h3 := (continuous_enorm.tendsto (0 : ℝ)).comp h2
-          rw [enorm_zero] at h3
+          have h3 := (continuous_eNorm.tendsto (0 : ℝ)).comp h2
+          rw [eNorm_zero] at h3
           exact h3)
       simpa only [lintegral_zero] using h
     have hb : ∀ k, ∫⁻ y, ‖(((ρ (ns k)).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
@@ -499,11 +500,11 @@ theorem Z3_chain {n : ℕ} {V W : TopologicalSpace.Opens (Fin n → ℝ)} {f : (
         ∫⁻ y, ‖((((ρ (ns k)).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) y +
           δ)⁻¹ - (f y + δ)⁻¹) * g y i * φ y‖ₑ := by
       intro k
-      rw [eLpNorm_one_eq_lintegral_enorm
+      rw [eLpNorm_one_eq_lintegral_eNorm
           ((hUc (ns k)).aestronglyMeasurable.sub hg.aestronglyMeasurable),
         ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
         ← lintegral_add_left' ((((hUc (ns k)).aestronglyMeasurable.sub
-          hg.aestronglyMeasurable).enorm).const_mul _)]
+          hg.aestronglyMeasurable).eNorm).const_mul _)]
       refine lintegral_mono fun y => ?_
       have hsplit : (((ρ (ns k)).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) y +
             δ)⁻¹ * ((ρ (ns k)).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] g) y i *
@@ -516,7 +517,7 @@ theorem Z3_chain {n : ℕ} {V W : TopologicalSpace.Opens (Fin n → ℝ)} {f : (
         simp only [Pi.sub_apply]
         ring
       rw [hsplit]
-      refine (enorm_add_le _ _).trans (add_le_add ?_ le_rfl)
+      refine (eNorm_add_le _ _).trans (add_le_add ?_ le_rfl)
       rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul (by positivity)]
       refine ENNReal.ofReal_le_ofReal ?_
       rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos (inv_pos.2 (hupos _ y))]

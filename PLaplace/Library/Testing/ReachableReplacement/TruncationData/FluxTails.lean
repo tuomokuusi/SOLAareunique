@@ -130,7 +130,7 @@ theorem RR4_sobolev_test {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
       (n : NNReal) • eLpNorm (RR4_D φ) (r : ENNReal) (volume.restrict (Ω : Set (Fin n → ℝ))) := by
     refine eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul
       (hφ.continuous_fderiv (by simp)).aestronglyMeasurable (Eventually.of_forall fun x => ?_) _
-    rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnnorm, coe_nnnorm, NNReal.coe_natCast]
+    rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnNorm, coe_nnNorm, NNReal.coe_natCast]
     exact RR4_opNorm_le _
   -- Hölder from `r` to `p`
   have h4 := eLpNorm_le_eLpNorm_mul_rpow_measure_univ
@@ -251,7 +251,7 @@ theorem RR4_level_decay {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
       (Ω : Set (Fin n → ℝ))] {x | ENNReal.ofReal m ≤ ‖z.value x‖ₑ} := by
     filter_upwards [hz.1] with x hx hxm
     show ENNReal.ofReal m ≤ ‖z.value x‖ₑ
-    rw [hx, Real.enorm_eq_ofReal_abs, RR4_abs_trunc_of_le hm0 hxm]
+    rw [hx, Real.eNorm_eq_ofReal_abs, RR4_abs_trunc_of_le hm0 hxm]
   have hS' : eLpNorm (⇑z.value) (s : ENNReal) (volume.restrict (Ω : Set (Fin n → ℝ))) ≤
       C * ENNReal.ofReal ‖z.grad‖ := by
     have h := hS Z
@@ -443,7 +443,7 @@ theorem RR4_tail {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
     exact Set.mem_iUnion.2 (RR4_exists_band hm0 hx)
   refine (lintegral_mono_set hsub).trans ((lintegral_iUnion_le _ _).trans ?_)
   rw [← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun i => ?_
+  refine tsum_le_tsum fun i => ?_
   have hc : 1 ≤ m * 2 ^ i := one_le_mul_of_one_le_of_one_le hm (one_le_pow₀ (by norm_num))
   have hc0 : 0 < m * 2 ^ i := by linarith
   refine (RR4_band hΩ hp (v j) (β := β) hc (fun m' hm' Z hZ h1 => hen j m' hm' Z hZ h1)

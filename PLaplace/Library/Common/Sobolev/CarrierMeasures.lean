@@ -92,12 +92,12 @@ theorem exists_smoothTest_of_mem_smoothTestSubmodule {Ω : TopologicalSpace.Open
     obtain ⟨ψ, hψ, hψx⟩ := hg
     refine ⟨fun z => φ z + ψ z, ⟨hφ.1.add hψ.1, hφ.2.1.add hψ.2.1,
       (tsupport_add φ ψ).trans (Set.union_subset hφ.2.2 hψ.2.2)⟩, fun x => ?_⟩
-    rw [ZeroAtInftyContinuousMap.add_apply, hφx, hψx]
+    rw [add_apply, hφx, hψx]
   | smul c f _ hf =>
     obtain ⟨φ, hφ, hφx⟩ := hf
     refine ⟨fun z => c * φ z, ⟨contDiff_const.mul hφ.1, hφ.2.1.mul_left,
       tsupport_mul_subset_right.trans hφ.2.2⟩, fun x => ?_⟩
-    rw [ZeroAtInftyContinuousMap.smul_apply, hφx, smul_eq_mul]
+    rw [smul_apply, hφx, smul_eq_mul]
 
 end
 

@@ -127,7 +127,7 @@ theorem EP4_eLpNorm_grad_eq {p : ℝ} (hp : 0 < p) (D : Set (Fin n → ℝ))
       EuclideanSpace ℝ (Fin n)) :=
     (PiLp.continuous_toLp 2 _).comp
       (continuous_pi fun i => (hφ.continuous_fderiv one_ne_zero).clm_apply continuous_const)
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp) ENNReal.ofReal_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp) ENNReal.ofReal_ne_top
     hgc.aestronglyMeasurable, ENNReal.toReal_ofReal hp.le]
   congr 1
   refine lintegral_congr fun x => ?_
@@ -148,7 +148,7 @@ theorem EP4_measure_compact_eq_zero (hn : 0 < n) {p : ℝ} [Fact (1 ≤ p)] (hp 
     {K : Set D} (hK : IsCompact K) (hpol : IsPolar p (Subtype.val '' K)) : μ K = 0 := by
   have hp0 : 0 < p := by linarith
   set K' : Set (Fin n → ℝ) := Subtype.val '' K with hK'
-  have hK'c : IsCompact K' := hK.image continuous_subtype_val
+  have hK'c : IsCompact K' := hK.image continuous_subtypeVal
   have hK'D : K' ⊆ (D : Set (Fin n → ℝ)) := by
     rintro _ ⟨y, -, rfl⟩
     exact y.2
@@ -225,7 +225,7 @@ theorem EP4_measure_compact_eq_zero (hn : 0 < n) {p : ℝ} [Fact (1 ≤ p)] (hp 
     have hψ01 : ∀ x, 0 ≤ ψ x ∧ ψ x ≤ 1 := fun x =>
       ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩
     have hint : Integrable (fun y : D => ψ y) μ :=
-      Integrable.of_bound (hψ.continuous.comp continuous_subtype_val).aestronglyMeasurable 1
+      Integrable.of_bound (hψ.continuous.comp continuous_subtypeVal).aestronglyMeasurable 1
         (Eventually.of_forall fun y => by
           rw [Real.norm_eq_abs, abs_of_nonneg (hψ01 _).1]
           exact (hψ01 _).2)

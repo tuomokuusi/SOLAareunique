@@ -83,7 +83,7 @@ theorem lem_qc.borel_version {n : ℕ} (p : ℝ) (hp : 2 < p) (hpn : p < (n : �
       (μ := volume.restrict (Ω : Set (Fin n → ℝ)))] with x heq hle
     rw [← eLpNorm_exponent_top hw.aestronglyMeasurable] at hle
     have hle' := ENNReal.toReal_mono hw.eLpNorm_lt_top.ne hle
-    rw [toReal_enorm, Real.norm_eq_abs] at hle'
+    rw [toReal_eNorm, Real.norm_eq_abs] at hle'
     exact (congrArg T heq).trans (hTid hle')
   have hfqc : IsQuasiContinuousOn p (P.carrier Ω) f := by
     intro ε hε

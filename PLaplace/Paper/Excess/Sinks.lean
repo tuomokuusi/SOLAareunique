@@ -98,7 +98,7 @@ private theorem restrict_add_mass_le {X : Type*} [MeasurableSpace X]
     {μ ς : Measure X} {M : ℝ} (hμ : μ Set.univ ≤ ENNReal.ofReal M)
     (hς : ς Set.univ ≤ ENNReal.ofReal M) (A : Set X) :
     (μ.restrict A + ς) Set.univ ≤ ENNReal.ofReal (2 * M) := by
-  rw [Measure.add_apply, ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2)]
+  rw [_root_.add_apply, ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2)]
   rw [show ENNReal.ofReal 2 = 2 by norm_num, two_mul]
   exact add_le_add ((Measure.restrict_le_self Set.univ).trans hμ) hς
 
@@ -211,7 +211,7 @@ theorem eq_sinks {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin n →
           ςp.toSignedMeasure) E + sp.real E := by
   intro sp sm
   let f : P.carrier Ω → ℝ := fun x => ut (x : Fin n → ℝ)
-  have hf : Measurable f := _hutm.comp measurable_subtype_coe
+  have hf : Measurable f := _hutm.comp measurable_subtypeVal
   -- The truncation identity determines the supplied `mstar` on all of the carrier.
   obtain ⟨_, _, _, _, _, _, _, μ, hμmass, hμpolar, hμtrunc, _⟩ :=
     lem_trunc P Ω hΩb _hΩc hΩL p hp hpn ν Λ hν hνΛ a _ha _hgrowth _ha0 u _hu M₀ _hT m _hm
@@ -222,11 +222,11 @@ theorem eq_sinks {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin n →
   rw [← hstar] at hμmass hμpolar
   have hneg : mstar.toJordanDecomposition.negPart ≤ mstar.totalVariation := by
     intro E
-    rw [SignedMeasure.totalVariation, Measure.add_apply]
+    rw [SignedMeasure.totalVariation, _root_.add_apply]
     exact le_add_of_nonneg_left bot_le
   have hpos : mstar.toJordanDecomposition.posPart ≤ mstar.totalVariation := by
     intro E
-    rw [SignedMeasure.totalVariation, Measure.add_apply]
+    rw [SignedMeasure.totalVariation, _root_.add_apply]
     exact le_add_of_nonneg_right bot_le
   refine ⟨⟨restrict_add_mass_le ((hneg Set.univ).trans hμmass) _hςp.1 _,
       restrict_add_mass_le ((hpos Set.univ).trans hμmass) _hςm.1 _⟩, ?_, ?_, ?_, ?_⟩
@@ -239,7 +239,7 @@ theorem eq_sinks {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin n →
     have hm0 : mstar.toJordanDecomposition.posPart E = 0 :=
       nonpos_iff_eq_zero.mp ((hpos E).trans_eq hnull)
     dsimp only [sp, sm]
-    rw [Measure.add_apply, Measure.add_apply, hpnull, hmnull, add_zero, add_zero]
+    rw [_root_.add_apply, _root_.add_apply, hpnull, hmnull, add_zero, add_zero]
     exact ⟨nonpos_iff_eq_zero.mp ((Measure.restrict_le_self E).trans_eq hp0),
       nonpos_iff_eq_zero.mp ((Measure.restrict_le_self E).trans_eq hm0)⟩
   · have hlt : MeasurableSet {x | f x < (ℓ : ℝ)} := measurableSet_lt hf measurable_const
@@ -257,11 +257,11 @@ theorem eq_sinks {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin n →
     constructor
     · change (mstar.toJordanDecomposition.negPart.restrict _ + ςp)
         {x | f x < (ℓ : ℝ)} = 0
-      rw [Measure.add_apply, Measure.restrict_apply hlt, hpempty, measure_empty, zero_add]
+      rw [_root_.add_apply, Measure.restrict_apply hlt, hpempty, measure_empty, zero_add]
       exact _hςp.2.2.1
     · change (mstar.toJordanDecomposition.posPart.restrict _ + ςm)
         {x | -(ℓ : ℝ) < f x} = 0
-      rw [Measure.add_apply, Measure.restrict_apply hgt, hmempty, measure_empty, zero_add, hmnull]
+      rw [_root_.add_apply, Measure.restrict_apply hgt, hmempty, measure_empty, zero_add, hmnull]
   · have hset : {x | f x < -(ℓ : ℝ)} = {x | (ℓ : ℝ) < -f x} := by
       ext x
       exact lt_neg.symm

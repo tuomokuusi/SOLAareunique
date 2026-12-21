@@ -261,7 +261,7 @@ theorem DE1_exists_subseq_ae_of_cauchy {α E : Type*} [MeasurableSpace α] {μ :
       ENNReal.ofReal ((1 / 2 : ℝ) ^ i) := fun i =>
     hN i (σ (i + 1)) (σ i) ((hσN i).trans (hσs.monotone (Nat.le_succ i))) (hσN i)
   have hsum : ∑' i, μ {x | (1 / 2 : ℝ) ^ i < ‖f (σ (i + 1)) x - f (σ i) x‖} ≠ ⊤ := by
-    refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hA)
+    refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hA)
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun i => by positivity) summable_geometric_two]
     exact ENNReal.ofReal_ne_top
   refine ⟨σ, fun x => limUnder atTop (fun i => f (σ i) x), hσs, ?_⟩

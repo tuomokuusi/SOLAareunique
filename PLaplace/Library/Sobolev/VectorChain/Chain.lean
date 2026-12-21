@@ -103,8 +103,8 @@ theorem G2_lipschitzOnWith (hm : 1 ≤ m) {U : Set (Fin m → ℝ)} (hU : IsOpen
     LipschitzOnWith (M * m) F U := by
   have hd : ∀ z ∈ U, DifferentiableAt ℝ F z := fun z hz =>
     (hF.differentiableOn one_ne_zero z hz).differentiableAt (hU.mem_nhds hz)
-  refine hconv.lipschitzOnWith_of_nnnorm_fderiv_le hd (fun z hz => ?_)
-  rw [← NNReal.coe_le_coe, coe_nnnorm]
+  refine hconv.lipschitzOnWith_of_nnNorm_fderiv_le hd (fun z hz => ?_)
+  rw [← NNReal.coe_le_coe, coe_nnNorm]
   refine ContinuousLinearMap.opNorm_le_bound _ (NNReal.coe_nonneg _) fun b => ?_
   rw [Real.norm_eq_abs]
   calc |fderiv ℝ F z b| ≤ (M : ℝ) * len b := hM z hz b

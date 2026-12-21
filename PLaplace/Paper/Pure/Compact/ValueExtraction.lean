@@ -55,7 +55,7 @@ theorem lem_compact.value_extraction {n : ℕ} (Ω : TopologicalSpace.Opens (Fin
   have hNorm : ∃ C : ℝ, ∀ j, ‖v j‖ ≤ C := by
     refine ⟨M.toReal, fun j => (sobolev_norm_le_add (v j)).trans ?_⟩
     have hle : ‖(v j).value‖ₑ + ‖(v j).grad‖ₑ ≤ M := by
-      rw [Lp.enorm_def, Lp.enorm_def, eLpNorm_congr_ae (hv j), eLpNorm_congr_ae (hvg j)]
+      rw [Lp.eNorm_def, Lp.eNorm_def, eLpNorm_congr_ae (hv j), eLpNorm_congr_ae (hvg j)]
       exact le_iSup (fun i => eLpNorm (⇑(U i).value) (ENNReal.ofReal 1) μ +
         eLpNorm (⇑(U i).grad) (ENNReal.ofReal 1) μ) (φ j)
     simpa only [← ofReal_norm, ← ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _),

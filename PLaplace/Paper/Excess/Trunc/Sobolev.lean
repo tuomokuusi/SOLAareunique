@@ -71,7 +71,10 @@ private theorem truncRepOn_congr {n : ℕ} {p : ℝ} [Fact (1 ≤ p)] (hp : 1 < 
       have hsum : ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) = ENNReal.ofReal ε := by
         rw [← ENNReal.ofReal_add (half_pos hε).le (half_pos hε).le, add_halves]
       exact (ENNReal.add_lt_add hOc hUc).trans_eq hsum
-    · apply (hcont.mono (fun _ hx => ⟨hx.1, fun hO' => hx.2 (Or.inl hO')⟩)).congr
+    · have hsub : P.carrier Ω \ (O ∪ U) ⊆ P.carrier Ω \ O := by
+        rintro x ⟨hx, hnot⟩
+        exact ⟨hx, fun hO' => hnot (Or.inl hO')⟩
+      apply (hcont.mono hsub).congr
       intro x hx
       by_contra hne
       exact hx.2 (Or.inr (hEU ⟨hx.1, Ne.symm hne⟩))
@@ -115,7 +118,7 @@ private theorem truncValueRealLimit {n : ℕ} {P : Problem} {Ω : TopologicalSpa
   have hlim : Tendsto (fun k : ℝ => ∫⁻ x, ‖F k x‖ₑ ∂dx) atTop (𝓝 0) := by
     have hI := tendsto_lintegral_filter_of_dominated_convergence' (l := (atTop : Filter ℝ))
       (fun x => ‖u x‖ₑ)
-      (Eventually.of_forall fun k => (hFm k).enorm) ?_
+      (Eventually.of_forall fun k => (hFm k).eNorm) ?_
       (show (∫⁻ x, ‖u x‖ₑ ∂dx) ≠ ⊤ from hu.hasFiniteIntegral.ne) (f := fun _ => 0) ?_
     · simpa only [lintegral_zero] using hI
     · filter_upwards [eventually_gt_atTop (0 : ℝ)] with k hk
@@ -131,7 +134,7 @@ private theorem truncValueRealLimit {n : ℕ} {P : Problem} {Ω : TopologicalSpa
   have heq : F k =ᵐ[dx] (fun x => (W k : SobolevSpace Ω p).value x - u x) := by
     filter_upwards [hW k hk] with x hx
     simp only [F, dite_eq_left hk, hx]
-  rw [← eLpNorm_congr_ae heq, eLpNorm_one_eq_lintegral_enorm (hFm k)]
+  rw [← eLpNorm_congr_ae heq, eLpNorm_one_eq_lintegral_eNorm (hFm k)]
 
 private theorem truncFluxLp {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ))
     (hb : Bornology.IsBounded (Ω : Set (Fin n → ℝ))) {p ν Λ : ℝ}
@@ -158,7 +161,8 @@ private theorem truncFluxLp {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → �
   have he : ENNReal.ofReal ((p - 1) * q) / ENNReal.ofReal (p - 1) = ENNReal.ofReal q := by
     rw [mul_comm, ENNReal.ofReal_mul (by linarith : 0 ≤ q),
       ENNReal.mul_div_cancel_right (ENNReal.ofReal_pos.2 hp1).ne' ENNReal.ofReal_ne_top]
-  have hpow := hMG.norm_rpow_div (ENNReal.ofReal (p - 1))
+  have hpow := hMG.norm_rpow_div (q := ENNReal.ofReal (p - 1))
+    (Or.inr (ENNReal.ofReal_pos.mpr hp1).ne') ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hp1.le, he] at hpow
   refine (((memLp_const (1 : ℝ)).add hpow).const_mul Λ).mono' hm ?_
   filter_upwards [hg] with x hx

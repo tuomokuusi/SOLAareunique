@@ -31,7 +31,7 @@ variable {n : ℕ}
 /-- Lebesgue measure restricted to a side interval is finite. -/
 instance boxSideMeasure_isFiniteMeasure (a b : Fin n → ℝ) (i : Fin n) : IsFiniteMeasure (boxSideMeasure a b i) := by
   refine ⟨?_⟩
-  rw [boxSideMeasure, Measure.smul_apply, Measure.restrict_apply_univ, smul_eq_mul]
+  rw [boxSideMeasure, _root_.smul_apply, Measure.restrict_apply_univ, smul_eq_mul]
   by_cases h : volume (Ioo (a i) (b i)) = 0
   · rw [h, mul_zero]; exact ENNReal.zero_lt_top
   · exact ENNReal.mul_lt_top (ENNReal.inv_lt_top.2 (pos_iff_ne_zero.2 h)) measure_Ioo_lt_top
@@ -80,7 +80,7 @@ theorem measurePreserving_update_on_box (a b : Fin n → ℝ) (hab : ∀ i, a i 
     · subst hj; simp
     · simp [Function.update_of_ne hj]
   rw [hprod, Finset.prod_eq_mul_prod_sdiff_singleton_of_mem (Finset.mem_univ i)]
-  simp only [boxSideMeasure, Measure.smul_apply, smul_eq_mul]
+  simp only [boxSideMeasure, _root_.smul_apply, smul_eq_mul]
   have hc0 : volume (Ioo (a i) (b i)) ≠ 0 := by simp [Real.volume_Ioo, hab i]
   have hct : volume (Ioo (a i) (b i)) ≠ ⊤ := by simp [Real.volume_Ioo]
   calc _ = (volume (Ioo (a i) (b i)) * (volume (Ioo (a i) (b i)))⁻¹) *

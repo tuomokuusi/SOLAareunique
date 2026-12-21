@@ -89,7 +89,7 @@ theorem DL1_up_identity {n : ℕ} {hn : 2 ≤ n} {Ω : TopologicalSpace.Opens (F
     intro ν'
     refine DL1_tendsto_vint ν' (fun j => ?_) (C := Cψ) (fun j x => ?_) (fun x => ?_)
     · exact ((DL1_lipschitz_cut (hab j)).continuous.measurable.comp
-        (DL1_measurable_clamp hU k)).mul (hψ.continuous.measurable.comp measurable_subtype_coe)
+        (DL1_measurable_clamp hU k)).mul (hψ.continuous.measurable.comp measurable_subtypeVal)
     · rw [abs_mul, DL1_up, abs_of_nonneg (DL1_cut_nonneg _ _ _)]
       exact (mul_le_of_le_one_left (abs_nonneg _) (DL1_cut_le_one _ _ _)).trans (hψC x)
     · have := DL1_lim_up hk (U (x : Fin n → ℝ)) (ψ x)
@@ -269,7 +269,7 @@ theorem DL1_down_identity {n : ℕ} {hn : 2 ≤ n} {Ω : TopologicalSpace.Opens 
     refine DL1_tendsto_vint ν' (fun j => ?_) (C := Cψ) (fun j x => ?_) (fun x => ?_)
     · obtain ⟨K, hK⟩ := hL j
       exact (hK.continuous.measurable.comp (DL1_measurable_clamp hU k)).mul
-        (hψ.continuous.measurable.comp measurable_subtype_coe)
+        (hψ.continuous.measurable.comp measurable_subtypeVal)
     · rw [abs_mul, DL1_down, abs_of_nonneg (DL1_cut_nonneg _ _ _)]
       exact (mul_le_of_le_one_left (abs_nonneg _) (DL1_cut_le_one _ _ _)).trans (hψC x)
     · have := DL1_lim_down hk (U (x : Fin n → ℝ)) (ψ x)
@@ -393,7 +393,7 @@ theorem DL1_apply_eq_zero {X : Type*} [MeasurableSpace X] (s : SignedMeasure X) 
   have hs : s = s.toJordanDecomposition.posPart.toSignedMeasure -
       s.toJordanDecomposition.negPart.toSignedMeasure :=
     s.toSignedMeasure_toJordanDecomposition.symm
-  rw [SignedMeasure.totalVariation, Measure.add_apply] at h
+  rw [SignedMeasure.totalVariation, _root_.add_apply] at h
   obtain ⟨h1, h2⟩ := add_eq_zero.1 h
   rw [hs, sub_apply, Measure.toSignedMeasure_apply_measurable hA,
     Measure.toSignedMeasure_apply_measurable hA, measureReal_def, measureReal_def, h1, h2,
@@ -425,7 +425,7 @@ theorem DL1_vint_split {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
     rw [← SignedMeasure.totalVariation_eq_variation]
     infer_instance
   have hUX : Measurable (fun x : ↥(Problem.dirichlet.carrier Ω) => U (x : Fin n → ℝ)) :=
-    hU.comp measurable_subtype_coe
+    hU.comp measurable_subtypeVal
   have mS0 : MeasurableSet {x : ↥(Problem.dirichlet.carrier Ω) |
       ((-k : ℝ) : EReal) < U (x : Fin n → ℝ) ∧ U (x : Fin n → ℝ) < (k : EReal)} :=
     (measurableSet_lt measurable_const hUX).inter (measurableSet_lt hUX measurable_const)

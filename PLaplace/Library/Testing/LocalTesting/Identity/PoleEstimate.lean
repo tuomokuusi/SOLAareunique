@@ -219,7 +219,7 @@ theorem KT3_eps_core {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ))
   obtain ⟨K, hKc, hKsub, hKμ⟩ := KT3_exists_pole_compact μ hum (V := (D' : Set (Fin n → ℝ)))
     D'.isOpen.measurableSet hD'c hD'Q (ε := ENNReal.ofReal ε) (by simpa using hε)
   set Ka : Set (Fin n → ℝ) := Subtype.val '' K with hKa_def
-  have hKa : IsCompact Ka := hKc.image continuous_subtype_val
+  have hKa : IsCompact Ka := hKc.image continuous_subtypeVal
   have hKaD' : Ka ⊆ D' := by rintro _ ⟨y, hy, rfl⟩; exact (hKsub hy).1
   have hKatop : ∀ x ∈ Ka, u x = ⊤ := by rintro _ ⟨y, hy, rfl⟩; exact (hKsub hy).2
   -- the cutoff `θ` of the poles, supported where `u > M`
@@ -337,7 +337,7 @@ theorem KT3_eps_core {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ))
   -- the witness measure `μ ⌊ (D' \ K)` on `B₄`
   set E : Set Q := Subtype.val ⁻¹' ((D' : Set (Fin n → ℝ)) \ Ka) with hE_def
   have hEm : MeasurableSet E :=
-    measurable_subtype_coe (D'.isOpen.measurableSet.diff hKa.isClosed.measurableSet)
+    measurable_subtypeVal (D'.isOpen.measurableSet.diff hKa.isClosed.measurableSet)
   set mε : Measure B₄ := Measure.comap (Subtype.val : B₄ → Fin n → ℝ)
     ((μ.restrict E).map (Subtype.val : Q → Fin n → ℝ)) with hmε_def
   have hmεS : ∀ S : Set (Fin n → ℝ), MeasurableSet S →
@@ -348,18 +348,18 @@ theorem KT3_eps_core {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ))
   have : IsFiniteMeasure mε := by
     constructor
     have h := hmεS Set.univ MeasurableSet.univ
-    rw [Measure.map_apply measurable_subtype_coe MeasurableSet.univ, Set.preimage_univ] at h
+    rw [Measure.map_apply measurable_subtypeVal MeasurableSet.univ, Set.preimage_univ] at h
     rw [h]
     exact (measure_mono (Set.subset_univ _)).trans_lt (by rw [Measure.restrict_apply_univ]; exact hμE)
   have : LocallyCompactSpace B₄ := B₄.isOpen.locallyCompactSpace
   have hsupp : mε.support ⊆ {y : B₄ | (y : Fin n → ℝ) ∈ euclidBall (0 : Fin n → ℝ) R₀} := by
     refine (Measure.support_subset_of_isClosed (t := Subtype.val ⁻¹' cthickening (3 * δ) Kφ)
-      (isClosed_cthickening.preimage continuous_subtype_val) ?_).trans fun y hy => hcthB hy
+      (isClosed_cthickening.preimage continuous_subtypeVal) ?_).trans fun y hy => hcthB hy
     rw [mem_ae_iff, ← Set.preimage_compl]
     have h := hmεS _ (isClosed_cthickening (δ := 3 * δ) (E := Kφ)).isOpen_compl.measurableSet
-    rw [Measure.map_apply measurable_subtype_coe
+    rw [Measure.map_apply measurable_subtypeVal
       isClosed_cthickening.isOpen_compl.measurableSet] at h
-    rw [h, Measure.restrict_apply (measurable_subtype_coe ((isClosed_cthickening.isOpen_compl.inter
+    rw [h, Measure.restrict_apply (measurable_subtypeVal ((isClosed_cthickening.isOpen_compl.inter
       B₄.isOpen).measurableSet))]
     refine measure_mono_null (fun y hy => ?_) measure_empty
     exact absurd (thickening_subset_cthickening _ _ hy.2.1) hy.1.1
@@ -376,7 +376,7 @@ theorem KT3_eps_core {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ))
     have hS : MeasurableSet {y : Fin n → ℝ | len (y - x) < t} :=
       (isOpen_lt (PLaplace.continuous_len.comp (continuous_id.sub continuous_const))
         continuous_const).measurableSet
-    rw [hmεS _ hS, Measure.map_apply measurable_subtype_coe hS]
+    rw [hmεS _ hS, Measure.map_apply measurable_subtypeVal hS]
     exact (Measure.restrict_le_self _).trans (measure_mono (Set.preimage_mono Set.inter_subset_left))
   have hWe_eq : ∀ x ∈ (D : Set (Fin n → ℝ)), x ∉ cthickening r₁ Ka →
       PLaplace.wolff p (by linarith) (mε.map Subtype.val) x r =
@@ -399,8 +399,8 @@ theorem KT3_eps_core {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ))
         exact (PLaplace.norm_le_len _).trans (le_of_lt (lt_of_lt_of_le hy (htr.le.trans hrr₁)))
     have hSB : {y : Fin n → ℝ | len (y - x) < t} ⊆ (B₄ : Set (Fin n → ℝ)) :=
       fun y hy => hD'B (subset_closure (hSD' hy).1)
-    rw [hmεS _ hS, Measure.map_apply measurable_subtype_coe hS, Set.inter_eq_left.2 hSB,
-      Measure.restrict_apply (measurable_subtype_coe hS)]
+    rw [hmεS _ hS, Measure.map_apply measurable_subtypeVal hS, Set.inter_eq_left.2 hSB,
+      Measure.restrict_apply (measurable_subtypeVal hS)]
     congr 1
     exact Set.inter_eq_left.2 fun y hy => hSD' hy
   -- the profile test `F = g(min(u, M + 1)) φ`
@@ -411,7 +411,7 @@ theorem KT3_eps_core {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ))
     refine measurable_of_restrict_of_restrict_compl Q.isOpen.measurableSet ?_ ?_
     · have h1 : Measurable fun y : Q => g ((min (u y) (k : EReal)).toReal) * φ y :=
         (hg.continuous.measurable.comp (measurable_ereal_toReal.comp
-          (hum.min measurable_const))).mul (hφ.continuous.measurable.comp measurable_subtype_coe)
+          (hum.min measurable_const))).mul (hφ.continuous.measurable.comp measurable_subtypeVal)
       exact h1
     · have e : Set.domRestrict (Q : Set (Fin n → ℝ))ᶜ F = fun _ => 0 := by
         funext y
@@ -626,7 +626,7 @@ theorem KT3_eps_core {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ))
     set s : ℝ → Set B₄ := fun lam => {y | ENNReal.ofReal (lam / Lw) <
       PLaplace.wolff p (by linarith) (mε.map Subtype.val) (y : Fin n → ℝ) r} with hs_def
     have hs : ∀ lam, MeasurableSet (s lam) := fun lam =>
-      measurableSet_lt measurable_const (hWm.comp measurable_subtype_coe)
+      measurableSet_lt measurable_const (hWm.comp measurable_subtypeVal)
     have hanti : Antitone s := fun l₁ l₂ hl y hy =>
       lt_of_le_of_lt (ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right hl hLw.le)) hy
     have ht := tendsto_measure_iInter_atTop (μ := mε) (fun lam => (hs lam).nullMeasurableSet)
@@ -648,8 +648,8 @@ theorem KT3_eps_core {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ))
       linarith
     have hlimlt : mε (⋂ lam, s lam) < ENNReal.ofReal ε := by
       refine lt_of_le_of_lt ((measure_mono hsub).trans ?_) hKμ
-      rw [← Measure.map_apply measurable_subtype_coe hTop, hmεS _ hTop,
-        Measure.restrict_apply (measurable_subtype_coe (hTop.inter B₄.isOpen.measurableSet))]
+      rw [← Measure.map_apply measurable_subtypeVal hTop, hmεS _ hTop,
+        Measure.restrict_apply (measurable_subtypeVal (hTop.inter B₄.isOpen.measurableSet))]
       refine measure_mono fun y hy => ?_
       obtain ⟨⟨hyW, -⟩, hyE⟩ := hy
       have hyD' : (y : Fin n → ℝ) ∈ (D' : Set (Fin n → ℝ)) := hyE.1

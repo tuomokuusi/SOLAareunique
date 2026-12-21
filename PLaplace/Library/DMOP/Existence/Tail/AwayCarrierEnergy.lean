@@ -45,9 +45,9 @@ theorem DE1_unifIntegrable_mul {α : Type*} [MeasurableSpace α] {μ : Measure �
   refine ⟨δ, hδ, fun j s hs hμs => ?_⟩
   calc eLpNorm (fun x => A j x * B x) 1 (μ.restrict s)
       ≤ 1 * eLpNorm (A j) p (μ.restrict s) * eLpNorm B q (μ.restrict s) :=
-        eLpNorm_le_eLpNorm_mul_eLpNorm_of_enorm_of_pos (· * ·) 1
+        eLpNorm_le_eLpNorm_mul_eLpNorm_of_eNorm_of_pos (· * ·) 1
           (fun hf hg => hf.mul hg) (Eventually.of_forall fun x => by
-            rw [one_mul, enorm_mul]) one_pos
+            rw [one_mul, eNorm_mul]) one_pos
     _ ≤ 1 * K * ε' := by
         gcongr
         · exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans (hA j)
@@ -95,7 +95,8 @@ theorem DE1_tendsto_dot_of_bdd {n : ℕ} {α : Type*} [MeasurableSpace α] {μ :
   have hAi : ∀ j, Integrable (fun x => dot (A j x) (B x)) μ := fun j => by
     have hfin : eLpNorm (fun x => len (A j x)) p μ < ⊤ :=
       lt_of_le_of_lt (hA j) (lt_top_iff_ne_top.2 hK)
-    have hAj : MemLp (fun x => len (A j x)) p μ := hfin
+    have hAj : MemLp (fun x => len (A j x)) p μ :=
+      (memLp_iff_eLpNorm_of_pos (ENNReal.HolderConjugate.pos p q)).2 hfin
     exact (hAj.integrable_mul hB).mono' (hm j) (Eventually.of_forall fun x => by
       rw [Real.norm_eq_abs]
       exact abs_dot_le _ _)

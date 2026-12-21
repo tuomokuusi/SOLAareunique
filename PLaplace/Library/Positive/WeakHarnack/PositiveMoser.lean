@@ -295,7 +295,8 @@ theorem Z5_core {n : ℕ} {p κ a s : ℝ} (hp1 : 1 < p) (hκ0 : 0 < κ) (ha0 : 
       (volume.restrict (thickening (d₀ / 2) (tsupport η))) := PLaplace.memLp_len hGV
   have hgV : MemLp (fun x => κ * ν * len (G x) ^ (p - 1)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (thickening (d₀ / 2) (tsupport η))) := by
-    have h := hlenV.norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := hlenV.norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (Or.inr (ENNReal.ofReal_ne_zero_iff.mpr (by linarith : 0 < p - 1))) ENNReal.ofReal_ne_top
     have e1 : (fun x => ‖len (G x)‖ ^ (ENNReal.ofReal (p - 1)).toReal) =
         fun x => len (G x) ^ (p - 1) := by
       funext x
@@ -1127,7 +1128,7 @@ theorem rpow_mean_le_rpow_mean (n : ℕ) (p κ : ℝ) (hp : 2 < p ∧ p < (n : �
       ∫ y in (euclidBall x (3 / 2 * r - (j : ℝ) * r / (2 * ((j : ℝ) + 1))) :
         Set (Fin n → ℝ)), (v y + δ) ^ q :=
     setIntegral_mono_set hint (hv0j.mono fun y hy => Real.rpow_nonneg (by linarith) _)
-      hBr.eventuallyLE
+      (ae_of_all volume hBr)
   have hIr0 : 0 ≤ ∫ y in (euclidBall x r : Set (Fin n → ℝ)), (v y + δ) ^ q :=
     integral_nonneg_of_ae (hv0r.mono fun y hy => Real.rpow_nonneg (by linarith) _)
   have hIj0 : 0 ≤ ∫ y in (euclidBall x (3 / 2 * r - (j : ℝ) * r / (2 * ((j : ℝ) + 1))) :

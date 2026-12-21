@@ -156,7 +156,8 @@ theorem upperLevel_energy_le (n : ℕ) (p κ : ℝ) (hp : 2 < p ∧ p < (n : ℝ
     have hBm : AEStronglyMeasurable (fun x => b x (G x)) (volume.restrict L) :=
       PLaplace.aestronglyMeasurable_flux_of_aeContinuous (fun z => (hbm z).mono_measure hμ) (ae_mono hμ hbc)
         hGL.aestronglyMeasurable
-    have hg := hGL.norm_rpow_div (ENNReal.ofReal (p - 1))
+    have hg := hGL.norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (Or.inr (ENNReal.ofReal_ne_zero_iff.mpr (by linarith))) ENNReal.ofReal_ne_top
     rw [hq, ENNReal.toReal_ofReal (by linarith)] at hg
     refine (hg.const_mul (κ * ν * Real.sqrt n ^ (p - 1))).mono' hBm ?_
     filter_upwards [ae_mono hμ hbs] with x hx
@@ -481,7 +482,7 @@ theorem integral_dot_signedPower_nonneg {n : ℕ} {Q : TopologicalSpace.Opens (F
             ∂(volume.restrict (Q : Set (Fin n → ℝ))) := by
           refine lintegral_mono_ae ?_
           filter_upwards [hβ] with x hx
-          rw [enorm_le_iff_norm_le, PLaplace.dot_sub_right, Real.norm_eq_abs, Pi.sub_apply]
+          rw [eNorm_le_iff_norm_le, PLaplace.dot_sub_right, Real.norm_eq_abs, Pi.sub_apply]
           refine le_trans ?_ (le_abs_self _)
           by_cases hxK : x ∈ thickening d K
           · calc |dot (β x) (((ρ k).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] Φ) x
@@ -501,7 +502,7 @@ theorem integral_dot_signedPower_nonneg {n : ℕ} {Q : TopologicalSpace.Opens (F
           lintegral_mono' Measure.restrict_le_self le_rfl
       _ = eLpNorm (fun x => (n : ℝ) * g x *
           ‖((ρ k).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] Φ - Φ) x‖) 1 volume :=
-          (eLpNorm_one_eq_lintegral_enorm
+          (eLpNorm_one_eq_lintegral_eNorm
             (hgn.aestronglyMeasurable.mul hhm.norm)).symm
       _ ≤ (1 : NNReal) * eLpNorm (fun x => (n : ℝ) * g x) (ENNReal.ofReal (p / (p - 1))) volume *
           eLpNorm (fun x =>
@@ -659,7 +660,8 @@ theorem negativePower_energy_le {n : ℕ} {p κ a s : ℝ} {N : ℕ} (hp1 : 1 < 
       (volume.restrict (thickening (d₀ / 2) (tsupport η))) := PLaplace.memLp_len hGV
   have hgV : MemLp (fun x => κ * ν * len (G x) ^ (p - 1)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (thickening (d₀ / 2) (tsupport η))) := by
-    have h := hlenV.norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := hlenV.norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (Or.inr (ENNReal.ofReal_ne_zero_iff.mpr (by linarith))) ENNReal.ofReal_ne_top
     have e1 : (fun x => ‖len (G x)‖ ^ (ENNReal.ofReal (p - 1)).toReal) =
         fun x => len (G x) ^ (p - 1) := by
       funext x

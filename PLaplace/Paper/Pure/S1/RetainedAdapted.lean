@@ -83,7 +83,7 @@ theorem S1.retained_adapted {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → �
     · exact subset_closure
   have hN := separationNbhd_spec P Ω K hsep.compact hsep.disjoint
   have hS : ∀ i, MeasurableSet (S i) := fun i =>
-    hΩm.inter ((MeasurableEmbedding.subtype_coe hcarrier).measurableSet_image.mpr
+    hΩm.inter ((MeasurableEmbedding.subtypeVal hcarrier).measurableSet_image.mpr
       (hN.2.1 i).measurableSet)
   have hdisjoint : Pairwise (Function.onFun Disjoint S) := by
     intro i k hik
@@ -107,7 +107,7 @@ theorem S1.retained_adapted {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → �
     apply integral_congr_ae
     rw [← hrestrict i]
     filter_upwards [ae_restrict_mem (hS i), ae_restrict_of_ae (hsign i j)] with x hx hsignx
-    rw [dite_eq_left (subset_closure hx.1), ContinuousMap.one_apply, one_mul]
+    rw [dite_eq_left (subset_closure hx.1), one_apply, one_mul]
     calc
       separationSign i * fHat j x = ‖separationSign i * fHat j x‖ :=
         (Real.norm_of_nonneg (hsignx hx.2)).symm
@@ -146,8 +146,8 @@ theorem S1.retained_adapted {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → �
   obtain ⟨M, hM⟩ := (Metric.isBounded_range_of_tendsto _ htotal).bddAbove
   change (⨆ j, eLpNorm (fHat j) 1 μ) < ⊤
   refine lt_of_le_of_lt (b := ENNReal.ofReal M) (iSup_le fun j => ?_) ENNReal.ofReal_lt_top
-  rw [eLpNorm_one_eq_lintegral_enorm (hint j).aestronglyMeasurable,
-    ← ofReal_integral_norm_eq_lintegral_enorm (hint j)]
+  rw [eLpNorm_one_eq_lintegral_eNorm (hint j).aestronglyMeasurable,
+    ← ofReal_integral_norm_eq_lintegral_eNorm (hint j)]
   exact ENNReal.ofReal_le_ofReal (hM (Set.mem_range_self j))
 
 end PLaplace.Paper

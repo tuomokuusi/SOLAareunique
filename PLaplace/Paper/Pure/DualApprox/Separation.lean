@@ -219,8 +219,8 @@ theorem lem_dual_approx.separation {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n
   obtain ⟨F, ⟨f, hf, hfM, hF⟩, hdist⟩ := (Metric.mem_closure_iff (α := StrongDual ℝ V)).1 hclosure ε' hε'
   refine ⟨f, hf, ?_, F, hF, ?_⟩
   · have hfi := memLp_one_iff_integrable.1 (H3_memLp_test hf 1)
-    rw [eLpNorm_one_eq_lintegral_enorm hfi.aestronglyMeasurable,
-      ← ofReal_integral_norm_eq_lintegral_enorm hfi]
+    rw [eLpNorm_one_eq_lintegral_eNorm hfi.aestronglyMeasurable,
+      ← ofReal_integral_norm_eq_lintegral_eNorm hfi]
     simp only [Real.norm_eq_abs]
     exact (ENNReal.ofReal_le_ofReal hfM).trans_eq (ENNReal.ofReal_toReal (measure_ne_top _ _))
   · calc ‖F - Lα‖ = dist F (Lα : StrongDual ℝ V) := (dist_eq_norm F Lα).symm

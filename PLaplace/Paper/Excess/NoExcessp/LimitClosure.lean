@@ -58,10 +58,10 @@ private theorem subtraction_bound (d t : SignedMeasure X) (b c : FiniteMeasure X
       (b : Measure X) Set.univ + (c : Measure X) Set.univ := by
   simp only [SignedMeasure.totalVariation_eq_variation]
   apply le_trans (VectorMeasure.variation_sub_le _)
-  rw [Measure.add_apply, Measure.variation_toSignedMeasure]
+  rw [_root_.add_apply, Measure.variation_toSignedMeasure]
   apply add_le_add_left
   apply le_trans (VectorMeasure.variation_add_le _)
-  rw [Measure.add_apply, Measure.variation_toSignedMeasure]
+  rw [_root_.add_apply, Measure.variation_toSignedMeasure]
   apply add_le_add_left
   exact VectorMeasure.variation_add_le _
 
@@ -136,13 +136,13 @@ private theorem shifted_strict {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Op
     · intro E hE hpol
       rw [SignedMeasure.totalVariation_eq_variation]
       refine le_antisymm ((VectorMeasure.variation_sub_le E).trans ?_) bot_le
-      rw [Measure.add_apply, ← SignedMeasure.totalVariation_eq_variation,
+      rw [_root_.add_apply, ← SignedMeasure.totalVariation_eq_variation,
         ← SignedMeasure.totalVariation_eq_variation, hd.2.1 E hE hpol, hf E hE hpol, zero_add]
   obtain ⟨hpos, hneg, -⟩ :=
     cap_dec.carriers P Ω hΩb hΩc hΩL p hp hpn (μ - f) (d - f) B C hdf
   have he : (μ - f).totalVariation Set.univ = (d - f).totalVariation Set.univ +
       (B : Measure ↥(P.carrier Ω)) Set.univ + (C : Measure ↥(P.carrier Ω)) Set.univ := by
-    simp only [SignedMeasure.totalVariation, hpos, hneg, Measure.add_apply]
+    simp only [SignedMeasure.totalVariation, hpos, hneg, _root_.add_apply]
     ac_rfl
   obtain ⟨hφ, hm⟩ := shifted_mass m t μ d f b c B C hv hs ht hb hc he ks hk
   cases P with
@@ -411,7 +411,7 @@ theorem limit_closure {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin 
     have ho : IsOpenEmbedding (Set.inclusion i) := by
       apply IsOpenEmbedding.inclusion
       cases P with
-      | dirichlet => exact Ω.isOpen.preimage continuous_subtype_val
+      | dirichlet => exact Ω.isOpen.preimage continuous_subtypeVal
       | neumann =>
         have he : (Subtype.val ⁻¹' Problem.neumann.carrier Ω :
             Set ↥(closure (Ω : Set (Fin n → ℝ)))) = Set.univ :=

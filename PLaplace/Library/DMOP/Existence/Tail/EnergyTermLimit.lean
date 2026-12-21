@@ -265,7 +265,7 @@ theorem DE1_energy_of_strong {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → �
       _ = ε := by rw [← ENNReal.rpow_mul, inv_mul_cancel₀ hp0.ne', ENNReal.rpow_one]
   have hUI : UnifIntegrable (fun j x => Λ * |k₀ x| ^ (p / (p - 1)) +
       ‖(c • (v j).grad) x‖ ^ p) 1 (volume.restrict (Ω : Set (Fin n → ℝ))) :=
-    (unifIntegrable_const le_rfl ENNReal.one_ne_top hK).add hUI1 le_rfl
+    (unifIntegrable_const le_rfl ENNReal.one_ne_top hK).add hUI1
   -- domination of the energy densities
   have hdom : ∀ j, ∀ᵐ x ∂(volume.restrict (Ω : Set (Fin n → ℝ))),
       ‖dot (a x (WithLp.ofLp ((v j).grad x))) (WithLp.ofLp ((v j).grad x))‖ ≤
@@ -316,7 +316,7 @@ theorem DE1_energy_of_strong {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → �
         fun x => dot (a x (WithLp.ofLp (V.grad x))) (WithLp.ofLp (V.grad x))) 1
         (volume.restrict (Ω : Set (Fin n → ℝ)))).toReal := fun j => by
     have hm := (hfm (v j)).sub (hfm V)
-    rw [eLpNorm_one_eq_lintegral_enorm hm, ← integral_norm_eq_lintegral_enorm hm]
+    rw [eLpNorm_one_eq_lintegral_eNorm hm, ← integral_norm_eq_lintegral_eNorm hm]
     rfl
   simp only [e]
   have := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hv

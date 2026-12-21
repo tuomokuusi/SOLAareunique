@@ -137,8 +137,8 @@ private theorem nonneg_of_energy_solution
       (mul_pos hν (Real.rpow_pos_of_pos (norm_pos_iff.mpr h) _))
   obtain ⟨_, hP⟩ := norm_le_grad_of_memW10_boundedOpen hn p B hB
   have h := hP z
-  rw [← Lp.enorm_def, ← Lp.enorm_def, hg, enorm_zero, mul_zero] at h
-  have h0 := Lp.eq_zero_iff_ae_eq_zero.mp (enorm_eq_zero.mp (le_antisymm h bot_le))
+  rw [← Lp.eNorm_def, ← Lp.eNorm_def, hg, eNorm_zero, mul_zero] at h
+  have h0 := Lp.eq_zero_iff_ae_eq_zero.mp (eNorm_eq_zero.mp (le_antisymm h bot_le))
   filter_upwards [h0, hz] with x hx hzx
   have hpos : min (max (-(v : W).value x) 0) 1 = 0 := hzx.symm.trans hx
   by_contra! hneg

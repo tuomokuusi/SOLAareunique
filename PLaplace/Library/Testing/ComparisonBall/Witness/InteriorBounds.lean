@@ -86,7 +86,7 @@ theorem KB2_isRieszMeasure_restrict {Q T : TopologicalSpace.Opens (Fin n → ℝ
       (Measure.comap Subtype.val (μ.map Subtype.val) : Measure T).map Subtype.val ≤
         μ.map Subtype.val := by
   have hemb : MeasurableEmbedding (Subtype.val : T → Fin n → ℝ) :=
-    MeasurableEmbedding.subtype_coe T.isOpen.measurableSet
+    MeasurableEmbedding.subtypeVal T.isOpen.measurableSet
   have hmap : (Measure.comap Subtype.val (μ.map Subtype.val) : Measure T).map Subtype.val =
       (μ.map Subtype.val).restrict (T : Set (Fin n → ℝ)) := by
     rw [hemb.map_comap, Subtype.range_coe]
@@ -113,8 +113,8 @@ theorem KB2_isRieszMeasure_restrict {Q T : TopologicalSpace.Opens (Fin n → ℝ
       setIntegral_eq_integral_of_forall_compl_eq_zero
         (fun x hx => hg x (fun h => hx (hs.trans hTQ h)))]
   rw [e1, hid φ hφ hc (hs.trans hTQ),
-    ← integral_map measurable_subtype_coe.aemeasurable hφ.continuous.aestronglyMeasurable,
-    ← integral_map measurable_subtype_coe.aemeasurable hφ.continuous.aestronglyMeasurable, hmap,
+    ← integral_map measurable_subtypeVal.aemeasurable hφ.continuous.aestronglyMeasurable,
+    ← integral_map measurable_subtypeVal.aemeasurable hφ.continuous.aestronglyMeasurable, hmap,
     setIntegral_eq_integral_of_forall_compl_eq_zero
       (fun x hx => image_eq_zero_of_notMem_tsupport (fun h => hx (hs h)))]
 

@@ -151,21 +151,21 @@ theorem DT9_av_sub_le {μ : Measure (Fin n → ℝ)} [IsFiniteMeasure μ] {β : 
       simp_rw [sub_mul]
       rw [integral_sub hβw (hwi.const_mul _), integral_const_mul]
     rw [h1, DT9_av, sub_div, mul_div_assoc, div_self hm0.ne', mul_one]
-  rw [heq, enorm_eq_nnnorm, nnnorm_div, ENNReal.coe_div (nnnorm_ne_zero_iff.2 hm0.ne'),
-    ← enorm_eq_nnnorm, ← enorm_eq_nnnorm, Real.enorm_of_nonneg hm0.le]
+  rw [heq, eNorm_eq_nnNorm, nnNorm_div, ENNReal.coe_div (nnNorm_ne_zero_iff.2 hm0.ne'),
+    ← eNorm_eq_nnNorm, ← eNorm_eq_nnNorm, Real.eNorm_of_nonneg hm0.le]
   have hnum : ‖∫ z, (β z - β y) * w z ∂μ‖ₑ ≤
       ∫⁻ z in closedBall y (2 * s), ‖β z - β y‖ₑ ∂μ := by
-    refine (enorm_integral_le_lintegral_enorm _).trans ?_
+    refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
     rw [← lintegral_indicator measurableSet_closedBall]
     refine lintegral_mono fun z => ?_
     by_cases hz : z ∈ closedBall y (2 * s)
-    · rw [indicator_of_mem hz, enorm_mul]
+    · rw [indicator_of_mem hz, eNorm_mul]
       refine mul_le_of_le_one_right' ?_
-      rw [Real.enorm_of_nonneg (DT9_ψ_nonneg _)]
+      rw [Real.eNorm_of_nonneg (DT9_ψ_nonneg _)]
       exact ENNReal.ofReal_le_one.2 (DT9_ψ_le_one _)
     · rw [indicator_of_notMem hz, hw]
       simp only
-      rw [DT9_ψ_eq_zero_of_notMem hs hz, mul_zero, enorm_zero]
+      rw [DT9_ψ_eq_zero_of_notMem hs hz, mul_zero, eNorm_zero]
   have hden : μ (closedBall y s) ≤ ENNReal.ofReal m := by
     rw [← ofReal_measureReal (measure_ne_top μ _)]
     exact ENNReal.ofReal_le_ofReal hmle
@@ -177,7 +177,7 @@ theorem DT9_lebesgue {μ : Measure (Fin n → ℝ)} {B : Set (Fin n → ℝ)} {C
     {s : ℕ → ℝ} (hs : ∀ k, 0 < s k) (hs0 : Tendsto s atTop (𝓝 0)) :
     ∀ᵐ y ∂μ, Tendsto (fun k => DT9_av μ β y (s k)) atTop (𝓝 (β y)) := by
   have := hA.finite
-  have hv :=(Besicovitch.vitaliFamily μ).ae_tendsto_lintegral_enorm_sub_div
+  have hv :=(Besicovitch.vitaliFamily μ).ae_tendsto_lintegral_eNorm_sub_div
     hβ.locallyIntegrable
   have hB : ∀ᵐ y ∂μ, y ∈ B := ae_iff.2 hA.compl
   filter_upwards [hv, hB] with y hy hyB
@@ -228,7 +228,7 @@ theorem DT9_lebesgue {μ : Measure (Fin n → ℝ)} {B : Set (Fin n → ℝ)} {C
       (Eventually.of_forall fun k => bot_le) hbound
   rw [tendsto_iff_norm_sub_tendsto_zero]
   refine ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hen).congr fun k => ?_
-  simp only [Function.comp_apply, enorm_eq_nnnorm, ENNReal.coe_toReal, coe_nnnorm]
+  simp only [Function.comp_apply, eNorm_eq_nnNorm, ENNReal.coe_toReal, coe_nnNorm]
 
 /-- A function locally Lipschitz on `Ω` has its line derivatives along the coordinate directions
 as weak gradient on `Ω`. -/
@@ -363,20 +363,20 @@ theorem DT9_weights {μ : Measure (Fin n → ℝ)} [IsFiniteMeasure μ] {β : (F
         inv_mul_cancel₀ hm.ne', inv_mul_cancel₀ hm'.ne', sub_self, sub_zero, div_eq_mul_inv,
         div_eq_mul_inv]
     rw [e]
-    refine (enorm_integral_le_lintegral_enorm _).trans ?_
+    refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
     rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, ← lintegral_indicator hS]
     refine lintegral_mono fun y => ?_
-    rw [enorm_mul]
+    rw [eNorm_mul]
     by_cases hy : y ∈ S
     · rw [indicator_of_mem hy, mul_comm]
       refine mul_le_mul_left ?_ _
       have := hpt y
       rw [indicator_of_mem hy, Pi.one_apply, mul_one] at this
-      rw [Real.enorm_eq_ofReal_abs]
+      rw [Real.eNorm_eq_ofReal_abs]
       exact ENNReal.ofReal_le_ofReal this
     · have := hpt y
       rw [indicator_of_notMem hy, mul_zero, abs_nonpos_iff] at this
-      rw [indicator_of_notMem hy, this, enorm_zero]
+      rw [indicator_of_notMem hy, this, eNorm_zero]
       simp
   calc ‖(∫ y, β y * w y ∂μ) / m - (∫ y, β y * w' y ∂μ) / m'‖ₑ * μ S
       = ∫⁻ z in S, ‖(∫ y, β y * w y ∂μ) / m - (∫ y, β y * w' y ∂μ) / m'‖ₑ ∂μ := by

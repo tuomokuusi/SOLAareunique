@@ -55,7 +55,7 @@ open scoped ContDiff
     map_add' := fun _ _ => rfl
     map_smul' := fun _ _ => rfl
     cont := (continuous_fst.comp (WithLp.prod_continuous_ofLp _ _ _)).comp
-      continuous_subtype_val }
+      continuous_subtypeVal }
 
 theorem H3_valueCLM_apply {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)} {p : ℝ}
     [Fact (1 ≤ p)] (w : SobolevSpace Ω p) : H3_valueCLM Ω p w = w.value :=

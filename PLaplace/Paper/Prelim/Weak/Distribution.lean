@@ -27,7 +27,7 @@ private theorem measure_norm_ge_le {X E : Type*} [MeasurableSpace X] [NormedAddC
     {μ : Measure X} {f : X → E} {r a : ℝ} (hr : 0 < r) (ha : 0 < a)
     (hf : MemLp f (ENNReal.ofReal r) μ) :
     μ {x | a ≤ ‖f x‖} ≤ ENNReal.ofReal (a ^ (-r) * lpNorm f (ENNReal.ofReal r) μ ^ r) := by
-  have h := meas_ge_le_mul_pow_eLpNorm_enorm (f := f) μ
+  have h := meas_ge_le_mul_pow_eLpNorm_eNorm (f := f) μ
     (ENNReal.ofReal_pos.2 hr).ne' ENNReal.ofReal_ne_top
     (ε := ENNReal.ofReal a) (ENNReal.ofReal_pos.2 ha).ne' (by simp)
   have heq : {x | ENNReal.ofReal a ≤ ‖f x‖ₑ} = {x | a ≤ ‖f x‖} := by
@@ -185,7 +185,8 @@ theorem lem_weak.distribution (n : ℕ) (p : ℝ) (hp : 2 < p) (hpn : p < n)
     have hF : MemLp F (ENNReal.ofReal p) μ := memLp_len hH.2.1
     change eLpNorm u (ENNReal.ofReal r) μ ≤ ENNReal.ofReal C_S * eLpNorm F (ENNReal.ofReal p) μ at hS
     have hu : MemLp u (ENNReal.ofReal r) μ :=
-      hS.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hF.eLpNorm_lt_top)
+      (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.2 hr)).2
+        (hS.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hF.eLpNorm_lt_top))
     rw [← ofReal_lpNorm hu, ← ofReal_lpNorm hF, ← ENNReal.ofReal_mul hC,
       ENNReal.ofReal_le_ofReal_iff (mul_nonneg hC lpNorm_nonneg)] at hS
     have hFbound : lpNorm F (ENNReal.ofReal p) μ ≤ (t * e) ^ p⁻¹ := by

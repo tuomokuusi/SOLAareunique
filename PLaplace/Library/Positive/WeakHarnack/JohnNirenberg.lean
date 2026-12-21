@@ -338,7 +338,7 @@ theorem Z2_sum_le {n : ℕ} {f : (Fin n → ℝ) → ℝ} {c : ℝ} {a : Fin n �
         rw [ENNReal.tsum_mul_left, ← mul_assoc,
           ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top, one_mul]
     _ ≤ 2⁻¹ * ∑' p, ∫⁻ y in Z2_S f c a h p, ENNReal.ofReal |f y - c| :=
-        mul_le_mul_right (ENNReal.tsum_le_tsum key) _
+        mul_le_mul_right (tsum_le_tsum key) _
     _ = 2⁻¹ * ∫⁻ y in ⋃ p, Z2_S f c a h p, ENNReal.ofReal |f y - c| := by
         rw [lintegral_iUnion (Z2_measurableSet_S f c a h) (Z2_disjoint hh)]
     _ ≤ 2⁻¹ * ∫⁻ y in Z2_cube a h, ENNReal.ofReal |f y - c| :=
@@ -495,7 +495,7 @@ theorem Z2_step {n : ℕ} {Ω : Set (Fin n → ℝ)} {f : (Fin n → ℝ) → �
   refine (measure_union_le _ _).trans ?_
   rw [hnull, zero_add]
   refine (measure_iUnion_le _).trans ?_
-  refine (ENNReal.tsum_le_tsum hterm).trans ?_
+  refine (tsum_le_tsum hterm).trans ?_
   rw [ENNReal.tsum_mul_left, pow_succ, mul_assoc]
   exact mul_le_mul_right (Z2_sum_le hh hf hC1) _
 
@@ -551,7 +551,7 @@ theorem Z2_exp_bound {n : ℕ} {C : Set (Fin n → ℝ)} (hC : MeasurableSet C)
       have := Nat.floor_le (div_nonneg (hg0 x) hA.le)
       rwa [le_div_iff₀ hA] at this
     have hK2 : g x / A < ⌊g x / A⌋₊ + 1 := Nat.lt_floor_add_one _
-    refine le_trans ?_ (ENNReal.le_tsum ⌊g x / A⌋₊)
+    refine le_trans ?_ (le_tsum _ ⌊g x / A⌋₊)
     rw [indicator_of_mem (show x ∈ {y | (⌊g x / A⌋₊ : ℝ) * A ≤ g y} from hK1), Pi.one_apply,
       mul_one]
     apply ENNReal.ofReal_le_ofReal
@@ -563,7 +563,7 @@ theorem Z2_exp_bound {n : ℕ} {C : Set (Fin n → ℝ)} (hC : MeasurableSet C)
           push_cast
           have := mul_lt_mul_of_pos_left hK2 hlog
           linarith
-      _ = (3 / 2) ^ (⌊g x / A⌋₊ + 1) := by rw [Real.exp_nat_mul, Real.exp_log (by norm_num)]
+      _ = (3 / 2) ^ (⌊g x / A⌋₊ + 1) := by rw [Real.exp_natCast_mul, Real.exp_log (by norm_num)]
   have hmeas : ∀ k : ℕ, NullMeasurableSet {y | (k : ℝ) * A ≤ g y} (volume.restrict C) :=
     fun k => hg.aemeasurable.nullMeasurable measurableSet_Ici
   have hlin : ∫⁻ y in C, ENNReal.ofReal (Real.exp (Real.log (3 / 2) / A * g y)) ≤
@@ -580,7 +580,7 @@ theorem Z2_exp_bound {n : ℕ} {C : Set (Fin n → ℝ)} (hC : MeasurableSet C)
           rw [lintegral_const_mul'' _ (measurable_one.aemeasurable.indicator₀ (hmeas k)),
             lintegral_indicator_one₀ (hmeas k)]
       _ ≤ ∑' k : ℕ, ENNReal.ofReal ((3 / 2) ^ (k + 1)) * ((2⁻¹ : ℝ≥0∞) ^ k * volume C) := by
-          refine ENNReal.tsum_le_tsum fun k => mul_le_mul_right ?_ _
+          refine tsum_le_tsum fun k => mul_le_mul_right ?_ _
           rw [Measure.restrict_apply' hC]
           refine (measure_mono ?_).trans (hdec k)
           exact fun x hx => ⟨hx.2, hx.1⟩

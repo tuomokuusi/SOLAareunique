@@ -222,7 +222,7 @@ theorem W3_extendPair_mem {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → ℝ)
       (Fin n → ℝ)) r).comap
         ((W3_extendPair Ω r).toLinearMap ∘ₗ (sobolevSubmodule Ω r).subtype) := by
     refine Submodule.topologicalClosure_minimal _ ?_
-      (hc.preimage ((W3_extendPair Ω r).continuous.comp continuous_subtype_val))
+      (hc.preimage ((W3_extendPair Ω r).continuous.comp continuous_subtypeVal))
     rw [Submodule.span_le]
     rintro w ⟨φ, hφ, hφc, hs, hv, hg⟩
     exact W3_extendPair_mem_of_test Ω r w φ hφ hφc hs hv hg

@@ -185,7 +185,7 @@ theorem PR5_soft_spec {n : ℕ} {D : TopologicalSpace.Opens (Fin n → ℝ)} {p 
       Real.abs_le_sqrt (by nlinarith [sq_nonneg (φ x)])
     rw [abs_of_pos hδ] at h1
     exact mul_nonneg hc0 (by linarith)
-  · rw [PR5_energy, PR5_energy, ← Real.enorm_of_nonneg hc0, ← eLpNorm_const_smul]
+  · rw [PR5_energy, PR5_energy, ← Real.eNorm_of_nonneg hc0, ← eLpNorm_const_smul]
     refine eLpNorm_mono (continuous_smoothGradient hcd).aestronglyMeasurable fun x => ?_
     rw [PR5_grad_soft hφ c hδ x, Pi.smul_apply, norm_smul, norm_smul, Real.norm_eq_abs,
       Real.norm_eq_abs, abs_mul, abs_of_nonneg hc0, mul_assoc]
@@ -246,7 +246,7 @@ theorem PR5_energy_eq {n : ℕ} {D : TopologicalSpace.Opens (Fin n → ℝ)} {p 
     (hg : (fun x => WithLp.ofLp (y.grad x)) =ᵐ[volume.restrict (D : Set (Fin n → ℝ))]
       fun x i => fderiv ℝ φ x (Pi.single i 1)) :
     PR5_energy D p φ = ENNReal.ofReal ‖y.grad‖ := by
-  rw [ofReal_norm, Lp.enorm_def, PR5_energy]
+  rw [ofReal_norm, Lp.eNorm_def, PR5_energy]
   refine eLpNorm_congr_ae ?_
   filter_upwards [hg] with x hx
   exact WithLp.ofLp_injective _ ((ofLp_smoothGradient φ x).trans hx.symm)
@@ -622,10 +622,14 @@ theorem condenser_le_of_qe_one {n : ℕ} (hn : 0 < n) {p : ℝ} [Fact (1 ≤ p)]
     linarith [hσj (m + 1), hσj m]
   -- the two exceptional sets have vanishing condenser capacity
   have hS₁ : condenser D p {x | x ∈ E ∧ ¬ 1 ≤ f x} = 0 :=
-    (condenser_eq_zero_iff hn hp D hD fun x hx => hED hx.1).2 h1
+    (condenser_eq_zero_iff hn hp D hD (E := {x | x ∈ E ∧ ¬ 1 ≤ f x})
+      (fun x hx => hED hx.1)).2 h1
   have hS₂ : condenser D p {x | x ∈ (D : Set (Fin n → ℝ)) ∧
       ¬ Tendsto (fun j => φ₀ (k j) x) atTop (𝓝 (f x))} = 0 :=
-    (condenser_eq_zero_iff hn hp D hD fun x hx => hx.1).2
+    (condenser_eq_zero_iff hn hp D hD
+      (E := {x | x ∈ (D : Set (Fin n → ℝ)) ∧
+        ¬ Tendsto (fun j => φ₀ (k j) x) atTop (𝓝 (f x))})
+      (fun x hx => hx.1)).2
       (PR5_isPolar_mono hqe fun x hx => ⟨Set.mem_univ x, hx.2⟩)
   have hE : ∀ x ∈ E, x ∈ {x | x ∈ E ∧ ¬ 1 ≤ f x} ∨
       x ∈ {x | x ∈ (D : Set (Fin n → ℝ)) ∧ ¬ Tendsto (fun j => φ₀ (k j) x) atTop (𝓝 (f x))} ∨

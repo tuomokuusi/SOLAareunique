@@ -167,7 +167,8 @@ theorem WU2_continuous_flux_integral {n : ℕ} {B : TopologicalSpace.Opens (Fin 
     ((PLaplace.memLp_len hF0).add (PLaplace.memLp_len mDu)).add ((PLaplace.memLp_len mDv).const_mul T)
   have hΨq : MemLp (fun x => Ψ x ^ (p - 1)) (ENNReal.ofReal (p / (p - 1)))
       (volume.restrict (B : Set (Fin n → ℝ))) := by
-    have h := hΨm.norm_rpow_div (ENNReal.ofReal (p - 1))
+    have h := hΨm.norm_rpow_div (q := ENNReal.ofReal (p - 1))
+      (Or.inr (ENNReal.ofReal_ne_zero_iff.mpr (by linarith : 0 < p - 1))) ENNReal.ofReal_ne_top
     rw [(ENNReal.ofReal_div_of_pos (by linarith)).symm, ENNReal.toReal_ofReal (by linarith)] at h
     exact h.ae_eq (ae_of_all _ fun x => by simp only [Real.norm_of_nonneg (hΨ0 x)])
   have : ENNReal.HolderTriple (ENNReal.ofReal (p / (p - 1))) (ENNReal.ofReal p) 1 :=
@@ -176,7 +177,7 @@ theorem WU2_continuous_flux_integral {n : ℕ} {B : TopologicalSpace.Opens (Fin 
       (volume.restrict (B : Set (Fin n → ℝ))) :=
     memLp_one_iff_integrable.1 (MemLp.of_bilin (fun a d : ℝ => a * d) 1
       (hΨq.const_mul ((n : ℝ) * Λ)) mDz.norm continuous_mul
-      (ae_of_all _ fun x => by rw [nnnorm_mul, one_mul]))
+      (ae_of_all _ fun x => by rw [nnNorm_mul, one_mul]))
   refine continuousAt_of_dominated (F := fun t x => dot (b x (F0 x + (Du x + t • Dv x))) (Dz x))
     (bound := fun x => ((n : ℝ) * Λ * Ψ x ^ (p - 1)) * ‖Dz x‖) ?_ ?_ hbound ?_
   · exact Eventually.of_forall fun t => PLaplace.continuous_dot.comp_aestronglyMeasurable

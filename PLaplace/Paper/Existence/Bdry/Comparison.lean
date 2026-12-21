@@ -308,7 +308,7 @@ theorem lem_bdry.comparison {n : ℕ} (Ω : TopologicalSpace.Opens (Fin n → �
     apply le_antisymm _ bot_le
     calc σ.variation E ≤ (α.variation + β.variation) E :=
            Measure.le_iff'.mp VectorMeasure.variation_sub_le E
-      _ = 0 := by rw [Measure.add_apply, hαE, hβE, add_zero]
+      _ = 0 := by rw [_root_.add_apply, hαE, hβE, add_zero]
   have hEq (ψ : zeroTraceSubspace Ω p) (hψ : MemLp (ψ : SobolevSpace Ω p).value ⊤ μ)
       (f : (Fin n → ℝ) → ℝ) (hf : IsQuasiRepOn p Problem.dirichlet Ω hΩb hΩL ψ f) :
       σ.Integrable (fun x => f (x : Fin n → ℝ)) ∧

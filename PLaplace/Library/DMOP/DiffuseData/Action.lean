@@ -154,7 +154,7 @@ theorem integral_qc_of_representsLoad {n : ℕ} (hn : 2 ≤ n)
   obtain ⟨C, hC⟩ := eLpNormEssSup_lt_top_iff_isBoundedUnder.1 hess
   have hM : ∀ᵐ x ∂(volume.restrict (Ω : Set (Fin n → ℝ))), |w.value x| ≤ (C : ℝ) := by
     filter_upwards [eventually_map.1 hC] with x hx
-    rw [← Real.norm_eq_abs, ← coe_nnnorm]
+    rw [← Real.norm_eq_abs, ← coe_nnNorm]
     exact_mod_cast hx
   set w' : zeroTraceSubspace Ω p := ⟨w, hw0⟩ with hw'
   obtain ⟨φ, v, hY, hvw, hφM⟩ := exists_bounded_smooth_approx Ω hΩ hp w' C hM
@@ -162,11 +162,11 @@ theorem integral_qc_of_representsLoad {n : ℕ} (hn : 2 ≤ n)
       tsupport (φ j) ⊆ (Ω : Set (Fin n → ℝ)) := fun j => (hY j).1
   -- step 3: an a.e. convergent subsequence on `Ω`
   have hval : Continuous fun z : SobolevSpace Ω p => z.value :=
-    continuous_fst.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtype_val)
+    continuous_fst.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtypeVal)
   have hgrad : Continuous fun z : SobolevSpace Ω p => z.grad :=
-    continuous_snd.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtype_val)
+    continuous_snd.comp ((WithLp.prod_continuous_ofLp _ _ _).comp continuous_subtypeVal)
   have hvS : Tendsto (fun j => (v j : SobolevSpace Ω p)) atTop (𝓝 w) :=
-    (continuous_subtype_val.tendsto w').comp hvw
+    (continuous_subtypeVal.tendsto w').comp hvw
   obtain ⟨l, hl, hlae⟩ :=
     (tendstoInMeasure_of_tendsto_Lp ((hval.tendsto w).comp hvS)).exists_seq_tendsto_ae
   have hlae' : ∀ᵐ x ∂(volume.restrict (Ω : Set (Fin n → ℝ))),
@@ -192,9 +192,9 @@ theorem integral_qc_of_representsLoad {n : ℕ} (hn : 2 ≤ n)
     refine isPolar_of_subset hpolT (Set.image_mono fun x hx ht => hx ?_)
     exact ⟨le_of_tendsto' ht.abs fun j => hφM _ _, fun j => hφM _ _⟩
   have ham : ∀ j, Measurable fun x : ↥(Problem.dirichlet.carrier Ω) => φ (l (k j)) x :=
-    fun j => (hφt (l (k j))).1.continuous.measurable.comp measurable_subtype_coe
+    fun j => (hφt (l (k j))).1.continuous.measurable.comp measurable_subtypeVal
   have hbm : Measurable fun x : ↥(Problem.dirichlet.carrier Ω) => w₀ x :=
-    hw₀m.comp measurable_subtype_coe
+    hw₀m.comp measurable_subtypeVal
   have hI := Capacity.tendsto_integral_of_bounded_qe hp _ hSm ν hdiff ham hbm ⟨C, hB⟩ hpolT
   have hint₀ : Integrable (fun x : ↥(Problem.dirichlet.carrier Ω) => w₀ x) ν.totalVariation := by
     refine (Capacity.integral_eq_of_qe hp _ hSm ν hdiff hbm hbm ⟨C, ?_⟩ ?_).1

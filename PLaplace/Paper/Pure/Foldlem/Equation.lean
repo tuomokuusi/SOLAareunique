@@ -125,7 +125,7 @@ private theorem norm_le_of_components {n : ℕ} {D E : TopologicalSpace.Opens (F
     ‖u‖ ≤ ‖v‖ := by
   rw [X4_norm_eq, X4_norm_eq]
   have hr : 1 ≤ p := Fact.out
-  rw [← Lp.enorm_def, ← Lp.enorm_def, ← ofReal_norm, ← ofReal_norm] at h1 h2
+  rw [← Lp.eNorm_def, ← Lp.eNorm_def, ← ofReal_norm, ← ofReal_norm] at h1 h2
   have hv := (ENNReal.ofReal_le_ofReal_iff (norm_nonneg v.value)).mp h1
   have hg := (ENNReal.ofReal_le_ofReal_iff (norm_nonneg v.grad)).mp h2
   gcongr
@@ -378,9 +378,9 @@ private theorem folded_measure_test {k : ℕ} {Ω : TopologicalSpace.Opens (Fin 
   have hSm := (foldedPatch_isOpen Ω Ψ O hO).measurableSet
   have hA : MeasurableSet (Subtype.val ⁻¹' O : Set D) := by
     obtain ⟨W, hW, rfl⟩ := hO.2.2
-    exact measurable_subtype_coe (hW.measurableSet.inter isClosed_closure.measurableSet)
+    exact measurable_subtypeVal (hW.measurableSet.inter isClosed_closure.measurableSet)
   obtain ⟨C, hC⟩ := hc.exists_bound_of_continuous hφ
-  obtain ⟨hI, _, hE⟩ := foldMeasure_integral Ω Ψ O hO α φ (hφ.comp continuous_subtype_val).measurable
+  obtain ⟨hI, _, hE⟩ := foldMeasure_integral Ω Ψ O hO α φ (hφ.comp continuous_subtypeVal).measurable
     ⟨C, fun y _ => hC y⟩
   have hz : ∀ y ∉ S, φ y = 0 :=
     fun y hy => image_eq_zero_of_notMem_tsupport (fun hx => hy (hs hx))

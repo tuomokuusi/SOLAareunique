@@ -191,9 +191,9 @@ theorem K2_jordan (P N : Measure X) [IsLocallyFiniteMeasure P] [IsLocallyFiniteM
   have ha : Measurable a := Measure.measurable_rnDeriv _ _
   have hb : Measurable b := Measure.measurable_rnDeriv _ _
   have hPa : ρ.withDensity a = P := Measure.withDensity_rnDeriv_eq _ _ fun s hs => by
-    rw [hρ, Measure.add_apply] at hs; exact (add_eq_zero.mp hs).1
+    rw [hρ, _root_.add_apply] at hs; exact (add_eq_zero.mp hs).1
   have hNb : ρ.withDensity b = N := Measure.withDensity_rnDeriv_eq _ _ fun s hs => by
-    rw [hρ, Measure.add_apply] at hs; exact (add_eq_zero.mp hs).2
+    rw [hρ, _root_.add_apply] at hs; exact (add_eq_zero.mp hs).2
   have hpos_le : ρ.withDensity (fun x => a x - b x) ≤ P :=
     hPa ▸ withDensity_mono (Eventually.of_forall fun x => tsub_le_self)
   have hneg_le : ρ.withDensity (fun x => b x - a x) ≤ N :=

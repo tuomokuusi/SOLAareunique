@@ -72,7 +72,7 @@ private theorem discretized_density_energy {n : ℕ} (P : Problem)
     · exact hφ
   obtain ⟨M, hM⟩ := hΩb.isCompact_closure.bddAbove_image hφs.continuous.norm.continuousOn
   have hφi : σ.Integrable (fun x : ↥(P.carrier Ω) => φ x) :=
-    Integrable.of_bound (hφs.continuous.comp continuous_subtype_val).aestronglyMeasurable M
+    Integrable.of_bound (hφs.continuous.comp continuous_subtypeVal).aestronglyMeasurable M
       (ae_of_all _ fun x => hM (Set.mem_image_of_mem _ (hCcl x.property)))
   have memLp_restrict {E : Type} [NormedAddCommGroup E] {g : (Fin n → ℝ) → E}
       (hg : Continuous g) : MemLp g (ENNReal.ofReal p) (volume.restrict (Ω : Set (Fin n → ℝ))) := by
@@ -102,10 +102,10 @@ private theorem discretized_density_energy {n : ℕ} (P : Problem)
         simpa only [one_mul] using (mul_le_mul_of_nonneg_right hL hI)
     _ = ∫ x in (Ω : Set (Fin n → ℝ)), ‖f x‖ * ‖φ x‖ := by
       have hfm : Measurable (fun x : ↥(P.carrier Ω) => ‖f x.val‖ₑ) :=
-        (hf.continuous.comp continuous_subtype_val).enorm.measurable
+        (hf.continuous.comp continuous_subtypeVal).eNorm.measurable
       rw [hσvar, integral_withDensity_eq_integral_toReal_smul hfm
-        (ae_of_all _ fun _ => enorm_lt_top) (fun x => ‖φ x.val‖)]
-      simp only [toReal_enorm, smul_eq_mul]
+        (ae_of_all _ fun _ => eNorm_lt_top) (fun x => ‖φ x.val‖)]
+      simp only [toReal_eNorm, smul_eq_mul]
       change (∫ x : ↥(P.carrier Ω), ‖f x.val‖ * ‖φ x.val‖ ∂(volume.comap Subtype.val)) = _
       rw [integral_subtype_comap hC (fun x => ‖f x‖ * ‖φ x‖)]
       exact setIntegral_eq_of_subset_of_ae_sdiff_eq_zero hC.nullMeasurableSet hΩC

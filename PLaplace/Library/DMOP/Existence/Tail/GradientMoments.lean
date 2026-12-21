@@ -53,7 +53,9 @@ theorem DE1_lintegral_rpow_le {α : Type*} [MeasurableSpace α] {μ : Measure α
       rw [← ENNReal.ofReal_one]
       exact ENNReal.ofReal_le_ofReal (Real.rpow_le_one (hf0 x) h1.le ht.le)
     · obtain ⟨m, hm1, hm2⟩ := exists_nat_pow_near (not_lt.1 h1) (by norm_num : (1 : ℝ) < 2)
-      refine le_trans ?_ (le_trans (ENNReal.le_tsum m) le_add_self)
+      refine le_trans ?_ (le_trans
+        (le_tsum (fun m : ℕ => {x | (2 : ℝ) ^ m ≤ f x}.indicator (fun _ => c m) x) m)
+        le_add_self)
       rw [Set.indicator_of_mem (show x ∈ {x | (2 : ℝ) ^ m ≤ f x} from hm1)]
       exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow (hf0 x) hm2.le ht.le)
   have hr0 : 0 ≤ (2 : ℝ) ^ (t - γ) := by positivity
@@ -76,7 +78,7 @@ theorem DE1_lintegral_rpow_le {α : Type*} [MeasurableSpace α] {μ : Measure α
         congr 1
         exact tsum_congr fun m => lintegral_indicator_const (hS m) _
     _ ≤ μ Set.univ + ∑' m : ℕ, ENNReal.ofReal (A * 2 ^ t * ((2 : ℝ) ^ (t - γ)) ^ m) :=
-        add_le_add le_rfl (ENNReal.tsum_le_tsum hterm)
+        add_le_add le_rfl (tsum_le_tsum hterm)
     _ = μ Set.univ + ENNReal.ofReal (A * 2 ^ t * (1 - (2 : ℝ) ^ (t - γ))⁻¹) := by
         rw [← ENNReal.ofReal_tsum_of_nonneg (fun m => by positivity)
           ((summable_geometric_of_lt_one hr0 hr1).mul_left _), tsum_mul_left,
@@ -276,7 +278,7 @@ theorem DE1_level_decay {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
   -- `‖T_k w‖_{L^q} ≤ R := S cH (C k)^{1/p}`
   have hgp : eLpNorm (⇑v.grad) (ENNReal.ofReal p) (volume.restrict (Ω : Set (Fin n → ℝ))) ≤
       ENNReal.ofReal ((C * k) ^ (1 / p)) := by
-    rw [← Lp.enorm_def, ← ofReal_norm]
+    rw [← Lp.eNorm_def, ← ofReal_norm]
     refine ENNReal.ofReal_le_ofReal ?_
     calc ‖v.grad‖ = (‖v.grad‖ ^ p) ^ (1 / p) := by
           rw [← Real.rpow_mul (norm_nonneg _), mul_one_div_cancel hp0.ne', Real.rpow_one]
@@ -305,7 +307,7 @@ theorem DE1_level_decay {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
     filter_upwards [hv'v, hvv] with x h1 h2 hx
     show ENNReal.ofReal k ≤ ‖v'.value x‖ₑ
     rw [h1, h2, ← ofReal_norm, Real.norm_eq_abs, DE1_abs_trunc_eq hk0 hx]
-  have hcheb := meas_ge_le_mul_pow_eLpNorm_enorm (volume.restrict (Ω : Set (Fin n → ℝ)))
+  have hcheb := meas_ge_le_mul_pow_eLpNorm_eNorm (volume.restrict (Ω : Set (Fin n → ℝ)))
     (p := ENNReal.ofReal q) (ENNReal.ofReal_pos.2 hq0).ne' ENNReal.ofReal_ne_top
     (f := ⇑v'.value) (ε := ENNReal.ofReal k) (ENNReal.ofReal_pos.2 hk0).ne'
     (fun h => absurd h ENNReal.ofReal_ne_top)
@@ -546,8 +548,9 @@ theorem DE1_moments {n : ℕ} (hn : 2 ≤ n) {Ω : TopologicalSpace.Opens (Fin n
   have hGlm : AEStronglyMeasurable (fun x => len (G x) ^ (p - 1))
       (volume.restrict (Ω : Set (Fin n → ℝ))) :=
     (DE1_continuous_len.rpow_const fun _ => Or.inr hp1.le).comp_aestronglyMeasurable hGm
-  rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (ENNReal.ofReal_pos.2 hq0).ne'
-    ENNReal.ofReal_ne_top hGlm, ENNReal.toReal_ofReal hq0.le]
+  rw [memLp_iff_eLpNorm_of_ne_zero (ENNReal.ofReal_pos.2 hq0).ne',
+    eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (ENNReal.ofReal_pos.2 hq0).ne'
+      ENNReal.ofReal_ne_top hGlm, ENNReal.toReal_ofReal hq0.le]
   refine lt_of_le_of_lt (le_of_eq ?_) (hfatou.trans_lt (lt_top_iff_ne_top.2 hB))
   refine lintegral_congr fun x => ?_
   rw [← ofReal_norm, Real.norm_of_nonneg (Real.rpow_nonneg (len_nonneg _) _),

@@ -94,7 +94,7 @@ open Filter Topology Metric
 theorem lintegral_ofReal_norm_rpow_eq {α E : Type*} [MeasurableSpace α] {μ : Measure α}
     [NormedAddCommGroup E] {p : ℝ} (hp : 0 < p) {f : α → E} (hf : AEStronglyMeasurable f μ) :
     ∫⁻ x, ENNReal.ofReal (‖f x‖ ^ p) ∂μ = eLpNorm f (ENNReal.ofReal p) μ ^ p := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simpa using hp) ENNReal.ofReal_ne_top hf,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simpa using hp) ENNReal.ofReal_ne_top hf,
     ENNReal.toReal_ofReal hp.le, ← ENNReal.rpow_mul, one_div_mul_cancel hp.ne', ENNReal.rpow_one]
   refine lintegral_congr fun x => ?_
   rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hp.le]
@@ -140,7 +140,7 @@ theorem lintegral_enorm_rpow_eq {m : ℕ} {E : Type*} [NormedAddCommGroup E]
     {μ : Measure (Fin m → ℝ)} {s : ℝ} (hs : 0 < s) (v : Lp E (ENNReal.ofReal s) μ) :
     ∫⁻ x, ‖v x‖ₑ ^ s ∂μ = ENNReal.ofReal ‖v‖ ^ s := by
   have hp0 : ENNReal.ofReal s ≠ 0 := by simpa using hs
-  have h := eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 ENNReal.ofReal_ne_top
+  have h := eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 ENNReal.ofReal_ne_top
     (Lp.aestronglyMeasurable v)
   rw [ENNReal.toReal_ofReal hs.le] at h
   rw [Lp.norm_def, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top v), h, ← ENNReal.rpow_mul,
@@ -161,7 +161,7 @@ theorem ofReal_Lp_norm_rpow {E : Type*} [NormedAddCommGroup E] {μ : Measure (Fi
   have h1 : ENNReal.ofReal r ≠ 0 := by simpa using hr0
   rw [Lp.norm_def, ← ENNReal.ofReal_rpow_of_nonneg ENNReal.toReal_nonneg hr0.le,
     ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top f),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal h1 ENNReal.ofReal_ne_top (Lp.aestronglyMeasurable f),
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal h1 ENNReal.ofReal_ne_top (Lp.aestronglyMeasurable f),
     ENNReal.toReal_ofReal hr0.le, one_div, ENNReal.rpow_inv_rpow hr0.ne']
 
 end

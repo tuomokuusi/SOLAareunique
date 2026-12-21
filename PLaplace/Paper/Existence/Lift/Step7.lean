@@ -337,7 +337,7 @@ private theorem load_limit (hp : 1 < p)
     exact norm_le_len _
   refine (norm_integral_le_lintegral_norm _).trans ?_
   simp_rw [ofReal_norm]
-  rw [← eLpNorm_one_eq_lintegral_enorm hi.aestronglyMeasurable]
+  rw [← eLpNorm_one_eq_lintegral_eNorm hi.aestronglyMeasurable]
   have hle := (eLpNorm_dot_le (p := ENNReal.ofReal (p / (p - 1))) (q := ENNReal.ofReal p)
     hG.aestronglyMeasurable hd.aestronglyMeasurable).trans (mul_le_mul' le_rfl hD)
   refine (ENNReal.toReal_mono (ENNReal.mul_ne_top

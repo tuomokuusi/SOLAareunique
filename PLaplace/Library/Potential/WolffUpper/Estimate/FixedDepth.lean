@@ -132,10 +132,11 @@ theorem WU2_base {n : ℕ} {x : Fin n → ℝ} {R δ CH mh a : ℝ} (hR : 0 < R)
   simp only [hf] at hint hmean
   rw [div_one, Real.rpow_one, setAverage_eq, smul_eq_mul] at hmean
   -- Markov on `B1`
+  have hB1closed : B1 ⊆ {y | len (y - x) ≤ R / 2} := fun y hy => by
+    change len (y - x) < R / 2 at hy
+    exact le_of_lt hy
   have hfin : volume ({y | a ≤ max (h y) 0} ∩ B1) ≠ ⊤ :=
-    ((measure_mono (Set.inter_subset_right.trans
-      (fun y hy => show len (y - x) ≤ R / 2 from le_of_lt hy :
-        B1 ⊆ {y | len (y - x) ≤ R / 2}))).trans_lt
+    ((measure_mono (Set.inter_subset_right.trans hB1closed)).trans_lt
       (PLaplace.isCompact_euclidClosedBall x (R / 2)).measure_lt_top).ne
   have hvh' := (ae_restrict_iff' hB1m).1 hvh
   have hS : volume.real ({y | a ≤ v y} ∩ B1) ≤ volume.real ({y | a ≤ max (h y) 0} ∩ B1) := by
@@ -147,7 +148,8 @@ theorem WU2_base {n : ℕ} {x : Fin n → ℝ} {R δ CH mh a : ℝ} (hR : 0 < R)
     (f := fun y => max (h y) 0) (ae_of_all _ fun y => le_max_right _ _) (hint.mono_set hB1B) a
   rw [measureReal_def, Measure.restrict_apply' hB1m, ← measureReal_def] at hM
   have hI : ∫ y in B1, max (h y) 0 ≤ ∫ y in B, max (h y) 0 :=
-    setIntegral_mono_set hint (ae_of_all _ fun y => le_max_right _ _) hB1B.eventuallyLE
+    setIntegral_mono_set hint (ae_of_all _ fun y => le_max_right _ _)
+      (ae_of_all volume fun y hy => hB1B hy)
   have hBpos : 0 < volume.real B := by rw [hvB]; positivity
   have hmean' : ∫ y in B, max (h y) 0 ≤ volume.real B * (CH * mh) :=
     (inv_mul_le_iff₀ hBpos).1 hmean
@@ -183,7 +185,7 @@ theorem WU2_map_ne_top {n : ℕ} {D : TopologicalSpace.Opens (Fin n → ℝ)} {m
     [IsLocallyFiniteMeasure m] (x : Fin n → ℝ) (r : ℝ)
     (hD : {y | len (y - x) ≤ r} ⊆ (D : Set (Fin n → ℝ))) :
     (m.map Subtype.val) {y | len (y - x) ≤ r} ≠ ⊤ := by
-  rw [Measure.map_apply measurable_subtype_coe
+  rw [Measure.map_apply measurable_subtypeVal
     (isClosed_le (PLaplace.continuous_len_sub x) continuous_const).measurableSet]
   exact (PLaplace.isCompact_preimage D x r hD).measure_lt_top.ne
 
@@ -361,9 +363,12 @@ theorem WU2_fixedDepth_real {n : ℕ} (p : ℝ) (hp : 2 < p) (hpn : p < (n : ℝ
       have : len (y - x) < R / 2 ^ j := hy
       have : R / 2 ^ j ≤ R := div_le_self hR.le (one_le_pow₀ (by norm_num))
       linarith
-  have hBf : ∀ j : ℕ, volume (euclidBall x (R / 2 ^ j) : Set (Fin n → ℝ)) ≠ ⊤ := fun j =>
-    ((measure_mono (fun y hy => show len (y - x) ≤ R / 2 ^ j from le_of_lt hy :
-      (euclidBall x (R / 2 ^ j) : Set (Fin n → ℝ)) ⊆ {y | len (y - x) ≤ R / 2 ^ j})).trans_lt
+  have hBf : ∀ j : ℕ, volume (euclidBall x (R / 2 ^ j) : Set (Fin n → ℝ)) ≠ ⊤ := fun j => by
+    have hsub : (euclidBall x (R / 2 ^ j) : Set (Fin n → ℝ)) ⊆
+        {y | len (y - x) ≤ R / 2 ^ j} := fun y hy => by
+      change len (y - x) < R / 2 ^ j at hy
+      exact le_of_lt hy
+    exact ((measure_mono hsub).trans_lt
       (PLaplace.isCompact_euclidClosedBall x _).measure_lt_top).ne
   have hω := WU2_unitBall_pos n
   have hB0 : ∀ j : ℕ, 0 < volume.real (euclidBall x (R / 2 ^ j) : Set (Fin n → ℝ)) := fun j => by
@@ -736,7 +741,8 @@ theorem WU2_sum_le_wolff {n : ℕ} (p : ℝ) (hp : 1 < p) (hpn : p < (n : ℝ))
     rw [pow_zero, div_one]
     refine (add_le_add h1 h0).trans ?_
     rw [← mul_add, hW, hW, ← lintegral_union measurableSet_Ioo
-      (Set.disjoint_left.2 fun t h1 h2 => lt_asymm h1.2 h2.1)]
+      (Set.disjoint_left.2 fun t h1 h2 =>
+        lt_asymm (Set.mem_Ioo.mp h1).2 (Set.mem_Ioo.mp h2).1)]
     gcongr
     exact Set.union_subset (Set.Ioo_subset_Ioo_right (by linarith))
       (Set.Ioo_subset_Ioo_left hρ.le)

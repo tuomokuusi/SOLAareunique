@@ -147,7 +147,7 @@ private theorem integral_bound_of_l1_limit {α E : Type*} [MeasurableSpace α] [
   apply (ENNReal.ofReal_le_ofReal_iff ENNReal.toReal_nonneg).mp
   rw [ENNReal.ofReal_toReal hC, ofReal_integral_eq_lintegral_ofReal
     ((memLp_one_iff_integrable.mp (hj j)).norm) (Eventually.of_forall fun x => norm_nonneg _)]
-  rw [eLpNorm_one_eq_lintegral_enorm (hj j).aestronglyMeasurable] at hnorm
+  rw [eLpNorm_one_eq_lintegral_eNorm (hj j).aestronglyMeasurable] at hnorm
   simpa only [ofReal_norm] using hnorm
 
 private theorem cutoff_test_energy {n : ℕ} {Q : TopologicalSpace.Opens (Fin n → ℝ)}
@@ -215,7 +215,7 @@ private theorem cutoff_test_energy {n : ℕ} {Q : TopologicalSpace.Opens (Fin n 
     _ _ hTest hTestTop ⟨tsupport ψ, hψc, hψQ, Eventually.of_forall ht0⟩ _ hfHqc hfHeq
   rw [hpos, integral_zero_measure, sub_zero] at hTestEq
   let L : Set Q := Subtype.val ⁻¹' tsupport ζ
-  have hLm : MeasurableSet L := (isClosed_tsupport ζ).measurableSet.preimage measurable_subtype_coe
+  have hLm : MeasurableSet L := (isClosed_tsupport ζ).measurableSet.preimage measurable_subtypeVal
   have hLc : IsCompact L := by
     rw [Subtype.isCompact_iff, image_preimage_eq_of_subset
       (fun x hx => ⟨⟨x, hζQ hx⟩, rfl⟩)]

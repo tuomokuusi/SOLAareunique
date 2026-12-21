@@ -174,7 +174,7 @@ theorem PR1_integrable_prod [Nonempty (Fin n)] {p : ℝ} (hp : 1 < p) {k : (Fin 
     have hm : AEStronglyMeasurable (fun x => k (y + x) * ψ x) volume :=
       (hsm.comp_measurable (measurable_id.prodMk measurable_const)).aestronglyMeasurable
     rw [Real.norm_eq_abs, abs_of_nonneg (integral_nonneg fun _ => norm_nonneg _),
-      integral_norm_eq_lintegral_enorm hm, ← eLpNorm_one_eq_lintegral_enorm]
+      integral_norm_eq_lintegral_eNorm hm, ← eLpNorm_one_eq_lintegral_eNorm]
     refine ENNReal.toReal_mono (ENNReal.mul_ne_top hk.eLpNorm_ne_top hψq.eLpNorm_ne_top) ?_
     calc eLpNorm (fun x => k (y + x) * ψ x) 1 volume
         ≤ 1 * eLpNorm (fun x => k (y + x)) (ENNReal.ofReal p) volume *
@@ -351,7 +351,7 @@ theorem PR1_ofReal_norm_rpow {E : Type*} [NormedAddCommGroup E] {p : ℝ} (hp : 
     (ENNReal.rpow_ne_top_of_nonneg hp.le (Lp.eLpNorm_ne_top _)),
     eLpNorm_eq_eLpNorm' (by simpa using hp) ENNReal.ofReal_ne_top (Lp.aestronglyMeasurable _),
     hpr,
-    ← lintegral_rpow_enorm_eq_rpow_eLpNorm' hp]
+    ← lintegral_rpow_eNorm_eq_rpow_eLpNorm' hp]
   exact congrArg (fun μ => ∫⁻ x, ‖f x‖ₑ ^ p ∂μ) PR1_restrict_top
 
 end PLaplace.Capacity
@@ -548,7 +548,7 @@ theorem PR1_weak11 [Nonempty (Fin n)] {ρ : ℕ → ℝ} (hρ : ∀ k, 0 < ρ k)
         rw [PR1_volume_ball_smul _ (by norm_num : (0 : ℝ) ≤ 3)]
         simp [B]
     _ ≤ ∑' b : u, 3 ^ n * ((ENNReal.ofReal s)⁻¹ * ∫⁻ y in B b, ENNReal.ofReal (h y)) :=
-        ENNReal.tsum_le_tsum fun b => by gcongr; exact hball b b.2
+        tsum_le_tsum fun b => by gcongr; exact hball b b.2
     _ = 3 ^ n * (ENNReal.ofReal s)⁻¹ * ∑' b : u, ∫⁻ y in B b, ENNReal.ofReal (h y) := by
         rw [ENNReal.tsum_mul_left, ENNReal.tsum_mul_left, mul_assoc]
     _ = 3 ^ n * (ENNReal.ofReal s)⁻¹ * ∫⁻ y in ⋃ b : u, B b, ENNReal.ofReal (h y) := by
@@ -685,10 +685,10 @@ theorem PR1_strong [Nonempty (Fin n)] {ρ : ℕ → ℝ} (hρ : ∀ k, 0 < ρ k)
 theorem PR1_memLp_of_lintegral {p : ℝ} (hp : 0 < p) {g : (Fin n → ℝ) → ℝ} (hg0 : ∀ y, 0 ≤ g y)
     (hgm : AEStronglyMeasurable g volume) (h : ∫⁻ y, ENNReal.ofReal (g y ^ p) < ⊤) :
     MemLp g (ENNReal.ofReal p) volume := by
-  rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by simpa using hp)
-    ENNReal.ofReal_ne_top hgm, ENNReal.toReal_ofReal hp.le]
+  rw [memLp_iff_lintegral_rpow_eNorm_lt_top (by simpa using hp) ENNReal.ofReal_ne_top hgm,
+    ENNReal.toReal_ofReal hp.le]
   have e : ∀ y, ‖g y‖ₑ ^ p = ENNReal.ofReal (g y ^ p) := fun y => by
-    rw [Real.enorm_eq_ofReal (hg0 y), ENNReal.ofReal_rpow_of_nonneg (hg0 y) hp.le]
+    rw [Real.eNorm_eq_ofReal (hg0 y), ENNReal.ofReal_rpow_of_nonneg (hg0 y) hp.le]
   simp_rw [e]
   exact h
 
@@ -759,10 +759,10 @@ theorem PR1_T_memLp [Nonempty (Fin n)] {ρ : ℕ → ℝ} (hρ : ∀ k, 0 < ρ k
     (lt_of_le_of_lt (PR1_strong hρ hp hg0 hgm hg N) ?_)
   have hfin : ∫⁻ y, ENNReal.ofReal (g y ^ p) < ⊤ := by
     have h := hg.eLpNorm_lt_top
-    rw [eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by simpa using hp0)
+    rw [eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by simpa using hp0)
       ENNReal.ofReal_ne_top hgm.aestronglyMeasurable, ENNReal.toReal_ofReal hp0.le] at h
     have e : ∀ y, ‖g y‖ₑ ^ p = ENNReal.ofReal (g y ^ p) := fun y => by
-      rw [Real.enorm_eq_ofReal (hg0 y), ENNReal.ofReal_rpow_of_nonneg (hg0 y) hp0.le]
+      rw [Real.eNorm_eq_ofReal (hg0 y), ENNReal.ofReal_rpow_of_nonneg (hg0 y) hp0.le]
     simp_rw [e] at h
     exact h
   refine ENNReal.mul_lt_top ?_ hfin

@@ -83,7 +83,7 @@ private theorem norm_bump_load_le {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n 
     (ContinuousLinearMap.mul ℝ ℝ).memLp_of_bilin 1 hui (hη.restrict (Ω : Set (Fin n → ℝ)))
   have hb : eLpNorm (fun x => u x * η₀ x) 1 μ ≤
       eLpNorm u (ENNReal.ofReal p) μ * eLpNorm η₀ q volume := by
-    have hh := eLpNorm_le_enorm_mul_eLpNorm_mul_eLpNorm (p := ENNReal.ofReal p) (q := q) (r := 1)
+    have hh := eLpNorm_le_eNorm_mul_eLpNorm_mul_eLpNorm (p := ENNReal.ofReal p) (q := q) (r := 1)
       (ContinuousLinearMap.mul ℝ ℝ) hui.aestronglyMeasurable hmeas
     rw [← ofReal_norm, ContinuousLinearMap.opNorm_mul, ENNReal.ofReal_one, one_mul] at hh
     exact hh.trans (mul_le_mul_right (eLpNorm_mono_measure _ Measure.restrict_le_self) _)
@@ -93,8 +93,8 @@ private theorem norm_bump_load_le {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n 
   calc ‖∫ x, u x * η₀ x ∂μ‖ ≤ ∫ x, ‖u x * η₀ x‖ ∂μ := norm_integral_le_integral_norm _
     _ = (eLpNorm (fun x => u x * η₀ x) 1 μ).toReal := by
       have hi := memLp_one_iff_integrable.1 hprod
-      rw [eLpNorm_one_eq_lintegral_enorm hi.aestronglyMeasurable,
-        ← ofReal_integral_norm_eq_lintegral_enorm hi, ENNReal.toReal_ofReal
+      rw [eLpNorm_one_eq_lintegral_eNorm hi.aestronglyMeasurable,
+        ← ofReal_integral_norm_eq_lintegral_eNorm hi, ENNReal.toReal_ofReal
           (integral_nonneg fun _ => norm_nonneg _)]
     _ ≤ (eLpNorm u (ENNReal.ofReal p) μ * eLpNorm η₀ q volume).toReal :=
       ENNReal.toReal_mono (ENNReal.mul_ne_top hui.eLpNorm_ne_top hη.eLpNorm_ne_top) hb
@@ -139,8 +139,8 @@ private theorem corrected_mass_and_l1 {n : ℕ} {Ω : TopologicalSpace.Opens (Fi
   have hf₀i := memLp_one_iff_integrable.1 (H3_memLp_test hf₀ 1)
   have hηi := memLp_one_iff_integrable.1 (H3_memLp_test hη 1)
   have hηL1 : eLpNorm η₀ 1 μ = 1 := by
-    rw [eLpNorm_one_eq_lintegral_enorm hηi.aestronglyMeasurable,
-      ← ofReal_integral_norm_eq_lintegral_enorm hηi]
+    rw [eLpNorm_one_eq_lintegral_eNorm hηi.aestronglyMeasurable,
+      ← ofReal_integral_norm_eq_lintegral_eNorm hηi]
     simp only [Real.norm_eq_abs, abs_of_nonneg (hη₀.2.2.2.1 _)]
     rw [hη₀.2.2.2.2, ENNReal.ofReal_one]
   change eLpNorm (f₀ + d • η₀) 1 μ ≤ _ ∧ ∫ x, (f₀ + d • η₀) x ∂μ = _

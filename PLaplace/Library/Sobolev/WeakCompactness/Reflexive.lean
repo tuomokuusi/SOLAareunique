@@ -9,7 +9,7 @@ public import PLaplace.Frozen.Sobolev.ZeroTraceSubspace
 public import PLaplace.Library.Sobolev.Weak.Graph
 public import Mathlib.Analysis.Normed.Module.DoubleDual
 public import Mathlib.Order.LiminfLimsup
-public import Mathlib.Analysis.Convex.Uniform
+public import Mathlib.Analysis.Convex.Uniform.Space
 public import Mathlib.Analysis.InnerProductSpace.Convex
 public import Mathlib.Analysis.LocallyConvex.Separation
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic

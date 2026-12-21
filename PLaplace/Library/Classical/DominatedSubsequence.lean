@@ -36,7 +36,7 @@ theorem D1_exists_norm_Lp {α E : Type*} [MeasurableSpace α] {μ : Measure α}
     ∃ g : Lp ℝ p μ, (∀ᵐ x ∂μ, g x = ‖f x‖) ∧ ‖g‖ₑ = ‖f‖ₑ := by
   have hm := (Lp.memLp f).norm
   refine ⟨hm.toLp _, hm.coeFn_toLp, ?_⟩
-  rw [Lp.enorm_def, Lp.enorm_def, eLpNorm_congr_ae hm.coeFn_toLp,
+  rw [Lp.eNorm_def, Lp.eNorm_def, eLpNorm_congr_ae hm.coeFn_toLp,
     eLpNorm_norm _ (Lp.aestronglyMeasurable f)]
 
 /-- Every subsequence of a norm-convergent `Lʳ` sequence has a further subsequence converging
@@ -61,7 +61,7 @@ theorem exists_dominated_subsubsequence {α E : Type*} [MeasurableSpace α] {μ 
     have hle : ∀ k, ‖g k‖ₑ ≤ ENNReal.ofReal (((1 : ℝ) / 2) ^ k) := fun k => by
       rw [hgn, ← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal (hτsmall k).le
-    refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hle)
+    refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hle)
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun k => by positivity) summable_geometric_two]
     exact ENNReal.ofReal_ne_top
   have hS := Lp.hasSum_coeFn_tsum hsum

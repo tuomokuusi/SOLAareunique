@@ -127,7 +127,8 @@ theorem DF4_positive_split {n : ℕ} {p : ℝ} [Fact (1 ≤ p)]
     exact VectorMeasure.of_union hdisj (hT.inter hAm) (hT.diff hAm)
   have h1 := hev (T \ A) (hT.diff hAm)
   have hp0 : (μp : Measure ↥(Problem.dirichlet.carrier Ω)).real (T \ A) = 0 := by
-    rw [measureReal_def, measure_mono_null (fun x hx => hx.2) hAc, ENNReal.toReal_zero]
+    have hsubset : T \ A ⊆ Aᶜ := fun x hx => hx.2
+    rw [measureReal_def, measure_mono_null hsubset hAc, ENNReal.toReal_zero]
   rw [hm0, hp0] at h1
   rw [Measure.toSignedMeasure_apply_measurable hT, measureReal_restrict_apply hT, hsplit, hdA,
     zero_add, ← Set.sdiff_eq]
@@ -264,24 +265,24 @@ theorem DF4_tendsto_eLpNorm_of_dominated {α E : Type*} [MeasurableSpace α] {μ
   have hpr : (ENNReal.ofReal r).toReal = r := ENNReal.toReal_ofReal hr0.le
   have heq : ∀ j, eLpNorm (b j) (ENNReal.ofReal r) μ =
       (∫⁻ x, ‖b j x‖ₑ ^ r ∂μ) ^ (1 / r) := fun j => by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hptop (hbm j), hpr]
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hptop (hbm j), hpr]
   simp_rw [heq]
   have hfin : ∫⁻ x, ‖H x‖ₑ ^ r ∂μ ≠ ⊤ := by
-    have := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 hptop hH.eLpNorm_lt_top
+    have := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hptop hH.eLpNorm_lt_top
     rw [hpr] at this
     exact this.ne
   have hlim : Tendsto (fun j => ∫⁻ x, ‖b j x‖ₑ ^ r ∂μ) atTop
       (𝓝 (∫⁻ _, (0 : ENNReal) ∂μ)) := by
     refine tendsto_lintegral_of_dominated_convergence' (fun x => ‖H x‖ₑ ^ r)
-      (fun j => (hbm j).enorm.pow_const r) (fun j => ?_) hfin ?_
+      (fun j => (hbm j).eNorm.pow_const r) (fun j => ?_) hfin ?_
     · filter_upwards [hb j] with x hx
       refine ENNReal.rpow_le_rpow ?_ hr0.le
       rw [← ofReal_norm, ← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal (hx.trans (Real.le_norm_self _))
     · filter_upwards [hl] with x hx
-      have h1 := (continuous_enorm.tendsto (0 : E)).comp hx
+      have h1 := (continuous_eNorm.tendsto (0 : E)).comp hx
       have h2 := (ENNReal.continuous_rpow_const (y := r)).tendsto _ |>.comp h1
-      simp only [enorm_zero, ENNReal.zero_rpow_of_pos hr0] at h2
+      simp only [eNorm_zero, ENNReal.zero_rpow_of_pos hr0] at h2
       exact h2
   rw [lintegral_zero] at hlim
   have := (ENNReal.continuous_rpow_const (y := 1 / r)).tendsto _ |>.comp hlim
@@ -428,9 +429,9 @@ theorem DF4_negPart_mem {n : ℕ} {Ω : TopologicalSpace.Opens (Fin n → ℝ)}
     exact closure_mono DF4_span_subset hv
   obtain ⟨z₀, hz₀S, hz₀lim⟩ := mem_closure_iff_seq_limit.1 hv'
   have hcv : Continuous fun w : SobolevSpace Ω p => w.value :=
-    continuous_fst.comp ((WithLp.homeomorphProd _ _ _).continuous.comp continuous_subtype_val)
+    continuous_fst.comp ((WithLp.homeomorphProd _ _ _).continuous.comp continuous_subtypeVal)
   have hcg : Continuous fun w : SobolevSpace Ω p => w.grad :=
-    continuous_snd.comp ((WithLp.homeomorphProd _ _ _).continuous.comp continuous_subtype_val)
+    continuous_snd.comp ((WithLp.homeomorphProd _ _ _).continuous.comp continuous_subtypeVal)
   -- a subsequence whose values converge a.e.
   have hval0 := (Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 ((hcv.tendsto v).comp hz₀lim)
   obtain ⟨ns, hns, hae⟩ :=

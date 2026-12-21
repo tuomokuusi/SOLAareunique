@@ -321,7 +321,7 @@ theorem, the approximating densities being smooth with compact support in $\Omeg
     centered and $\mathcal L_j=0$, then $C_K(1+k)$ can be replaced by $C_Kk$, and in the Neumann problem
     $\nu\int_\Omega\lvert DT_kU_j\rvert^pdx\le k\lVert\lambda_j\rVert_{TV}$." The sentence about limits precedes
     the centered refinement, and the Neumann bound involves $\lambda_j$. Lean
-    ([`PLaplace.Paper.lem_compact`](../PLaplace/Paper/Pure/Compact.lean#L46), [`PLaplace.Paper.lem_compact.truncation`](../PLaplace/Paper/Pure/Compact/Truncation.lean#L568)): all the bounds, including the
+    ([`PLaplace.Paper.lem_compact`](../PLaplace/Paper/Pure/Compact.lean#L46), [`PLaplace.Paper.lem_compact.truncation`](../PLaplace/Paper/Pure/Compact/Truncation.lean#L569)): all the bounds, including the
     centered ones, pass to every limit $u$ (by Fatou's lemma), the Neumann bound in the form
     $\nu\int_\Omega\lvert DT_ku\rvert^p\le k\liminf_j\lVert\lambda_j\rVert_{TV}$ along the subsequence. This is
     what the last sentence of the proof gives and what Proposition 5.2 (iii) uses.
@@ -442,7 +442,7 @@ argument described.
     $\lVert G_j\rVert\le2\lVert g_j\rVert$, and in the Neumann problem to the zero-mean $H_j$.
 45. **Lemma 5.2 (ii)** (its proof). Printed: "Vitali's theorem gives the strong convergence of $DU_j$ in
     $L^s(\Omega;\mathbb R^n)$; the limit is $Du$. This proves the first convergence in (5.3)". Two steps are
-    not written. Lean ([`PLaplace.Paper.lem_compact.strong_values`](../PLaplace/Paper/Pure/Compact/StrongValues.lean#L24), [`PLaplace.Paper.lem_compact.strong`](../PLaplace/Paper/Pure/Compact/Strong.lean#L245)):
+    not written. Lean ([`PLaplace.Paper.lem_compact.strong_values`](../PLaplace/Paper/Pure/Compact/StrongValues.lean#L24), [`PLaplace.Paper.lem_compact.strong`](../PLaplace/Paper/Pure/Compact/Strong.lean#L246)):
     the values converge in $L^s$, by Vitali's theorem, since $\lbrace U_j\rbrace$ is bounded in $W^{1,s'}$ for some
     $s<s'<s_*$; and the limit of $DU_j$ is the weak gradient of $u$, since the weak gradient has a closed
     graph.
@@ -508,7 +508,7 @@ Each item replaces a correct printed argument by another one; the statement is u
     \nu\lVert Dw\rVert_p^p$, and Poincaré's inequality on $W^{1,p}_0(\Omega)$; continuity from the continuity of
     the flux; then the Browder–Minty theorem.
 55. **Lemma 5.2 (iii)** (its proof). Printed: "testing the equation of $U_j$ with $\eta T_k(U_j)$ and using
-    (2.6) we get, in the same way, …". Lean ([`PLaplace.Paper.lem_compact.truncation`](../PLaplace/Paper/Pure/Compact/Truncation.lean#L568)): the difference
+    (2.6) we get, in the same way, …". Lean ([`PLaplace.Paper.lem_compact.truncation`](../PLaplace/Paper/Pure/Compact/Truncation.lean#L569)): the difference
     estimate of (ii) applied to $U_j$ and 0, which solves the equation with load
     $\phi\mapsto\int B(x,0)\cdot D\phi$; this load vanishes for a centered field, which gives the centered
     refinement directly.
@@ -542,7 +542,7 @@ Each item replaces a correct printed argument by another one; the statement is u
     $F(2N-\sigma\tilde c)-F(N-\sigma\tilde c)$. This avoids (8.2), the bounds on negative parts and total
     variations, and the density step.
 60. **Lemma 9.2** (Step 5 of its proof). Printed: "the fluxes converge by Lemma 2.1 (ii)". Lean
-    ([`PLaplace.Paper.lem_sharp.step5`](../PLaplace/Paper/Uniqueness/Sharp/Step5.lean#L347)): since
+    ([`PLaplace.Paper.lem_sharp.step5`](../PLaplace/Paper/Uniqueness/Sharp/Step5.lean#L348)): since
     $B(x,DT_ku)=\mathbf 1_{\lbrace\lvert u\rvert<k\rbrace}B(x,Du)+\mathbf 1_{\lbrace\lvert u\rvert\ge k\rbrace}B(x,0)$,
     dominated convergence with $\lvert B(\cdot,Du)\rvert+\lvert B(\cdot,0)\rvert\in L^q$ gives the convergence
     directly.

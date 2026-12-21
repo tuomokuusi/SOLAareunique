@@ -56,7 +56,7 @@ private theorem restrict_compact_pieces {X : Type*} [MeasurableSpace X]
     μ.restrict K = ρ.restrict K ∧ ν K = 0 := by
   have hv := congrArg (fun m : Measure X => m K) hν
   rw [Measure.restrict_apply hK, inter_eq_left.mpr hKC] at hv
-  simp only [Measure.coe_zero, Pi.zero_apply] at hv
+  simp only [FunLike.coe_zero, Pi.zero_apply] at hv
   rw [← hμ, Measure.restrict_restrict_of_subset hKC]
   exact ⟨rfl, hv⟩
 
@@ -99,7 +99,7 @@ theorem step1 {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin n → �
     (fun A hA => by
       rw [Set.image_iUnion]
       exact le_antisymm ((Capacity.wholeCap_iUnion_le hp₁ _).trans_eq
-        (ENNReal.tsum_eq_zero.2 hA)) bot_le)
+        (tsum_eq_zero_iff.2 hA)) bot_le)
     (fun E F hE hF => by rw [Set.image_union]; exact isPolar_union hp₁ hE hF)
     (fun _ _ hEF => isPolar_mono (Set.image_mono hEF))
     (by rw [Set.image_empty]; exact isPolar_empty hp₁) lam
@@ -152,7 +152,7 @@ theorem step1 {n : ℕ} (P : Problem) (Ω : TopologicalSpace.Opens (Fin n → �
     rw [← (hCparts i).1, Measure.restrict_apply (hC i).compl, compl_inter_self, measure_empty]
   · intro i hi E hE hEpol
     have hz := hdec.2.1 E hE hEpol
-    rw [SignedMeasure.totalVariation, Measure.add_apply, add_eq_zero] at hz
+    rw [SignedMeasure.totalVariation, _root_.add_apply, add_eq_zero] at hz
     rcases hi with rfl | rfl
     · exact (Measure.restrict_le_self (s := K 0) (μ :=
         lamd.toJordanDecomposition.posPart)).absolutelyContinuous hz.1

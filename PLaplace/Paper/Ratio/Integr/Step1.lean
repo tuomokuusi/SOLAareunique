@@ -279,7 +279,7 @@ theorem lem_integr.step1 {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ)) 
       have hw : 0 ≤ ω (H i ^ (1 / (2 * p))) := hω _ (Real.one_le_rpow (hH i) (by positivity))
       rw [ENNReal.ofReal_mul hC, ENNReal.ofReal_add (by positivity) (by positivity),
         ENNReal.ofReal_add (by positivity) (by positivity)]
-    simp_rw [he, ENNReal.tsum_mul_left, ENNReal.tsum_add]
+    simp_rw [he, ENNReal.tsum_mul_left, tsum_add]
     exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
       (ENNReal.add_lt_top.mpr ⟨ENNReal.add_lt_top.mpr
         ⟨dyadic_geometric _ (by norm_num), dyadic_geometric _ (by norm_num)⟩, hωsum⟩)
@@ -301,8 +301,9 @@ theorem lem_integr.step1 {n : ℕ} (Q : TopologicalSpace.Opens (Fin n → ℝ)) 
       lintegral_iUnion_le _ _
     _ ≤ ∑' i : ℕ, ENNReal.ofReal
         (C * (H i ^ (-1 / 2 : ℝ) + H i ^ (-1 : ℝ) + ω (H i ^ (1 / (2 * p))) ^ q)) := by
-      apply ENNReal.tsum_le_tsum
+      apply tsum_le_tsum
       intro i
+      dsimp only
       rw [Measure.restrict_restrict₀ (hband _), inter_comm]
       exact hbound _ (hH i)
     _ < ⊤ := hsum

@@ -136,7 +136,7 @@ theorem Q2_isClosed_ge_one {Ω : TopologicalSpace.Opens (Fin n → ℝ)} {r : �
     IsClosed {w : SobolevSpace Ω r | ∀ᵐ y ∂volume.restrict G, 1 ≤ w.value y} := by
   refine IsSeqClosed.isClosed fun z w hz hzw => ?_
   have hc : Continuous fun w : SobolevSpace Ω r => w.value :=
-    (WithLp.continuous_fst ..).comp continuous_subtype_val
+    (WithLp.continuous_fst ..).comp continuous_subtypeVal
   have hm := tendstoInMeasure_of_tendsto_Lp ((hc.tendsto w).comp hzw)
   obtain ⟨ns, -, hns⟩ := hm.exists_seq_tendsto_ae
   have hall : ∀ᵐ y ∂volume.restrict G, ∀ i, 1 ≤ (z (ns i)).value y :=
@@ -202,7 +202,7 @@ theorem wholeCap_iUnion_le {n : ℕ} {p : ℝ} [Fact (1 ≤ p)] (hp : 1 < p)
       ∃ G : Set (Fin n → ℝ), IsOpen G ∧ A j ⊆ G ∧ (∀ᵐ x ∂(volume.restrict G), 1 ≤ w.value x) ∧
         ENNReal.ofReal (‖w‖ ^ p) ≤ capacity p (A j) + δ j := by
     intro j
-    have hne : capacity p (A j) ≠ ⊤ := ENNReal.ne_top_of_tsum_ne_top hS.ne j
+    have hne : capacity p (A j) ≠ ⊤ := ne_top_of_tsum_ne_top hS.ne j
     have hlt : capacity p (A j) < capacity p (A j) + δ j :=
       ENNReal.lt_add_right hne (by simpa using (hδ j).ne')
     obtain ⟨w, hw⟩ := iInf_lt_iff.1 hlt
@@ -214,9 +214,9 @@ theorem wholeCap_iUnion_le {n : ℕ} {p : ℝ} [Fact (1 ≤ p)] (hp : 1 < p)
     intro k
     calc ENNReal.ofReal (‖m k‖ ^ p)
         ≤ ∑ j ∈ Finset.range (k + 1), ENNReal.ofReal (‖w j‖ ^ p) := hmE k
-      _ ≤ ∑' j, ENNReal.ofReal (‖w j‖ ^ p) := ENNReal.sum_le_tsum _
-      _ ≤ ∑' j, (capacity p (A j) + δ j) := ENNReal.tsum_le_tsum hwE
-      _ = (∑' j, capacity p (A j)) + ∑' j, (δ j : ℝ≥0∞) := ENNReal.tsum_add
+      _ ≤ ∑' j, ENNReal.ofReal (‖w j‖ ^ p) := sum_le_tsum _
+      _ ≤ ∑' j, (capacity p (A j) + δ j) := tsum_le_tsum hwE
+      _ = (∑' j, capacity p (A j)) + ∑' j, (δ j : ℝ≥0∞) := tsum_add
       _ ≤ (∑' j, capacity p (A j)) + ε := by gcongr
   have hB : (∑' j, capacity p (A j)) + (ε : ℝ≥0∞) ≠ ⊤ :=
     ENNReal.add_ne_top.2 ⟨hS.ne, ENNReal.coe_ne_top⟩
