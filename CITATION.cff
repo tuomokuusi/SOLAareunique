@@ -1,0 +1,50 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below, together with the paper it formalizes."
+title: "SOLAareunique: a Lean 4 formalization of \"SOLA are unique\""
+version: "1.0"
+date-released: 2026-12-21
+abstract: >-
+  A Lean 4 / Mathlib formalization of C. De Filippis, T. Kuusi and G. Mingione, "SOLA are
+  unique" (arXiv:2612.27173). For nonlinear elliptic equations with p-growth, 2 < p < n, and
+  arbitrary signed measure data, it proves existence and uniqueness of absolute renormalized
+  solutions in the Dirichlet problem, for every trace and load, and in the Neumann problem,
+  where the measure may charge the boundary. Every strict energy approximation selects the
+  solution, and energy solutions whose data have bounded total variation and converge weakly
+  converge to it, even when positive and negative parts cancel in the limit; in particular,
+  solutions obtained as limits of approximations (SOLA) are unique. The proofs use only the
+  standard axioms.
+type: software
+authors:
+  - family-names: De Filippis
+    given-names: Cristiana
+  - family-names: Kuusi
+    given-names: Tuomo
+  - family-names: Mingione
+    given-names: Giuseppe
+keywords:
+  - Lean
+  - mathlib
+  - formal verification
+  - nonlinear elliptic equations
+  - measure data
+  - renormalized solutions
+  - SOLA
+license: Apache-2.0
+repository-code: "https://github.com/tuomokuusi/SOLAareunique"
+references:
+  - type: article
+    title: "SOLA are unique"
+    authors:
+      - family-names: De Filippis
+        given-names: Cristiana
+      - family-names: Kuusi
+        given-names: Tuomo
+      - family-names: Mingione
+        given-names: Giuseppe
+    year: 2026
+    url: "https://arxiv.org/abs/2612.27173"
+    identifiers:
+      - type: other
+        value: "arXiv:2612.27173"
+        description: "arXiv identifier (math.AP)"
+    notes: "The paper is © the authors and is not covered by the Apache-2.0 license of the code."

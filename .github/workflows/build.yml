@@ -1,0 +1,126 @@
+# Adapted from .github/workflows/build.yml of https://github.com/scottnarmstrong/drift-lean (Apache-2.0),
+# with the metadata step of https://github.com/scottnarmstrong/LiebThirring.
+name: Build and verify
+
+# Runs the offline metadata checks, builds the library and the comparator files, and checks that no
+# `sorry` remains outside the Challenge. A first build from an empty cache can take several hours on a
+# hosted runner. The build artifacts are saved even when a run stops early, so a re-run continues from
+# there.
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SCHEMA_REV: "99c678e569c7c4c0772db297c5ddd5e4c9b6322e"
+
+jobs:
+  build:
+    name: Metadata, build and sorry check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Free runner disk space
+        run: |
+          set -Eeuo pipefail
+          # Only remove preinstalled, unused SDKs on disposable hosted runners.
+          if [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+            sudo docker image prune --all --force > /dev/null || true
+          fi
+          df -h .
+          available_kib="$(df -Pk . | awk 'NR==2 {print $4}')"
+          test "$available_kib" -ge 20971520
+
+      # A swap file turns an out-of-memory kill into a slow step. It goes on /mnt, which has its own disk;
+      # without room there it is skipped.
+      - name: Add swap
+        run: |
+          set -Eeuo pipefail
+          free_kib="$( (df -Pk /mnt 2>/dev/null || true) | awk 'NR==2 {print $4}')"
+          if [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted && "${free_kib:-0}" -ge 20971520 ]]; then
+            sudo fallocate -l 16G /mnt/ci-swap
+            sudo chmod 600 /mnt/ci-swap
+            sudo mkswap /mnt/ci-swap
+            sudo swapon /mnt/ci-swap
+          fi
+          free -h
+
+      - name: Set up Lean and the Mathlib cache
+        uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9 # v1.5.0
+        with:
+          build: false
+          use-mathlib-cache: true
+          use-github-cache: false
+
+      - name: Set up Python for the metadata checks
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Offline checks only: module headers, file sizes, pins, license, formalization.yaml and the
+      # comparator configuration. Palomar runs its own verification.
+      - name: Check the metadata and the local Palomar requirements
+        run: |
+          set -Eeuo pipefail
+          python3 -m pip install 'PyYAML==6.0.2' 'jsonschema==4.23.0'
+          schema_path="$RUNNER_TEMP/formalization.schema.json"
+          curl --fail --location --retry 3 \
+            "https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/$SCHEMA_REV/schema/v0.4.schema.json" \
+            --output "$schema_path"
+          printf '%s  %s\n' '25ff6b25ca4511635aff4443cf20480c15e59dddf19591c730950b442ea54fce' "$schema_path" | sha256sum --check
+          python3 -I scripts/check_palomar.py --root . --comparator Comparator/SOLA/comparator.json \
+            --schema "$schema_path" --minimum-toolchain v4.35.0-rc2
+
+      - name: Restore build artifacts
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}-
+            lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - name: Build
+        timeout-minutes: 310
+        run: |
+          set -o pipefail
+          lake build PLaplace Comparator 2>&1 | tee build.log
+          # The only `sorry` allowed is the intentional one of each theorem of the Challenge.
+          if grep -E 'declaration uses .sorry.' build.log \
+               | grep -vE '^warning: (\./)?Comparator/SOLA/Challenge\.lean:[0-9]+:[0-9]+: declaration uses .sorry.$'; then
+            echo "The build reported a sorry outside the Challenge."
+            exit 1
+          fi
+
+      - name: Save build artifacts
+        if: always() && github.event_name != 'pull_request'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/build
+          key: lake-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Upload the build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore

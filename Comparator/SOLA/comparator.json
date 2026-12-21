@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Comparator.SOLA.Challenge",
+  "solution_module": "Comparator.SOLA.Solution",
+  "theorem_names": [
+    "PLaplace.existsUnique_capacitaryDecomposition",
+    "PLaplace.existsUnique_energyPairing",
+    "PLaplace.existsUnique_liftEnergySolution",
+    "PLaplace.absoluteRenormalized_dirichlet_wellPosed",
+    "PLaplace.absoluteRenormalized_neumann_wellPosed",
+    "PLaplace.selects_of_vague_dirichlet",
+    "PLaplace.selects_of_weak_neumann",
+    "PLaplace.selects_of_sola_dirichlet"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
