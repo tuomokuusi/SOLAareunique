@@ -114,8 +114,9 @@ standard axioms are used, and replays the proofs in Lean's kernel and in two ind
 con-ron). [`comparator.json`](Comparator/SOLA/comparator.json) names the eight theorems.
 
 Lean checks the proofs. The Lean definitions and the statements of the eight theorems were approved by
-Cristiana De Filippis and Tuomo Kuusi before the proofs were written, and their statements were not changed
-afterwards. That they express the statements of the paper is a judgement, not a machine check;
+Cristiana De Filippis before the proofs were written, as recorded in the approval issues of the development
+repository, and the statements were not changed afterwards. Tuomo Kuusi directed the formalization and
+reviewed the statements. That they express the statements of the paper is a judgement, not a machine check;
 [doc/deviations.md](doc/deviations.md) records every difference.
 
 **Palomar.** The repository follows the requirements of the [Palomar registry](https://palomar-registry.org/)
@@ -173,8 +174,9 @@ python3 -B scripts/check_palomar.py --root .
 ## Authors and AI use
 
 The formalization is by the authors of the paper: **Cristiana De Filippis**, **Tuomo Kuusi** and
-**Giuseppe Mingione**. The Lean code was written by AI agents, directed by Tuomo Kuusi; Cristiana De Filippis
-and Tuomo Kuusi approved the Lean definitions and the statements of the main theorems. The paper's AI
+**Giuseppe Mingione**. The Lean code was written by AI agents, directed by Tuomo Kuusi, who also reviewed the
+statements. Cristiana De Filippis approved the Lean definitions and the statements of the main theorems, as
+recorded in the approval issues of the development repository. The paper's AI
 declaration describes the use of AI in the paper itself, and [`formalization.yaml`](formalization.yaml) gives
 more details on the formalization.
 

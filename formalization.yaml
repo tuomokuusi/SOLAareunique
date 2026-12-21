@@ -127,9 +127,11 @@ automation:
   methods:
     - method: "manual"
       prompting_notes: >-
-        Cristiana De Filippis and Tuomo Kuusi approved the Lean definitions
-        and the statements of the eight main theorems before the proofs were
-        written; they were not changed afterwards.
+        Cristiana De Filippis approved the Lean definitions and the
+        statements of the eight main theorems before the proofs were written,
+        as recorded in the approval issues of the development repository;
+        they were not changed afterwards. Tuomo Kuusi directed the
+        formalization and reviewed the statements.
     - method: "agent"
       models:
         - "gpt-6-luna"
@@ -166,10 +168,11 @@ fidelity:
 review:
   status: "agent-reviewed"
   notes: >-
-    Cristiana De Filippis and Tuomo Kuusi approved the Lean definitions and
-    the statements of the eight main theorems before the proofs were
-    written. The statements of the intermediate results, and the record
-    of differences in
+    Cristiana De Filippis approved the Lean definitions and the statements
+    of the eight main theorems before the proofs were written, as recorded
+    in the approval issues of the development repository; Tuomo Kuusi
+    directed the formalization and reviewed the statements. The statements
+    of the intermediate results, and the record of differences in
     doc/deviations.md, were compared with the paper by AI agents. Lean
     checks every proof against its formal statement. This is not external
     peer review.
