@@ -288,7 +288,9 @@ everywhere, and `U` selects `u`.
 
 The limit is identified in the statement itself, and does not depend on the approximating sequence: this is
 the uniqueness of SOLA. By Theorem 1 and the remark after Theorem 2 in the paper, when $a(x,0)=0$ this `u` is
-the renormalized solution of Definition 7.
+the renormalized solution of Definition 7. The library proves this identification, in
+[`PLaplace.Paper.thm1.homogeneous_dmop`](../PLaplace/Paper/Intro/Thm1/HomogeneousDmop.lean#L91) and
+[`PLaplace.Paper.thm3.sola_identification`](../PLaplace/Paper/Intro/Thm3/SolaIdentification.lean#L58).
 
 ## Theorem 4: arbitrary approximations, traces and loads
 

@@ -4,21 +4,29 @@ version: "v0.4"
 project:
   name: "SOLA are unique"
   description: >-
-    A Lean 4 / Mathlib formalization of C. De Filippis, T. Kuusi and
-    G. Mingione, "SOLA are unique" (arXiv:2612.27173). For the equation
-    -div a(x, Du) = mu in a bounded Lipschitz domain of R^n, with a strongly
-    monotone vector field a of p-growth, 2 < p < n, which approaches a
-    (p-1)-homogeneous field at infinity at a Dini rate, and an arbitrary
-    finite signed measure mu, it proves existence and uniqueness of absolute
-    renormalized solutions of the Dirichlet problem, for every trace in
-    W^{1-1/p,p} and every load in the dual space (Theorem 1), and of the
-    Neumann problem, where the measure may charge the boundary, under the
-    balance condition (Theorem 2). Every strict energy approximation selects
-    the solution. Energy solutions whose data have bounded total variation
-    and converge weakly converge to the renormalized solution, even when
-    positive and negative parts cancel in the limit (Theorems 4 and 5); in
-    particular solutions obtained as limits of approximations (SOLA) are
-    unique (Theorem 3).
+    A Lean 4 / Mathlib formalization of the five main theorems of
+    C. De Filippis, T. Kuusi and G. Mingione, "SOLA are unique"
+    (arXiv:2612.27173). For the equation -div a(x, Du) = mu in a bounded
+    Lipschitz domain of R^n, with a strongly monotone vector field a of
+    p-growth, 2 < p < n, which approaches a (p-1)-homogeneous field at
+    infinity at a Dini rate, and an arbitrary finite signed measure mu, it
+    proves existence and uniqueness of absolute renormalized solutions of
+    the Dirichlet problem, for every boundary trace (a class in
+    W^{1,p}/W^{1,p}_0) and every load in the dual space (Theorem 1). In the
+    Neumann problem, where the measure may charge the boundary, a solution
+    exists if and only if the data are balanced; it is then unique up to
+    additive constants, with exactly one solution of zero mean (Theorem 2).
+    Every strict energy approximation selects the solution, in the Neumann
+    problem the zero-mean one. Energy solutions whose data have bounded
+    total variation converge to the renormalized solution, even when
+    positive and negative parts cancel in the limit: in the Dirichlet
+    problem when the data converge vaguely on Omega and the traces and
+    loads converge in norm (Theorem 4); in the Neumann problem when the
+    data are balanced and converge weakly on the closure of Omega, the
+    loads converge in norm and the approximate solutions have zero mean, and
+    then the limit is the zero-mean solution (Theorem 5). In particular,
+    solutions obtained as limits of approximations (SOLA) of the homogeneous
+    Dirichlet problem with a(x, 0) = 0 are unique (Theorem 3).
   authors:
     - "Cristiana De Filippis"
     - "Tuomo Kuusi"

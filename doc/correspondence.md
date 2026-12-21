@@ -29,6 +29,7 @@ proof.
 | Theorem 1 | `thm1` | [`PLaplace.absoluteRenormalized_dirichlet_wellPosed`](../PLaplace/Frozen/Theorem/AbsoluteRenormalizedDirichletWellPosed.lean#L46) | |
 | Theorem 2 | `thm2` | [`PLaplace.absoluteRenormalized_neumann_wellPosed`](../PLaplace/Frozen/Theorem/AbsoluteRenormalizedNeumannWellPosed.lean#L48) | The solutions are the translates of the normalized one, with both inclusions (deviation 20). |
 | Theorem 3 | `thm3` | [`PLaplace.selects_of_sola_dirichlet`](../PLaplace/Frozen/Theorem/SelectsOfSolaDirichlet.lean#L52) | The limit is identified in the statement (deviation 21). |
+| Remark after Theorem 2; Theorem 3, the limit is the renormalized solution of Definition 7 | `thm1#homogeneous-dmop`, `thm3#sola-identification` | [`PLaplace.Paper.thm1.homogeneous_dmop`](../PLaplace/Paper/Intro/Thm1/HomogeneousDmop.lean#L91), [`PLaplace.Paper.thm3.sola_identification`](../PLaplace/Paper/Intro/Thm3/SolaIdentification.lean#L58) | Not comparator statements (deviation 21). |
 | Theorem 4 | `thm3.d` | [`PLaplace.selects_of_vague_dirichlet`](../PLaplace/Frozen/Theorem/SelectsOfVagueDirichlet.lean#L42) | |
 | Theorem 5 | `thm3.n` | [`PLaplace.selects_of_weak_neumann`](../PLaplace/Frozen/Theorem/SelectsOfWeakNeumann.lean#L42) | |
 

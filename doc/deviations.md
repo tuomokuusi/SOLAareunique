@@ -245,7 +245,11 @@ recorded, the item says so.
     is not a separate clause; it follows from the conclusion, which names one class, almost everywhere, that
     does not depend on the approximating sequence. Reason: by Theorem 1 and the remark after Theorem 2, when
     $a(x,0)=0$ this solution is the renormalized solution of Definition 7; stating the limit as the absolute
-    renormalized solution identifies one class independent of the approximating sequence.
+    renormalized solution identifies one class independent of the approximating sequence. The identification
+    itself is proved in the library: [`PLaplace.Paper.thm1.homogeneous_dmop`](../PLaplace/Paper/Intro/Thm1/HomogeneousDmop.lean#L91) is the remark after Theorem 2
+    (for $a(x,0)=0$, $g=0$ and $\mathcal L=0$ the lifted, absolute renormalized and DMOP renormalized
+    solutions coincide), and [`PLaplace.Paper.thm3.sola_identification`](../PLaplace/Paper/Intro/Thm3/SolaIdentification.lean#L58) uses it to show that every SOLA
+    equals this solution almost everywhere.
 22. **Arbitrary approximations** (Theorems 4 and 5). *Reformulated.* Lean:
     [`PLaplace.selects_of_vague_dirichlet`](../PLaplace/Frozen/Theorem/SelectsOfVagueDirichlet.lean#L42) and [`PLaplace.selects_of_weak_neumann`](../PLaplace/Frozen/Theorem/SelectsOfWeakNeumann.lean#L42). Differences:
     - "$\lambda_j\to\mu$ vaguely on $\Omega$" and "$\lambda_j\to\lambda$ weakly on $\overline\Omega$" are
@@ -569,9 +573,10 @@ section. One cited fact is avoided rather than proved: because the trace space i
 - Corollaries 2 and 3 are not formal statements.
 - The identification of the trace space with $W^{1-1/p,p}(\partial\Omega)$ (item 10) is not used by any formal
   statement.
-- The remark on conormal data after Theorem 2, and the comparison with the earlier notion of renormalized
-  solution after Theorem 2, are explanatory and are not formal statements; the comparison is used only to
-  explain item 21.
+- The remark on conormal data after Theorem 2 is explanatory and is not a formal statement.
+
+The comparison with the renormalized solutions of Dal Maso, Murat, Orsina and Prignet, in the remark after
+Theorem 2, is formalized, although it is not one of the eight comparator statements: see item 21.
 
 ## Results the paper cites
 

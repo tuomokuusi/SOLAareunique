@@ -4,15 +4,21 @@ title: "SOLAareunique: a Lean 4 formalization of \"SOLA are unique\""
 version: "1.0"
 date-released: 2026-12-21
 abstract: >-
-  A Lean 4 / Mathlib formalization of C. De Filippis, T. Kuusi and G. Mingione, "SOLA are
-  unique" (arXiv:2612.27173). For nonlinear elliptic equations with p-growth, 2 < p < n, and
-  arbitrary signed measure data, it proves existence and uniqueness of absolute renormalized
-  solutions in the Dirichlet problem, for every trace and load, and in the Neumann problem,
-  where the measure may charge the boundary. Every strict energy approximation selects the
-  solution, and energy solutions whose data have bounded total variation and converge weakly
-  converge to it, even when positive and negative parts cancel in the limit; in particular,
-  solutions obtained as limits of approximations (SOLA) are unique. The proofs use only the
-  standard axioms.
+  A Lean 4 / Mathlib formalization of the five main theorems of C. De Filippis, T. Kuusi and
+  G. Mingione, "SOLA are unique" (arXiv:2612.27173). For the equation -div a(x, Du) = mu in a
+  bounded Lipschitz domain of R^n, where a is a strongly monotone vector field of p-growth,
+  2 < p < n, which approaches a (p-1)-homogeneous field at infinity at a Dini rate, and mu is an
+  arbitrary finite signed measure, it proves existence and uniqueness of absolute renormalized
+  solutions of the Dirichlet problem, for every trace and load. In the Neumann problem, where the
+  measure may charge the boundary, a solution exists if and only if the data are balanced, and it
+  is then unique up to additive constants, with exactly one solution of zero mean. Every strict
+  energy approximation selects the solution, in the Neumann problem the zero-mean one. Energy
+  solutions whose data have bounded total variation converge to it, even when positive and
+  negative parts cancel in the limit: in the Dirichlet problem when the data converge vaguely in
+  the domain and the traces and loads in norm; in the Neumann problem when balanced data converge
+  weakly on the closure of the domain, the loads in norm, and the approximate solutions have zero
+  mean. In particular, solutions obtained as limits of approximations (SOLA) of the homogeneous
+  Dirichlet problem are unique. The proofs use only the standard axioms.
 type: software
 authors:
   - family-names: De Filippis

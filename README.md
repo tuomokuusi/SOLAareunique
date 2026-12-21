@@ -5,7 +5,7 @@
 
 **Cristiana De Filippis, Tuomo Kuusi and Giuseppe Mingione**
 
-A complete Lean 4 and Mathlib formalization of
+A Lean 4 and Mathlib formalization of the five main theorems of
 
 > C. De Filippis, T. Kuusi and G. Mingione, *SOLA are unique*, 2026,
 > [arXiv:2612.27173](https://arxiv.org/abs/2612.27173).
@@ -23,25 +23,38 @@ of solutions, has been a long-standing open question.
 
 The paper proves that renormalized solutions are unique, for arbitrary signed measure data. This holds in the
 Dirichlet problem, for every boundary trace in $W^{1-1/p,p}$, and in the Neumann problem, where the measure is
-allowed to charge the boundary. Uniqueness comes along with stability: energy solutions whose data have
-bounded total variations and converge weakly converge to the renormalized solution, even when the positive and
-negative parts of the data cancel in the limit. In particular, Solutions Obtained as Limits of Approximations
+allowed to charge the boundary; there a solution exists exactly for balanced data, and it is unique up to
+additive constants. Uniqueness comes along with stability: energy solutions whose data have bounded total
+variations and converge (vaguely in $\Omega$ for the Dirichlet problem, weakly on $\overline\Omega$ for the
+Neumann problem) converge to the renormalized solution, even when the positive and negative parts of the data
+cancel in the limit. In particular, Solutions Obtained as Limits of Approximations
 (SOLA) are unique. This repository proves these theorems in Lean:
 
 - **Theorem 1** (`absoluteRenormalized_dirichlet_wellPosed`). For every finite signed measure $\mu$ on
   $\Omega$, every trace $g$ and every load $\mathcal L\in W^{-1,p'}(\Omega)$, there is exactly one absolute
   renormalized solution with trace $g$. It is also the unique lifted solution, and every strict energy
-  approximation of the data converges to it.
+  approximation of the data converges to it. In Lean a trace is a class in $W^{1,p}(\Omega)/W^{1,p}_0(\Omega)$;
+  its identification with $W^{1-1/p,p}(\partial\Omega)$ is not formalized ([item 10](doc/deviations.md)).
 - **Theorem 2** (`absoluteRenormalized_neumann_wellPosed`). For a finite signed measure $\lambda$ on
   $\overline\Omega$ and a load $\mathcal L$, the Neumann problem has a solution if and only if
   $\lambda(\overline\Omega)+\mathcal L(1)=0$. Then there is exactly one solution with zero mean, the others are
-  its translates by constants, and every strict energy approximation converges to it.
+  its translates by constants, and every strict energy approximation converges to the zero-mean solution.
 - **Theorem 3** (`selects_of_sola_dirichlet`). For the homogeneous Dirichlet problem with $a(x,0)=0$, the energy
   solutions for any bounded densities $\mu_j$ with bounded $L^1$ norms that converge to $\mu$ in the sense of
-  distributions converge to the renormalized solution: SOLA are unique.
-- **Theorems 4 and 5** (`selects_of_vague_dirichlet`, `selects_of_weak_neumann`). The same holds for energy
-  measures of bounded total variation converging vaguely on $\Omega$ (Dirichlet problem, with converging traces
-  and loads) or weakly on $\overline\Omega$ (Neumann problem).
+  distributions converge to the absolute renormalized solution of Theorem 1: SOLA are unique. The comparator
+  statement names the limit in this form. That it is also the renormalized solution of Dal Maso, Murat, Orsina
+  and Prignet (the remark after Theorem 2 in the paper) is proved in the library, in
+  [`thm1.homogeneous_dmop`](PLaplace/Paper/Intro/Thm1/HomogeneousDmop.lean#L91) and
+  [`thm3.sola_identification`](PLaplace/Paper/Intro/Thm3/SolaIdentification.lean#L58).
+- **Theorem 4** (`selects_of_vague_dirichlet`). The same holds in the Dirichlet problem for energy measures
+  $\lambda_j$ of bounded total variation which converge vaguely on $\Omega$, with traces and loads converging
+  in norm: the energy solutions converge to the solution of Theorem 1 for the limit data.
+- **Theorem 5** (`selects_of_weak_neumann`). In the Neumann problem the energy measures $\lambda_j$, of bounded
+  total variation, converge weakly on $\overline\Omega$, the loads $\mathcal L_j$ converge in norm, each pair
+  is balanced, $\lambda_j(\overline\Omega)+\mathcal L_j(1)=0$, and the energy solutions have zero mean. Then
+  the limit data are balanced, and the solutions converge to the zero-mean solution of Theorem 2. The
+  normalization is needed: with zero data every constant is a solution, so solutions which are not normalized
+  need not converge.
 
 The theorems assume only the hypotheses of the paper. Every result which the proof takes from the literature is
 proved, here or in Mathlib. The library contains no `sorry` and uses only Lean's standard axioms (`propext`,
