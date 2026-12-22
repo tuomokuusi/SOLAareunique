@@ -481,22 +481,6 @@ The documentation has three parts:
   from the printed one. No erratum was found; there are 61 deviations, and none of them changes a main
   theorem.
 
-## What is formalized
-
-Besides the eight compared theorems, the repository states and proves the paper's propositions, lemmas and
-Corollary 1, in [`PLaplace/Paper`](PLaplace/Paper), with one folder per section: preliminaries on capacities,
-quasi continuity, measures and energy solutions (Section 2); flux estimates and the comparison at a
-concentrated measure (Sections 3 and 4); selection by strict approximation for pure measure data and with
-loads (Sections 5 and 6); the absence of excess mass (Section 7); existence (Section 8); uniqueness (Section
-9); arbitrary approximations (Section 10). The Lean declarations carry the labels of the paper's LaTeX source,
-listed in [doc/correspondence.md](doc/correspondence.md).
-
-The analysis which the proof cites and Mathlib does not have is in [`PLaplace/Library`](PLaplace/Library). It
-includes Sobolev spaces on Lipschitz domains and their charts, the Sobolev capacity and quasi continuous
-representatives, signed Radon measures and their vague and narrow convergence, superharmonic functions, Riesz
-measures and Wolff potential bounds, the existence theory of renormalized solutions for the homogeneous
-Dirichlet problem, and the Browder–Minty theorem.
-
 ## Verification
 
 Besides the build, the main theorems are checked by Lean's comparator.
@@ -518,10 +502,7 @@ of formalizations. The comparator needs the definitions which the Challenge writ
 declarations, with the same automatically generated auxiliary proofs, as those of the library. For this reason
 the 46 definitions sit in one module, [`PLaplace/Frozen/Definitions.lean`](PLaplace/Frozen/Definitions.lean),
 whose text is identical to the definitions part of the Challenge, and the one-definition files of
-`PLaplace/Frozen` re-export it. Because every library file then sees all the Mathlib imports of the Challenge,
-one proof step differs from the authors' working project: in
-`PLaplace/Library/Classical/DominatedSubsequence.lean` the call `simp [hx]` became
-`simp only [hx, zero_le_one, le_refl]`; the statement is unchanged.
+`PLaplace/Frozen` re-export it.
 [`scripts/check_palomar.py`](scripts/check_palomar.py) runs the offline checks of the submission format.
 
 ## Building

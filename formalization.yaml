@@ -56,12 +56,12 @@ sources:
     location: "https://arxiv.org/abs/2612.27173 (84 pp.): Theorems 1-5, Definitions 1-8, the lemmas, propositions and Corollary 1 of Sections 2-10 and Appendix A"
     relationship: "formalizes"
     note: >-
-      The formalization follows the paper's argument. doc/correspondence.md
-      maps the statements of the paper to the Lean declarations, and
+      doc/correspondence.md maps the statements of the paper to the Lean
+      declarations, and
       doc/deviations.md lists every difference between the formal statements
       and proofs and the paper (no errata; 61 deviations, none of which
       changes a main theorem). The results that the paper cites from the
-      literature are proved in the library, in the form the proof uses.
+      literature are proved in the library.
     license: "© the authors; the paper is not part of this repository and is not covered by the Apache-2.0 license of the code"
     author_endorsement: "participated"
   - title: "Renormalized solutions of elliptic equations with general measure data"
